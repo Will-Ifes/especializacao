@@ -1,5 +1,5 @@
 const routePages = new Set([
-  'home','applied','expertise','studyplan','studio','catalog','diagnostic','prioritypath','frontendpath','cloudpath','cloudlabs',
+  'home','applied','expertise','expertreview','studyplan','studio','catalog','diagnostic','prioritypath','frontendpath','cloudpath','cloudlabs',
   'priorityreview','frontendreview','cloudreview','review','transferreview','workbench','glossary',
   'resources','lesson','coverage','labs','interview','exam15','mastery15','defense15','curriculum15',
   'reactmastery','angularmastery','nextmastery','performancemastery','devtoolsmastery',
@@ -17,7 +17,8 @@ function checkedRoute(page, id = null) {
   if (page === 'studyplan' && id !== null && !studioPathFor(id)) return {page,id:null};
   if (page === 'studio' && id !== null && !studioFor(id)) return {page,id:null};
   if (page === 'applied' && id !== null && !appliedCaseFor(id)) return {page,id:null};
-  if (!['applied','studyplan','studio','lesson','workbench','labs','cloudlabs','transferreview'].includes(page)) id = null;
+  if (page === 'expertise' && id !== null && !competencyFor(id)) return {page,id:null};
+  if (!['expertise','applied','studyplan','studio','lesson','workbench','labs','cloudlabs','transferreview'].includes(page)) id = null;
   return { page,id };
 }
 
@@ -28,6 +29,7 @@ function routeHash({ page,id }) {
 function renderRoute(route, focus) {
   renderedRoute = routeHash(route);
   renderPage(route.page, route.id, focus);
+  recordStudyWorkspace(route.page,route.id);
   if (route.page === 'labs' && route.id) renderLegacyLab(route.id);
   if (route.page === 'cloudlabs' && route.id) {
     renderCloudLab(ACADEMY_PRACTICE.labs.find((lab) => lab.id === route.id));

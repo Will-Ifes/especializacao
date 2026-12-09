@@ -87,7 +87,12 @@ function mountStudio(item) {
       <p><strong>Se o resultado for inesperado</strong> ${esc(item.debug)}</p>
     </details>
   </section>
-  <section class="section"><h2>Editar, executar e comparar</h2>
+  <section class="section" id="studioWorkspace"><h2>Editar, executar e comparar</h2>
+    <div id="studioControls" class="workshop-console">
+      <div class="row"><button id="studioRun" class="primary">Executar e ver resultado</button><button id="studioCompare">Comparar com referência</button>
+      <button id="studioTest">Rodar todos os testes</button><button id="studioStop" disabled>Interromper</button></div>
+    </div>
+    <div id="studioCodePane">
     <label for="studioCase">Carregar dados de um cenário</label>
     <select id="studioCase"><option value="">Escolha um cenário</option>
       ${item.cases.map((entry,index) => `<option value="${index}">${esc(entry.title)}</option>`).join('')}</select>
@@ -95,10 +100,12 @@ function mountStudio(item) {
       <label>Código ${item.language === 'ts' ? 'TypeScript' : 'JavaScript'}<textarea id="studioCode" rows="12" maxlength="16000" spellcheck="false"></textarea></label>
       <label>Entrada JSON<textarea id="studioInput" rows="12" maxlength="16000" spellcheck="false"></textarea></label>
     </div>
-    <div class="row"><button id="studioRun" class="primary">Executar e ver resultado</button><button id="studioCompare">Comparar com referência</button>
-      <button id="studioTest">Rodar todos os testes</button><button id="studioStop" disabled>Interromper</button></div>
+    </div>
+    <div id="studioOutputPane">
     <div id="studioDiagnostics"></div><p id="studioStatus" role="status">${state.studioResults[item.id] ? 'Você já registrou uma passagem por todos os testes.' : ''}</p>
-    <ol id="studioCases"></ol><div id="studioOutputs" class="bench-editors"></div><div id="studioRunner"></div>
+    <ol id="studioCases"></ol><div id="studioCompareSide" class="row" role="group" aria-label="Versão do resultado" hidden>
+      <button data-output="mine">Minha saída</button><button data-output="reference">Referência</button>
+    </div><div id="studioOutputs" class="bench-editors"></div></div><div id="studioRunner"></div>
     <details><summary>Ler a solução de referência</summary><pre><code>${esc(item.solution)}</code></pre></details>
   </section>
   <section class="section"><h2>Aplique em outro contexto</h2>
@@ -138,6 +145,30 @@ function mountStudio(item) {
   const unmountPreviews = () => { for (const unmount of unmounts.splice(0)) unmount(); };
   stopLab = () => { halt(); unmountPreviews(); flushDrafts(); };
   stop.onclick = () => { halt(); status.textContent = 'Execução interrompida.'; };
+  const choice = $('#studioCompareSide');
+  const workspace = $('#studioWorkspace');
+  let compareSide = readDraft(draftId,'side','mine');
+  if (!['mine','reference'].includes(compareSide)) compareSide = 'mine';
+  function setOutputMode(mobile, panel) {
+    workspace.dataset.mode = mobile ? panel : 'desktop';
+    const comparing = output.children.length === 2;
+    choice.hidden = !(mobile && comparing);
+    for (const button of choice.querySelectorAll('button')) {
+      button.setAttribute('aria-pressed',String(button.dataset.output === compareSide));
+    }
+    for (const section of output.children) {
+      section.hidden = mobile && comparing && section.dataset.output !== compareSide;
+    }
+  }
+  const mobile = mobileWorkshop(draftId,[[$('#studioCodePane'),['code']],[$('#studioOutputPane'),['preview','result']]],setOutputMode);
+  $('#studioControls').prepend(mobile.nav);
+  choice.onclick = (event) => {
+    const control = event.target.closest('button[data-output]');
+    if (!control) return;
+    compareSide = control.dataset.output;
+    rememberDraft(draftId,'side',compareSide);
+    mobile.refresh();
+  };
 
   function start() {
     busy(true);
@@ -146,6 +177,8 @@ function mountStudio(item) {
     diagnostics.replaceChildren();
     output.replaceChildren();
     caseList.replaceChildren();
+    mobile.show('result');
+    mobile.refresh();
   }
 
   function createOutput(title) {
@@ -160,7 +193,9 @@ function mountStudio(item) {
     const consoleView = document.createElement('pre');
     details.append(summary,consoleView);
     panel.append(heading,preview,details);
+    panel.dataset.output = output.children.length ? 'reference' : 'mine';
     output.append(panel);
+    mobile.refresh();
     return {panel,preview,consoleView};
   }
 
@@ -169,6 +204,8 @@ function mountStudio(item) {
     try { decoded = JSON.parse(value); } catch { decoded = value; }
     if (item.id === 'V18API01' && decoded && typeof decoded === 'object' && Array.isArray(decoded.itens)) {
       const host = document.createElement('div');
+      host.className = 'studio-preview-host';
+      panel.panel.classList.add('has-visual-preview');
       panel.preview.after(host);
       unmounts.push(AcademyStudioReact.mountOrderResult(host,decoded));
     }

@@ -1,0 +1,850 @@
+[
+  {
+    "id": "plataforma",
+    "title": "Linguagem e plataforma",
+    "lesson": "V18TS01",
+    "goal": "Tratar dados externos com precisão e separar garantias de compilação e de execução.",
+    "project": "Entregue um parser de entrada com contrato versionado. Relacione um diagnóstico do compilador e um teste de payload inválido. Em outro trecho do projeto, mostre a ordem observada de tarefa, microtarefa e alteração de interface.",
+    "quality": "O revisor consegue executar o parser com casos válidos e inválidos e confirma que não houve coerção silenciosa.",
+    "stages": [
+      {
+        "context": "Uma biblioteca divulga a quantidade de exemplares disponíveis. Parte da integração passou a enviar texto numérico.",
+        "contract": "Receba um objeto com o campo quantidade. Retorne {aceito: true, quantidade} para um inteiro seguro entre 0 e 500. Retorne {aceito: false, quantidade: null} para todas as outras entradas.",
+        "cases": [
+          {
+            "title": "Zero é válido",
+            "call": [
+              {
+                "quantidade": 0
+              }
+            ],
+            "expected": {
+              "aceito": true,
+              "quantidade": 0
+            }
+          },
+          {
+            "title": "Texto numérico",
+            "call": [
+              {
+                "quantidade": "12"
+              }
+            ],
+            "expected": {
+              "aceito": false,
+              "quantidade": null
+            }
+          },
+          {
+            "title": "Valor fracionário",
+            "call": [
+              {
+                "quantidade": 1.5
+              }
+            ],
+            "expected": {
+              "aceito": false,
+              "quantidade": null
+            }
+          },
+          {
+            "title": "Limite máximo",
+            "call": [
+              {
+                "quantidade": 500
+              }
+            ],
+            "expected": {
+              "aceito": true,
+              "quantidade": 500
+            }
+          },
+          {
+            "title": "Entrada nula",
+            "call": [
+              null
+            ],
+            "expected": {
+              "aceito": false,
+              "quantidade": null
+            }
+          },
+          {
+            "title": "Acima da capacidade",
+            "call": [
+              {
+                "quantidade": 501
+              }
+            ],
+            "expected": {
+              "aceito": false,
+              "quantidade": null
+            }
+          }
+        ]
+      },
+      {
+        "context": "Um relatório recebe a duração do atendimento em segundos. A API antiga envia valores negativos para ocorrências incompletas.",
+        "contract": "Receba um objeto com o campo segundos. Aceite somente inteiros seguros entre 1 e 3600. Retorne {valido: true, minutos: Math.ceil(segundos / 60)} ou {valido: false, minutos: null}.",
+        "cases": [
+          {
+            "title": "Arredonda para cima",
+            "call": [
+              {
+                "segundos": 61
+              }
+            ],
+            "expected": {
+              "valido": true,
+              "minutos": 2
+            }
+          },
+          {
+            "title": "O último valor aceito",
+            "call": [
+              {
+                "segundos": 3600
+              }
+            ],
+            "expected": {
+              "valido": true,
+              "minutos": 60
+            }
+          },
+          {
+            "title": "Valor negativo",
+            "call": [
+              {
+                "segundos": -1
+              }
+            ],
+            "expected": {
+              "valido": false,
+              "minutos": null
+            }
+          },
+          {
+            "title": "Acima de uma hora",
+            "call": [
+              {
+                "segundos": 3601
+              }
+            ],
+            "expected": {
+              "valido": false,
+              "minutos": null
+            }
+          },
+          {
+            "title": "Campo ausente",
+            "call": [
+              {}
+            ],
+            "expected": {
+              "valido": false,
+              "minutos": null
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "estado",
+    "title": "Estado e decisões de interface",
+    "lesson": "V18API01",
+    "goal": "Produzir uma interface previsível quando dados chegam fora de ordem.",
+    "project": "Implemente uma busca React ou Angular com estado de carregamento, falha e retry. Preserve o resultado da busca atual e explique quais dados pertencem à URL, à interface ou ao servidor.",
+    "quality": "O revisor reproduz uma corrida com respostas em ordem invertida e um erro antigo chegando depois do sucesso atual.",
+    "stages": [
+      {
+        "context": "Uma busca de cursos completa depois que o usuário troca o filtro. Os resultados chegam fora de ordem.",
+        "contract": "Receba {ativa, respostas}, onde ativa é o ID e respostas contém {id, status, itens} em ordem de chegada. Use a última resposta com o ID ativo. Sem resposta, retorne {estado: \"carregando\", itens: []}. Para status 200 retorne {estado: \"pronto\", itens}; nos demais casos retorne {estado: \"erro\", itens: []}.",
+        "cases": [
+          {
+            "title": "Resposta antiga chega por último",
+            "call": [
+              {
+                "ativa": 8,
+                "respostas": [
+                  {
+                    "id": 8,
+                    "status": 200,
+                    "itens": [
+                      "SQL"
+                    ]
+                  },
+                  {
+                    "id": 7,
+                    "status": 200,
+                    "itens": [
+                      "CSS"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "expected": {
+              "estado": "pronto",
+              "itens": [
+                "SQL"
+              ]
+            }
+          },
+          {
+            "title": "Falha da busca ativa",
+            "call": [
+              {
+                "ativa": 3,
+                "respostas": [
+                  {
+                    "id": 3,
+                    "status": 503,
+                    "itens": [
+                      "A"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "expected": {
+              "estado": "erro",
+              "itens": []
+            }
+          },
+          {
+            "title": "Aguardando resultado",
+            "call": [
+              {
+                "ativa": 3,
+                "respostas": [
+                  {
+                    "id": 2,
+                    "status": 200,
+                    "itens": []
+                  }
+                ]
+              }
+            ],
+            "expected": {
+              "estado": "carregando",
+              "itens": []
+            }
+          },
+          {
+            "title": "Última resposta válida",
+            "call": [
+              {
+                "ativa": 8,
+                "respostas": [
+                  {
+                    "id": 8,
+                    "status": 500,
+                    "itens": []
+                  },
+                  {
+                    "id": 8,
+                    "status": 200,
+                    "itens": []
+                  }
+                ]
+              }
+            ],
+            "expected": {
+              "estado": "pronto",
+              "itens": []
+            }
+          }
+        ]
+      },
+      {
+        "context": "Um painel de mobilidade recebe eventos com revisões crescentes para veículos diferentes.",
+        "contract": "Receba {veiculo, revisao, eventos}. Cada evento tem {veiculo, revisao, local}. Aceite somente eventos do veículo atual com revisão superior à inicial e retorne a maior revisão e seu local como {revisao, local}. Sem evento elegível, retorne a revisão inicial com local null.",
+        "cases": [
+          {
+            "title": "Eventos chegam invertidos",
+            "call": [
+              {
+                "veiculo": "v4",
+                "revisao": 5,
+                "eventos": [
+                  {
+                    "veiculo": "v4",
+                    "revisao": 8,
+                    "local": "Norte"
+                  },
+                  {
+                    "veiculo": "v4",
+                    "revisao": 6,
+                    "local": "Sul"
+                  }
+                ]
+              }
+            ],
+            "expected": {
+              "revisao": 8,
+              "local": "Norte"
+            }
+          },
+          {
+            "title": "Outro veículo",
+            "call": [
+              {
+                "veiculo": "v1",
+                "revisao": 3,
+                "eventos": [
+                  {
+                    "veiculo": "v2",
+                    "revisao": 99,
+                    "local": "Sul"
+                  }
+                ]
+              }
+            ],
+            "expected": {
+              "revisao": 3,
+              "local": null
+            }
+          },
+          {
+            "title": "Revisão repetida",
+            "call": [
+              {
+                "veiculo": "v3",
+                "revisao": 5,
+                "eventos": [
+                  {
+                    "veiculo": "v3",
+                    "revisao": 5,
+                    "local": "Centro"
+                  }
+                ]
+              }
+            ],
+            "expected": {
+              "revisao": 5,
+              "local": null
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "acessibilidade",
+    "title": "Acessibilidade e confiabilidade",
+    "lesson": "V18WEB01",
+    "goal": "Garantir que o fluxo seja utilizável com teclado e que a recuperação de erros seja verificável.",
+    "project": "Demonstre o fluxo por teclado e leitor de tela. Registre entrada, saída e retorno de foco, além de uma falha e sua recuperação. Anexe um teste reproduzível.",
+    "quality": "O revisor consegue percorrer o fluxo publicado ou local com o teclado, testar a recuperação e encontrar o resultado anunciado.",
+    "stages": [
+      {
+        "context": "Ao fechar uma caixa de confirmação, o foco precisa voltar para um elemento utilizável.",
+        "contract": "Receba {origem, disponiveis, alternativa}. Retorne origem se estiver entre os IDs disponíveis. Caso contrário, retorne alternativa se estiver disponível. Se ambas faltarem, retorne null.",
+        "cases": [
+          {
+            "title": "Retorna ao botão original",
+            "call": [
+              {
+                "origem": "editar",
+                "disponiveis": [
+                  "lista",
+                  "editar"
+                ],
+                "alternativa": "lista"
+              }
+            ],
+            "expected": "editar"
+          },
+          {
+            "title": "Botão removido",
+            "call": [
+              {
+                "origem": "editar",
+                "disponiveis": [
+                  "lista"
+                ],
+                "alternativa": "lista"
+              }
+            ],
+            "expected": "lista"
+          },
+          {
+            "title": "Interface vazia",
+            "call": [
+              {
+                "origem": "editar",
+                "disponiveis": [],
+                "alternativa": "lista"
+              }
+            ],
+            "expected": null
+          }
+        ]
+      },
+      {
+        "context": "Ao enviar um formulário de inscrição, campos ocultos ou desabilitados não podem receber foco.",
+        "contract": "Receba {campos}, uma lista ordenada de {id, visivel, habilitado, invalido}. Retorne o ID do primeiro campo que esteja visível, habilitado e inválido, ou null se nenhum atender.",
+        "cases": [
+          {
+            "title": "Pula ocultos",
+            "call": [
+              {
+                "campos": [
+                  {
+                    "id": "a",
+                    "visivel": false,
+                    "habilitado": true,
+                    "invalido": true
+                  },
+                  {
+                    "id": "b",
+                    "visivel": true,
+                    "habilitado": true,
+                    "invalido": true
+                  }
+                ]
+              }
+            ],
+            "expected": "b"
+          },
+          {
+            "title": "Pula os desabilitados",
+            "call": [
+              {
+                "campos": [
+                  {
+                    "id": "a",
+                    "visivel": true,
+                    "habilitado": false,
+                    "invalido": true
+                  }
+                ]
+              }
+            ],
+            "expected": null
+          },
+          {
+            "title": "Respeita a ordem",
+            "call": [
+              {
+                "campos": [
+                  {
+                    "id": "z",
+                    "visivel": true,
+                    "habilitado": true,
+                    "invalido": true
+                  },
+                  {
+                    "id": "a",
+                    "visivel": true,
+                    "habilitado": true,
+                    "invalido": true
+                  }
+                ]
+              }
+            ],
+            "expected": "z"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "desempenho",
+    "title": "Desempenho medido",
+    "lesson": "V17FQ01",
+    "goal": "Comparar medições reproduzíveis e decidir com métrica principal e limite de regressão.",
+    "project": "Apresente condições comparáveis, amostras e linha de base. Corrija um gargalo, repita a medição e explique uma limitação da sua conclusão.",
+    "quality": "O revisor consegue repetir o protocolo, conferir o orçamento e identificar o efeito colateral investigado.",
+    "stages": [
+      {
+        "context": "Dois builds foram medidos com o mesmo dispositivo e a mesma rede. A equipe decide se a variante cabe no orçamento.",
+        "contract": "Receba {antes, depois, orcamento}, com listas não vazias de tempos inteiros. Calcule a mediana de cada lista (média dos dois centrais se par). Retorne {mediana: medianaDepois, melhorou: medianaDepois < medianaAntes, dentro: medianaDepois <= orcamento}.",
+        "cases": [
+          {
+            "title": "Listas desordenadas",
+            "call": [
+              {
+                "antes": [
+                  120,
+                  140,
+                  130
+                ],
+                "depois": [
+                  100,
+                  80,
+                  90
+                ],
+                "orcamento": 90
+              }
+            ],
+            "expected": {
+              "mediana": 90,
+              "melhorou": true,
+              "dentro": true
+            }
+          },
+          {
+            "title": "Número par de amostras",
+            "call": [
+              {
+                "antes": [
+                  90,
+                  94
+                ],
+                "depois": [
+                  110,
+                  90
+                ],
+                "orcamento": 99
+              }
+            ],
+            "expected": {
+              "mediana": 100,
+              "melhorou": false,
+              "dentro": false
+            }
+          },
+          {
+            "title": "Sem mudança",
+            "call": [
+              {
+                "antes": [
+                  90
+                ],
+                "depois": [
+                  90
+                ],
+                "orcamento": 100
+              }
+            ],
+            "expected": {
+              "mediana": 90,
+              "melhorou": false,
+              "dentro": true
+            }
+          }
+        ]
+      },
+      {
+        "context": "Em um checkout, uma variante melhora a latência e pode aumentar erros. A decisão deve usar as duas métricas.",
+        "contract": "Receba {antes, depois, erros, total, limitePorMil}. Cada medida de tempo usa a mesma unidade e total é positivo. Retorne {ganho: antes - depois, promover}, com promover verdadeiro só quando ganho for positivo e erros × 1000 <= limitePorMil × total.",
+        "cases": [
+          {
+            "title": "Latência melhor sem regressão",
+            "call": [
+              {
+                "antes": 90,
+                "depois": 70,
+                "erros": 2,
+                "total": 1000,
+                "limitePorMil": 2
+              }
+            ],
+            "expected": {
+              "ganho": 20,
+              "promover": true
+            }
+          },
+          {
+            "title": "Melhora com muitos erros",
+            "call": [
+              {
+                "antes": 90,
+                "depois": 70,
+                "erros": 3,
+                "total": 1000,
+                "limitePorMil": 2
+              }
+            ],
+            "expected": {
+              "ganho": 20,
+              "promover": false
+            }
+          },
+          {
+            "title": "Tempo pior",
+            "call": [
+              {
+                "antes": 80,
+                "depois": 90,
+                "erros": 0,
+                "total": 200,
+                "limitePorMil": 2
+              }
+            ],
+            "expected": {
+              "ganho": -10,
+              "promover": false
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "operacao",
+    "title": "Entrega e operação",
+    "lesson": "V17REL08",
+    "goal": "Aplicar regras de publicação e recuperação com evidência da saúde do sistema.",
+    "project": "Publique uma versão ou configure um ambiente equivalente. Demonstre a verificação de saúde, o comportamento quando a etapa de publicação falha e um procedimento de volta testado.",
+    "quality": "O revisor consegue identificar a versão, reproduzir a checagem e verificar o limite de recuperação e perda de dados acordado.",
+    "stages": [
+      {
+        "context": "Uma versão canário precisa de tráfego suficiente antes de ser promovida.",
+        "contract": "Receba {amostra, minimo, saudavel}. Quando saudavel for falso retorne \"reverter\". Caso contrário, se amostra < minimo retorne \"aguardar\". Nos outros casos retorne \"promover\".",
+        "cases": [
+          {
+            "title": "Amostra mínima",
+            "call": [
+              {
+                "amostra": 40,
+                "minimo": 40,
+                "saudavel": true
+              }
+            ],
+            "expected": "promover"
+          },
+          {
+            "title": "Amostra insuficiente",
+            "call": [
+              {
+                "amostra": 39,
+                "minimo": 40,
+                "saudavel": true
+              }
+            ],
+            "expected": "aguardar"
+          },
+          {
+            "title": "Falha detectada cedo",
+            "call": [
+              {
+                "amostra": 5,
+                "minimo": 40,
+                "saudavel": false
+              }
+            ],
+            "expected": "reverter"
+          }
+        ]
+      },
+      {
+        "context": "Uma cópia foi restaurada e a aplicação iniciou. A equipe precisa saber se o fluxo pode voltar a operar.",
+        "contract": "Receba {restoreOk, appOk, perdaMin, objetivoPerda, tempoMin, objetivoTempo}. Retorne verdadeiro somente quando ambos os indicadores forem verdadeiros e as duas medidas estiverem dentro dos limites inclusivos.",
+        "cases": [
+          {
+            "title": "Ambos nos limites",
+            "call": [
+              {
+                "restoreOk": true,
+                "appOk": true,
+                "perdaMin": 10,
+                "objetivoPerda": 10,
+                "tempoMin": 30,
+                "objetivoTempo": 30
+              }
+            ],
+            "expected": true
+          },
+          {
+            "title": "Aplicação falhou",
+            "call": [
+              {
+                "restoreOk": true,
+                "appOk": false,
+                "perdaMin": 1,
+                "objetivoPerda": 10,
+                "tempoMin": 3,
+                "objetivoTempo": 30
+              }
+            ],
+            "expected": false
+          },
+          {
+            "title": "Perda excessiva",
+            "call": [
+              {
+                "restoreOk": true,
+                "appOk": true,
+                "perdaMin": 11,
+                "objetivoPerda": 10,
+                "tempoMin": 3,
+                "objetivoTempo": 30
+              }
+            ],
+            "expected": false
+          },
+          {
+            "title": "Demorou além do objetivo",
+            "call": [
+              {
+                "restoreOk": true,
+                "appOk": true,
+                "perdaMin": 1,
+                "objetivoPerda": 10,
+                "tempoMin": 31,
+                "objetivoTempo": 30
+              }
+            ],
+            "expected": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "autonomia",
+    "title": "Autonomia e decisão técnica",
+    "lesson": "V18DONE",
+    "goal": "Orientar outra pessoa usando restrições, alternativas, evidência e uma condição de reavaliação.",
+    "project": "Escreva uma decisão técnica com dois desenhos possíveis, explique o custo de cada um e solicite revisão de alguém do projeto. Mostre o que foi alterado depois do retorno.",
+    "quality": "O revisor encontra as alternativas, a ligação entre medição e decisão e uma condição clara para reapreciar a escolha.",
+    "stages": [
+      {
+        "context": "Uma equipe precisa decidir se adota uma biblioteca de componentes. Há requisitos obrigatórios e um teto de custo.",
+        "contract": "Receba {opcoes, teto}. Cada opção tem {id, atende, custo}. Retorne o ID da opção mais barata que atende e cuja estimativa cabe no teto. Em empate, use a primeira opção elegível da lista. Se não houver opção, retorne null.",
+        "cases": [
+          {
+            "title": "A menor elegível",
+            "call": [
+              {
+                "opcoes": [
+                  {
+                    "id": "a",
+                    "atende": true,
+                    "custo": 7
+                  },
+                  {
+                    "id": "b",
+                    "atende": false,
+                    "custo": 1
+                  },
+                  {
+                    "id": "c",
+                    "atende": true,
+                    "custo": 5
+                  }
+                ],
+                "teto": 8
+              }
+            ],
+            "expected": "c"
+          },
+          {
+            "title": "Empate preserva a ordem",
+            "call": [
+              {
+                "opcoes": [
+                  {
+                    "id": "c",
+                    "atende": true,
+                    "custo": 4
+                  },
+                  {
+                    "id": "a",
+                    "atende": true,
+                    "custo": 4
+                  }
+                ],
+                "teto": 4
+              }
+            ],
+            "expected": "c"
+          },
+          {
+            "title": "Custo excede teto",
+            "call": [
+              {
+                "opcoes": [
+                  {
+                    "id": "c",
+                    "atende": true,
+                    "custo": 5
+                  }
+                ],
+                "teto": 4
+              }
+            ],
+            "expected": null
+          }
+        ]
+      },
+      {
+        "context": "Um time avalia se uma alternativa mais rápida compensa manutenção e dependências adicionais.",
+        "contract": "Receba {atual, candidata, ganhoMin}. atual e candidata têm {tempo, atende}. Retorne \"validar alternativa\" se a candidata atende e a alternativa atual não atende, ou se ambas atendem e atual.tempo - candidata.tempo >= ganhoMin. Nos outros casos, retorne \"manter e investigar\".",
+        "cases": [
+          {
+            "title": "Ganho no limite",
+            "call": [
+              {
+                "atual": {
+                  "tempo": 100,
+                  "atende": true
+                },
+                "candidata": {
+                  "tempo": 80,
+                  "atende": true
+                },
+                "ganhoMin": 20
+              }
+            ],
+            "expected": "validar alternativa"
+          },
+          {
+            "title": "Não cumpre requisito",
+            "call": [
+              {
+                "atual": {
+                  "tempo": 100,
+                  "atende": true
+                },
+                "candidata": {
+                  "tempo": 10,
+                  "atende": false
+                },
+                "ganhoMin": 20
+              }
+            ],
+            "expected": "manter e investigar"
+          },
+          {
+            "title": "Única candidata elegível",
+            "call": [
+              {
+                "atual": {
+                  "tempo": 10,
+                  "atende": false
+                },
+                "candidata": {
+                  "tempo": 80,
+                  "atende": true
+                },
+                "ganhoMin": 20
+              }
+            ],
+            "expected": "validar alternativa"
+          },
+          {
+            "title": "Economia insuficiente",
+            "call": [
+              {
+                "atual": {
+                  "tempo": 100,
+                  "atende": true
+                },
+                "candidata": {
+                  "tempo": 90,
+                  "atende": true
+                },
+                "ganhoMin": 20
+              }
+            ],
+            "expected": "manter e investigar"
+          }
+        ]
+      }
+    ]
+  }
+]

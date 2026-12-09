@@ -45,7 +45,7 @@ function restorePracticeState(raw, target) {
     const saved = raw.benchDrafts?.[id];
     if (!saved || typeof saved !== 'object') continue;
     const draft = {};
-    for (const name of ['js','html','css','evidence','input','prediction']) {
+    for (const name of ['js','html','css','evidence','input','prediction','panel','side']) {
       if (typeof saved[name] === 'string') draft[name] = saved[name].slice(0,['evidence','prediction'].includes(name) ? 4000 : 16000);
     }
     if (Object.keys(draft).length) target.benchDrafts[id] = draft;

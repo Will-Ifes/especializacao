@@ -1,5 +1,12 @@
 # Changelog
 
+## V23
+
+- A próxima etapa retoma o laboratório prioritário ou a posição da leitura. As aulas têm atalhos de estudo.
+- Bancada mobile com controles de execução fixos, código, prévia e resultado. Laboratórios com referência alternam as saídas no celular e preservam a comparação simultânea no desktop.
+- Painel de seis competências com 12 desafios e retestes, evidência de projeto e revisão independente por arquivos.
+- Exportação de portfólio e backup local da trilha de validação.
+
 ## V22
 
 - Quatorze estudos de caso com fontes primárias, tipo de evidência e atividade de transferência.

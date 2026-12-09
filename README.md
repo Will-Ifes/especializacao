@@ -4,12 +4,13 @@ Academia offline em português brasileiro para aprofundar desenvolvimento de sof
 
 ## Estudar
 
-Abra `dist/Software_Engineering_Academy_V22.html` no navegador. A edição pronta não depende de servidor, instalação, conta ou acesso à internet. Links de referência exigem internet. No GitHub, baixe o HTML nos artefatos de uma execução concluída do workflow Academy CI ou gere o arquivo com o build abaixo. Os pacotes de laboratório ficam em `labs/`.
+Abra `dist/Software_Engineering_Academy_V23.html` no navegador. A edição pronta não depende de servidor, instalação, conta ou acesso à internet. Links de referência exigem internet. No GitHub, baixe o HTML nos artefatos de uma execução concluída do workflow Academy CI ou gere o arquivo com o build abaixo. Os pacotes de laboratório ficam em `labs/`.
 
 Na página inicial, **Começar a estudar** abre uma atividade que pode ser feita sem aulas anteriores. **Ver percurso prioritário** organiza React, TypeScript, APIs, estado, testes, acessibilidade, desempenho e revisão em uma sequência de entrega. Abra **Especialização Frontend** para seguir JavaScript → Plataforma Web → TypeScript → React → Angular/RxJS → Next.js → qualidade. Em **Especialização Cloud Engineering**, siga Linux e rede → DNS e TLS → hosting → bancos → storage e CDN → playbooks → segurança → confiabilidade e SaaS. Abra **Mapa de estudos** para ver a ordem recomendada nas nove áreas ou **Laboratórios interativos** para editar, executar e comparar cenários. Use **Explorar** para buscar por assunto, escola ou nível. Em **Início**, escolha um percurso ou faça o diagnóstico rápido. Toque ou clique em um termo sublinhado para consultar definição, origem, importância, função e exemplo. O **Glossário** permite busca por nome e aliases. Em **Revisão**, retome as perguntas com data de estudo vencida. Use **Dados** para backup e referências.
 
-Para levar seu progresso até a V22, exporte o JSON na versão anterior e importe em **Dados** na V22. Na V15, a exportação fica em **Referências e progresso**. O navegador pode vincular o armazenamento a cada caminho de arquivo. Confira uma anotação após importar e guarde a cópia exportada. Consulte [Recuperação](docs/RECOVERY.md).
+Para levar seu progresso até a V23, exporte o JSON na versão anterior e importe em **Dados** na V23. Na V15, a exportação fica em **Referências e progresso**. O navegador pode vincular o armazenamento a cada caminho de arquivo. Confira uma anotação após importar e guarde a cópia exportada. Consulte [Recuperação](docs/RECOVERY.md).
 
+- [Estudo, mobile e avaliação por competência V23](docs/V23.md)
 - [Casos reais e evidências de especialidade V22](docs/V22.md)
 - [Mapa de estudo, laboratórios e competências V21](docs/V21.md)
 - [Estudo guiado, revisões e rascunhos V20](docs/V20.md)

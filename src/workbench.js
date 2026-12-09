@@ -50,7 +50,9 @@ function renderWorkbench(id) {
       <button data-page="workbench">Bancada livre</button>
     </div>
   </section>
+  ${isLogic || !target || target.mode === 'visual' ? '<div id="benchWorkspace"><div id="benchActions" class="workshop-console row"></div>' : ''}
   ${isLogic ? `<section class="section"><h2>JavaScript, testes e depuração</h2>
+    <div id="benchLogicCode">
     <p>Use <code>trace("etapa", valor)</code> ou <code>console.log(valor)</code> para acompanhar dados. No modo livre, use <code>equal(resultado, esperado, "nome")</code> para verificar uma hipótese. A execução é local e dura até 4 segundos.</p>
     ${step ? `<details><summary>Exemplo resolvido</summary><p>${esc(step.instruction)}</p>
       <pre><code>${esc(step.solution)}</code></pre><button id="labRunWorked">Executar exemplo resolvido</button>
@@ -60,18 +62,20 @@ function renderWorkbench(id) {
     <textarea id="labCode" rows="10" spellcheck="false" maxlength="16000"></textarea>
     <div class="row"><button id="labRun" class="primary">Executar e testar</button><button id="labStop" disabled>Interromper</button>
       <button id="labReset">Restaurar exemplo</button></div>
+    </div><div id="benchLogicResult">
     <p id="labSummary" role="status"></p><ol id="labCases"></ol><details open><summary>Console e rastreamento</summary>
       <pre id="labConsole" tabindex="0" aria-label="Console e rastreamento"></pre></details>
-    <div id="runnerHost"></div>
+    </div><div id="runnerHost"></div>
   </section>` : ''}
   ${!target || target.mode === 'visual' ? `<section class="section"><h2>Prévia HTML e CSS</h2>
     <p>Experimente alterações de layout e conteúdo. A prévia aceita marcação e estilos locais e permite testar foco com o teclado.</p>
-    <div class="bench-editors"><label>HTML<textarea id="benchHTML" rows="9" spellcheck="false" maxlength="16000"></textarea></label>
+    <div class="bench-editors" id="benchVisualCode"><label>HTML<textarea id="benchHTML" rows="9" spellcheck="false" maxlength="16000"></textarea></label>
     <label>CSS<textarea id="benchCSS" rows="9" spellcheck="false" maxlength="16000"></textarea></label></div>
-    <div class="row"><label>Largura da prévia <select id="benchSize"><option value="360">360 px</option><option value="768">768 px</option><option value="100%">Disponível</option></select></label>
+    <div id="benchVisualPreview"><div class="row"><label>Largura da prévia <select id="benchSize"><option value="360">360 px</option><option value="768">768 px</option><option value="100%">Disponível</option></select></label>
     <button id="benchPreview" class="primary">Atualizar prévia</button></div>
-    <div class="bench-preview"><iframe title="Prévia visual HTML e CSS" sandbox referrerpolicy="no-referrer"></iframe></div>
+    <div class="bench-preview"><iframe title="Prévia visual HTML e CSS" sandbox referrerpolicy="no-referrer"></iframe></div></div>
   </section>` : ''}
+  ${isLogic || !target || target.mode === 'visual' ? '</div>' : ''}
   ${target?.manual ? `<section class="section"><h2>Evidência manual da etapa</h2>
     <p>${esc(target.manual)}</p><label for="benchEvidence">O que você verificou e qual foi o resultado?</label>
     <textarea id="benchEvidence" rows="5" maxlength="4000">${esc(result?.evidence ?? '')}</textarea>
@@ -84,7 +88,8 @@ function renderWorkbench(id) {
       glossaryButton(term, termIndex().names.get(glossaryKey(term)))));
     $('.study-hero', $('#main')).append(terms);
   }
-  if (isLogic) bindRunner(target, draftId, step);
+  let workshop;
+  if (isLogic) bindRunner(target,draftId,step,() => workshop?.show('result'));
   if (!target || target.mode === 'visual') {
     bindDraft(draftId,'html',$('#benchHTML'),visualHTML);
     bindDraft(draftId,'css',$('#benchCSS'),visualCSS);
@@ -94,11 +99,23 @@ function renderWorkbench(id) {
       frame.style.width = size === '100%' ? size : size + 'px';
       visualPreview(frame, $('#benchHTML').value, $('#benchCSS').value);
     };
-    $('#benchPreview').onclick = render;
+    $('#benchPreview').onclick = () => { render(); workshop?.show('preview'); };
     $('#benchSize').onchange = render;
     render();
   }
   if (!isLogic) stopLab = flushDrafts;
+  const actions = $('#benchActions');
+  if (actions) {
+    const groups = [['#benchLogicCode','code'],['#benchLogicResult','result'],['#benchVisualCode','code'],['#benchVisualPreview','preview']]
+      .filter(([selector]) => $(selector)).map(([selector,key]) => {
+        const element = $(selector);
+        element.dataset.workshopPanel = key;
+        return [element,[key]];
+      });
+    const options = ['code','preview','result'].filter((key) => groups.some(([,keys]) => keys.includes(key)));
+    workshop = mobileWorkshop(draftId,groups,undefined,options);
+    actions.append(workshop.nav,...['#labRun','#labStop','#benchPreview'].map((selector) => $(selector)).filter(Boolean));
+  }
   if (target?.manual) {
     bindDraft(draftId,'evidence',$('#benchEvidence'),result?.evidence ?? '');
     $('#benchSave').onclick = () => {
@@ -111,7 +128,7 @@ function renderWorkbench(id) {
   }
 }
 
-function bindRunner(target, draftId, step) {
+function bindRunner(target, draftId, step, showResult) {
   const editor = $('#labCode');
   const run = $('#labRun');
   const stop = $('#labStop');
@@ -139,6 +156,7 @@ function bindRunner(target, draftId, step) {
     run.disabled = true;
     stop.disabled = false;
     summary.textContent = 'Executando…';
+    showResult();
     results.replaceChildren();
     consoleView.textContent = '';
     cleanup = runIsolated({ code, entry: target?.entry, cases: target?.cases ?? [] }, $('#runnerHost'), (message) => {

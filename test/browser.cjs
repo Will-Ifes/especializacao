@@ -1,12 +1,12 @@
 const assert = require('node:assert/strict');
-const { mkdir, writeFile } = require('node:fs/promises');
+const { mkdir, readFile, writeFile } = require('node:fs/promises');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 
 const root = path.join(__dirname, '..');
 const original = pathToFileURL(path.join(root, 'baseline/Software_Engineering_Academy_V15.html')).href;
-const release = pathToFileURL(path.join(root, 'dist/Software_Engineering_Academy_V22.html')).href;
+const release = pathToFileURL(path.join(root, 'dist/Software_Engineering_Academy_V23.html')).href;
 const screenshots = path.join(root, 'dist', 'screenshots');
 
 async function noOverflow(page) {
@@ -52,7 +52,7 @@ async function run() {
     await page.locator('.topnav [data-page=home]').click();
     await page.getByRole('heading', { name: 'Engenharia de software do código à produção' }).waitFor();
     await page.locator('#toast').waitFor({ state: 'hidden' });
-    await page.screenshot({ path: path.join(screenshots, 'V22_desktop.png') });
+    await page.screenshot({ path: path.join(screenshots, 'V23_desktop.png') });
     const audits = {};
     async function audit(name, target = page) {
       await target.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
@@ -64,6 +64,82 @@ async function run() {
       })));
     }
     await audit('inicio-dark');
+    const learnerContext = await browser.newContext({ offline:true,acceptDownloads:true });
+    const reviewerContext = await browser.newContext({ offline:true,acceptDownloads:true });
+    try {
+      const learner = await learnerContext.newPage();
+      const reviewer = await reviewerContext.newPage();
+      const start = new Date('2026-12-01T12:00:00Z');
+      const after = new Date('2026-12-08T12:00:00Z');
+      await learner.clock.setFixedTime(start);
+      await learner.goto(release + '#/expertise/plataforma');
+      await learner.locator('#challenge-initial').fill('function resolver() { return null; }');
+      await learner.locator('#verify-initial').click();
+      await learner.locator('#challenge-status-initial').getByText(/casos que falharam/).waitFor();
+      await learner.locator('#challenge-initial').fill(`function resolver(entrada) {
+        const n = entrada?.quantidade;
+        const aceito = Number.isSafeInteger(n) && n >= 0 && n <= 500;
+        return { aceito, quantidade: aceito ? n : null };
+      }`);
+      await learner.locator('#verify-initial').click();
+      await learner.locator('#challenge-status-initial').getByText(/Evidência registrada/).waitFor();
+      assert.equal(await learner.locator('#challenge-repeat').count(),0);
+      await learner.locator('#project-problem').fill('A integração devolve valores de diferentes formatos.');
+      await learner.locator('#project-decision').fill('Escolhi validar o JSON na fronteira em vez de fazer coerção.');
+      await learner.locator('#project-result').fill('Testei zero, string e valor fracionário.');
+      await learner.locator('#project-artifact').fill('Projeto local v1, comando npm test.');
+      await learner.getByRole('button',{name:'Salvar evidência de projeto'}).click();
+      await learner.locator('#projectStatus').getByText(/registrada/).waitFor();
+      assert.equal(await learner.locator('#exportReview').count(),0);
+      await learner.clock.setFixedTime(after);
+      await learner.reload();
+      await learner.locator('#challenge-repeat').fill(`function resolver(entrada) {
+        const n = entrada?.segundos;
+        const valido = Number.isSafeInteger(n) && n >= 1 && n <= 3600;
+        return { valido, minutos: valido ? Math.ceil(n / 60) : null };
+      }`);
+      await learner.locator('#verify-repeat').click();
+      await learner.locator('#challenge-status-repeat').getByText(/Evidência registrada/).waitFor();
+      const [request] = await Promise.all([learner.waitForEvent('download'),learner.locator('#exportReview').click()]);
+      await reviewer.clock.setFixedTime(after);
+      await reviewer.goto(release + '#/expertreview');
+      await reviewer.locator('#reviewRequest').setInputFiles(await request.path());
+      await reviewer.locator('#reviewImportStatus').getByText(/carregada/).waitFor();
+      await reviewer.locator('#reviewerName').fill('Pessoa Revisora de Teste');
+      await reviewer.locator('#reviewFeedback').fill('Executei npm test e revi as regras de limite.');
+      await reviewer.locator('#reviewVerdict').selectOption('approved');
+      for (const target of await reviewer.locator('#reviewDecision input[type="checkbox"]').all()) await target.check();
+      await reviewer.getByRole('button',{name:'Baixar decisão da revisão'}).click();
+      await reviewer.locator('#reviewDecisionStatus').getByText(/dois códigos/).waitFor();
+      await reviewer.locator('#reviewVerifyCodes').click();
+      await reviewer.locator('#reviewVerifyStatus').getByText(/dois códigos passaram/).waitFor();
+      const [decision] = await Promise.all([reviewer.waitForEvent('download'),reviewer.getByRole('button',{name:'Baixar decisão da revisão'}).click()]);
+      await learner.locator('#importReview').setInputFiles(await decision.path());
+      await learner.locator('#assessmentReviewStatus').getByText(/Pessoa Revisora de Teste.*Aprovada/).waitFor();
+      await learner.goto(release + '#/expertise');
+      await learner.getByText(/1 de 6 competências/).waitFor();
+      const [readable] = await Promise.all([learner.waitForEvent('download'),learner.locator('#exportPortfolioMarkdown').click()]);
+      assert.match(await readFile(await readable.path(),'utf8'),/Projeto revisado/);
+      const [portfolio] = await Promise.all([learner.waitForEvent('download'),learner.locator('#exportPortfolio').click()]);
+      const contents = JSON.parse(await readFile(await portfolio.path(),'utf8'));
+      assert.equal(contents.competencies[0].review.decision,'approved');
+      await learner.goto(release + '#/resources');
+      const [progress] = await Promise.all([learner.waitForEvent('download'),learner.locator('#export').click()]);
+      reviewer.on('dialog',(dialog) => dialog.accept());
+      await reviewer.goto(release + '#/resources');
+      await reviewer.locator('#import').setInputFiles(await progress.path());
+      await reviewer.getByText('Progresso importado',{exact:true}).waitFor();
+      await reviewer.goto(release + '#/expertise');
+      await reviewer.getByText(/1 de 6 competências/).waitFor();
+      await learner.goto(release + '#/expertise/plataforma');
+      await learner.locator('#project-artifact').fill('Projeto local v2, comando npm test.');
+      await learner.getByRole('button',{name:'Salvar evidência de projeto'}).click();
+      await learner.locator('#importReview').setInputFiles(await decision.path());
+      await learner.locator('#assessmentReviewStatus').getByText(/versão atual/).waitFor();
+    } finally {
+      await Promise.all([learnerContext.close(),reviewerContext.close()]);
+    }
+
     const evidenceContext = await browser.newContext({ offline:true });
     try {
       const evidencePage = await evidenceContext.newPage();
@@ -177,13 +253,19 @@ async function run() {
     await close.press('Escape');
     assert.equal(await order.evaluate((element) => document.activeElement === element),true);
     await page.setViewportSize({width:360,height:780});
+    await page.getByRole('group',{name:'Painéis do laboratório'}).getByRole('button',{name:'Prévia',exact:true}).click();
+    await page.getByRole('group',{name:'Versão do resultado'}).getByRole('button',{name:'Referência',exact:true}).click();
+    await page.getByRole('button',{name:'Revisão de freios',exact:true}).waitFor();
+    assert.equal(await page.locator('#studioCode').isVisible(),false);
     await noOverflow(page);
+
     await page.setViewportSize({width:1440,height:1000});
     await page.locator('.topnav [data-page=home]').click();
 
     const novice = await browser.newContext({ offline: true, viewport: { width: 360, height: 780 } });
     try {
       const fresh = await novice.newPage();
+      const workshopCode = () => fresh.getByRole('group',{name:'Painéis do laboratório'}).getByRole('button',{name:'Código',exact:true}).click();
       await fresh.goto(release);
       await fresh.getByRole('button', { name: 'Começar a estudar', exact: true }).click();
       await fresh.getByRole('heading', { name: 'Comece aqui: da ação do usuário ao que aparece na tela' }).waitFor();
@@ -196,7 +278,7 @@ async function run() {
       for (const heading of ['O que é','De onde surgiu','Por que importa','O que faz e para que serve','Exemplo de uso']) {
         await dialog.getByText(heading,{exact:true}).waitFor();
       }
-      await fresh.screenshot({ path: path.join(screenshots, 'V22_glossario_mobile.png') });
+      await fresh.screenshot({ path: path.join(screenshots, 'V23_glossario_mobile.png') });
       await fresh.keyboard.press('Escape');
       await dialog.waitFor({ state: 'hidden' });
       assert.equal(await term.evaluate((button) => document.activeElement === button), true);
@@ -215,6 +297,13 @@ async function run() {
       await fresh.locator('.topnav [data-page=home]').click();
       await fresh.getByRole('button',{name:'Continuar percurso prioritário'}).click();
       await fresh.getByRole('heading',{name:/TypeScript: proteja/}).waitFor();
+      await fresh.getByRole('navigation',{name:'Etapas desta aula'}).getByRole('button',{name:'Pratique'}).click();
+      const position = await fresh.evaluate(() => Math.round(scrollY));
+      assert.ok(position > 0);
+      await fresh.locator('.topnav [data-page=home]').click();
+      await fresh.getByRole('button',{name:'Continuar percurso prioritário'}).click();
+      await fresh.waitForFunction((expected) => Math.abs(scrollY - expected) < 10,position);
+
       await fresh.getByRole('button',{name:'Abrir prática desta etapa'}).click();
       await fresh.locator('#labRun').click();
       await fresh.locator('#labSummary').getByText(/Algum caso falhou/).waitFor();
@@ -230,6 +319,7 @@ async function run() {
         }
         return input.length ? "ready" : "empty";
       }`;
+      await workshopCode();
       await fresh.locator('#labCode').fill(corrected);
       await fresh.locator('#labRun').click();
       await fresh.locator('#labSummary').getByText('Todos os casos passaram.').waitFor();
@@ -241,6 +331,7 @@ async function run() {
       await fresh.getByRole('heading',{name:/TypeScript: proteja/}).waitFor();
       assert.equal(await fresh.getByRole('link',{name:'Link desta aula'}).getAttribute('href'),'#/lesson/V18TS01');
       await fresh.goForward();
+      await workshopCode();
       await fresh.locator('#labCode').waitFor();
       assert.equal(await fresh.locator('#labCode').inputValue(),corrected);
       const deep = await novice.newPage();
@@ -261,11 +352,14 @@ async function run() {
       assert.equal(card.answer,'Valido o preço em centavos em execução.');
       await deep.close();
       await fresh.reload();
+      await workshopCode();
       await fresh.locator('#labCode').waitFor();
+      await workshopCode();
       await fresh.locator('#labCode').fill('// rascunho sobrevivente');
       await fresh.getByRole('button',{name:'Voltar à aula',exact:true}).click();
       await fresh.getByRole('button',{name:'Abrir prática desta etapa'}).click();
       assert.equal(await fresh.locator('#labCode').inputValue(),'// rascunho sobrevivente');
+      await workshopCode();
       await fresh.locator('details').filter({hasText:'Exemplo resolvido'}).locator('summary').click();
       await fresh.locator('#labRunWorked').click();
       await fresh.locator('#labSummary').getByText(/Exemplo resolvido: todos os casos passaram/).waitFor();
@@ -274,29 +368,35 @@ async function run() {
       await fresh.locator('.topnav [data-page=home]').click();
       await fresh.locator('#main [data-lesson=V16MCP01]').click();
       await fresh.locator('.topnav [data-page=home]').click();
-      assert.equal(await fresh.getByRole('button',{name:'Continuar percurso prioritário'}).getAttribute('data-lesson'),'V18TS01');
+      assert.equal(await fresh.getByRole('link',{name:'Continuar laboratório'}).getAttribute('href'),'#/workbench/V18TS01');
       await fresh.reload();
-      assert.equal(await fresh.getByRole('button',{name:'Continuar percurso prioritário'}).getAttribute('data-lesson'),'V18TS01');
+      assert.equal(await fresh.getByRole('link',{name:'Continuar laboratório'}).getAttribute('href'),'#/workbench/V18TS01');
       await fresh.getByRole('button',{name:'Ver percurso prioritário'}).click();
       await fresh.getByText('Testes passaram',{exact:true}).waitFor();
       await fresh.getByRole('button',{name:'Abrir bancada de código'}).click();
+      await workshopCode();
       await fresh.locator('#labCode').fill('console.log("teste livre"); equal(2 + 2, 4, "soma");');
       await fresh.locator('#labRun').click();
       await fresh.locator('#labSummary').getByText(/Verificações: 1/).waitFor();
+      await workshopCode();
       await fresh.locator('#labCode').fill('const request = await fetch("https://example.test/").catch(() => null); equal(request, null, "rede bloqueada");');
       await fresh.locator('#labRun').click();
       await fresh.locator('#labSummary').getByText(/Verificações: 1/).waitFor();
+      await workshopCode();
       await fresh.locator('#labCode').fill('equal(NaN, null, "tipo do valor");');
       await fresh.locator('#labRun').click();
       await fresh.locator('#labConsole').getByText(/esperado null, recebido NaN/).waitFor();
+      await workshopCode();
       await fresh.locator('#labCode').fill('while (true) {}');
       await fresh.locator('#labRun').click();
       await fresh.locator('#labConsole').getByText(/tempo de execução foi excedido/).waitFor({timeout:7500});
+      await workshopCode();
       await fresh.locator('#benchHTML').fill('<h1>Prévia editada</h1><script>document.body.textContent="injetado"</script>');
       await fresh.locator('#benchPreview').click();
       const preview = fresh.frameLocator('.bench-preview iframe');
       await preview.getByRole('heading',{name:'Prévia editada'}).waitFor();
       assert.equal(await preview.locator('script').count(),0);
+      await workshopCode();
       await fresh.locator('#benchCSS').fill('h1 { color: teal; }');
       await fresh.reload();
       assert.match(await fresh.locator('#benchHTML').inputValue(),/Prévia editada/);
@@ -348,7 +448,7 @@ async function run() {
     await page.locator('#cloudSimulator button[type=submit]').click();
     await page.locator('#cloudSimulator [role=status]').getByText(/Certificado/).waitFor();
     await audit('lab-cloud');
-    await page.screenshot({ path: path.join(screenshots, 'V22_cloud_lab.png') });
+    await page.screenshot({ path: path.join(screenshots, 'V23_cloud_lab.png') });
     await page.locator('[data-cloud-lab=CL11]').click();
     await page.locator('#cloudSimulator [role=status]').getByText(/Excede/).waitFor();
     await page.locator('#cloudSimulator [name=replicas]').fill('5');
@@ -374,7 +474,7 @@ async function run() {
       await page.setViewportSize({ width, height: 900 });
       await page.locator('.topnav [data-page=home]').click();
       await noOverflow(page);
-      if (width === 390) await page.screenshot({ path: path.join(screenshots, 'V22_mobile.png') });
+      if (width === 390) await page.screenshot({ path: path.join(screenshots, 'V23_mobile.png') });
       await page.locator('.topnav [data-page=catalog]').click();
       await page.locator('#catalogSearch').fill('observabilidade angular');
       await page.getByRole('button', { name: 'Prática técnica Angular: observabilidade do erro ao diagnóstico', exact: true }).last().waitFor();
@@ -386,7 +486,7 @@ async function run() {
       await noOverflow(page);
     }
     await audit('aula-dark');
-    await page.screenshot({ path: path.join(screenshots, 'V22_aula_desktop.png') });
+    await page.screenshot({ path: path.join(screenshots, 'V23_aula_desktop.png') });
     await page.locator('#themeBtn').click();
     await audit('aula-light');
     await page.locator('#themeBtn').click();
@@ -429,9 +529,9 @@ async function run() {
       return { samples: results.length, p50Ms: results[Math.ceil(results.length * 0.5) - 1],
         p95Ms: results[Math.ceil(results.length * 0.95) - 1] };
     });
-    await writeFile(path.join(root, 'dist', 'Busca_V22.json'), JSON.stringify(searchMetrics, null, 2) + '\n');
+    await writeFile(path.join(root, 'dist', 'Busca_V23.json'), JSON.stringify(searchMetrics, null, 2) + '\n');
     assert.deepEqual(uncaught, []);
-    await writeFile(path.join(root, 'dist', 'Axe_V22.json'), JSON.stringify(audits, null, 2) + '\n');
+    await writeFile(path.join(root, 'dist', 'Axe_V23.json'), JSON.stringify(audits, null, 2) + '\n');
     assert.deepEqual(Object.values(audits).flat(), [], JSON.stringify(audits));
     console.log('Chromium offline: 5 larguras, busca, filtros, backup exportado pela V15, estudo, teclado e laboratório.');
   } finally {

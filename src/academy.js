@@ -34,18 +34,23 @@ function renderStudyHome() {
   const hasPriorityProgress = state.pathLast?.priority || guidedSequence('priority').some((lesson) => state.done[lesson.id]);
   const step = guidedSequence('priority').indexOf(next) + 1;
   const ready = availableTransfers().length;
+  const workspace = state.activePractice;
+  const resumePractice = workspace?.id === next.id && !state.done[next.id];
+  const nextSkill = ACADEMY_COMPETENCIES.find((item) => state.assessment[item.id]?.review?.decision !== 'approved');
   $('#main').innerHTML = `
     <section class="study-hero">
       <div class="eyebrow">Software Engineering Academy</div>
       <h1>Engenharia de software<br>do código à produção</h1>
       <p>Desenvolvimento profissional em React e TypeScript, com prática de interface, APIs, testes e revisão técnica.</p>
       <div class="row">
-        <button class="primary" data-lesson="${esc(next.id)}">${hasPriorityProgress ? 'Continuar percurso prioritário' : 'Começar a estudar'}</button>
-        <button data-bench="${esc(next.id)}">Praticar etapa ${step}</button>
-        <button data-page="transferreview">Revisar casos novos (${ready})</button>
+        ${resumePractice ? `<a class="academy-action" href="#/${workspace.page}/${esc(next.id)}">Continuar laboratório</a>` :
+          `<button class="primary" data-lesson="${esc(next.id)}" data-resume>${hasPriorityProgress ? 'Continuar percurso prioritário' : 'Começar a estudar'}</button>`}
+        <button data-page="transferreview">Revisões disponíveis (${ready})</button>
         <button data-page="prioritypath">Ver percurso prioritário</button>
       </div>
       <p class="study-next">Etapa ${step} de ${guidedSequence('priority').length} · ${esc(next.title)}</p>
+      ${nextSkill ? `<p>Próxima competência: <a href="#/expertise/${nextSkill.id}">${esc(nextSkill.title)}</a> · ${esc(competencyStatus(nextSkill))}</p>` : ''}
+
     </section>
     <section class="study-section" aria-labelledby="whole-formation">
       <h2 id="whole-formation">Formação completa</h2>
@@ -80,6 +85,11 @@ function renderStudyHome() {
       ${studyLinks([['labs','Laboratórios'],['interview','Prática técnica'],['exam15','Prova técnica'],
         ['defense15','Revisão de decisões'],['glossary','Glossário'],['workbench','Bancada de código'],['cloudlabs','Laboratórios Cloud'],['mastery15','Evidências de domínio'],['curriculum15','Currículo e projetos']])}
     </section>`;
+  const continueButton = $('[data-resume]');
+  if (continueButton) continueButton.onclick = (event) => {
+    event.stopPropagation();
+    resumeLesson(next.id);
+  };
 }
 
 function studyLinks(links) {
@@ -185,6 +195,7 @@ function completeLessonLayout(lesson) {
   }
   contents.append(list);
   toolbar.after(contents);
+  bindLessonSession(lesson,article,headings,contents);
   $('#readingMode').onclick = (event) => {
     const focused = document.body.classList.toggle('reading-focus');
     event.currentTarget.setAttribute('aria-pressed', String(focused));

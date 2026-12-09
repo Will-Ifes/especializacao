@@ -133,3 +133,25 @@ body.light { --study-accent: #794100; --study-panel: #fff8ef; --study-ink: #222c
 .applied-list { padding-left: 1.3rem; }
 .applied-list li { margin-bottom: .85rem; }
 .applied-list li p { margin: .25rem 0 0; }
+
+.academy-action { display: inline-block; background: #f1bd79; color: #21160b; padding: .7rem 1rem; border-radius: .55rem; font-weight: 700; }
+.lesson-flow { display: flex; gap: .35rem; flex-wrap: wrap; margin: .55rem 0 1rem; }
+.lesson-flow button { min-height: 44px; }
+.lessonbody :is(h2,.lessonhead) { scroll-margin-top: 5rem; }
+.workshop-switch[hidden], #studioCompareSide[hidden], #studioOutputs [hidden], [data-workshop-panel][hidden] { display: none; }
+.workshop-switch button[aria-pressed="true"], #studioCompareSide button[aria-pressed="true"] { border-color: var(--study-accent); font-weight: 700; }
+#studioWorkspace[data-mode="preview"] #studioOutputs details,
+#studioWorkspace[data-mode="preview"] .has-visual-preview > dl,
+#studioWorkspace[data-mode="preview"] #studioCases,
+#studioWorkspace[data-mode="result"] .studio-preview-host { display: none; }
+#reviewDecision fieldset label { display: block; margin: .45rem 0; }
+#reviewDecision input[type="checkbox"] { width: auto; }
+#reviewBody dd { margin-inline-start: 0; }
+#competencyProject textarea, #reviewFeedback { margin-bottom: .75rem; }
+@media (max-width: 700px) {
+  .workshop-console { position: sticky; top: 3.8rem; z-index: 3; background: var(--study-panel); padding: .55rem 0; }
+  .workshop-switch { margin-bottom: .25rem; }
+  .workshop-console button, #studioCompareSide button { min-height: 44px; }
+  .workshop-console .row { gap: .35rem; }
+  #studioOutputs { grid-template-columns: minmax(0,1fr); }
+}
