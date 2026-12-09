@@ -126,6 +126,7 @@ async function run() {
     await page.locator('#studioCompare').click();
     await page.locator('#studioStatus').getByText(/Compare os campos/).waitFor();
     const preview = page.locator('.studio-react-preview').last();
+    await preview.getByRole('status').getByText('1 ordem encontrada.').waitFor();
     const order = preview.getByRole('button',{name:'Revisão de freios',exact:true});
     await order.click();
     const close = preview.getByRole('button',{name:'Fechar detalhes',exact:true});

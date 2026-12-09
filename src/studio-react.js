@@ -6,8 +6,9 @@ function OrderPreview({ result }) {
   const lastButton = useRef(null);
   const orders = Array.isArray(result.itens) ? result.itens.filter((value) => typeof value === 'string') : [];
   const term = typeof result.termo === 'string' ? result.termo : '';
+  const count = orders.length === 1 ? '1 ordem encontrada.' : `${orders.length} ordens encontradas.`;
   const feedback = result.estado === 'erro' ? 'A busca falhou.' : result.estado === 'carregando' ? 'Buscando…'
-    : orders.length ? `${orders.length} ordens encontradas.` : 'Sem ordens para exibir.';
+    : orders.length ? count : 'Sem ordens para exibir.';
   function dismiss() {
     setOrder(null);
     lastButton.current?.focus();

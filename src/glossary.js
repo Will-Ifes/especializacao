@@ -41,7 +41,7 @@ function annotateTechnicalTerms(root) {
     const node = walker.currentNode;
     const parent = node.parentElement;
     if (glossaryText.has(node) || !node.data.trim() ||
-        parent.closest('button,a,select,textarea,label,summary,input,pre,script,style,dialog,[aria-hidden],h1,h2,h3,h4,h5,h6') ||
+        parent.closest('button,a,select,textarea,label,summary,input,pre,script,style,dialog,#studioOutputs dd,[aria-hidden],h1,h2,h3,h4,h5,h6') ||
         !parent.closest('p,li,td,dd,blockquote,legend,.answer')) continue;
     targets.push(node);
   }
