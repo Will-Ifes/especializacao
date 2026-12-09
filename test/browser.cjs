@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 
 const root = path.join(__dirname, '..');
 const original = pathToFileURL(path.join(root, 'baseline/Software_Engineering_Academy_V15.html')).href;
-const release = pathToFileURL(path.join(root, 'dist/Software_Engineering_Academy_V21.html')).href;
+const release = pathToFileURL(path.join(root, 'dist/Software_Engineering_Academy_V22.html')).href;
 const screenshots = path.join(root, 'dist', 'screenshots');
 
 async function noOverflow(page) {
@@ -52,11 +52,11 @@ async function run() {
     await page.locator('.topnav [data-page=home]').click();
     await page.getByRole('heading', { name: 'Engenharia de software do código à produção' }).waitFor();
     await page.locator('#toast').waitFor({ state: 'hidden' });
-    await page.screenshot({ path: path.join(screenshots, 'V21_desktop.png') });
+    await page.screenshot({ path: path.join(screenshots, 'V22_desktop.png') });
     const audits = {};
-    async function audit(name) {
-      await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-      audits[name] = await page.evaluate(async () => (await axe.run({
+    async function audit(name, target = page) {
+      await target.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+      audits[name] = await target.evaluate(async () => (await axe.run({
         runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'],
       })).violations.map((violation) => ({
         id: violation.id, impact: violation.impact,
@@ -64,6 +64,49 @@ async function run() {
       })));
     }
     await audit('inicio-dark');
+    const evidenceContext = await browser.newContext({ offline:true });
+    try {
+      const evidencePage = await evidenceContext.newPage();
+      await evidencePage.goto(release);
+      await evidencePage.getByRole('button',{name:'Casos reais de engenharia',exact:true}).click();
+      await evidencePage.getByRole('heading',{name:'Casos reais de engenharia',exact:true}).waitFor();
+      assert.equal(await evidencePage.locator('#appliedList li').count(),14);
+      await evidencePage.locator('#appliedArea').selectOption('Segurança');
+      assert.equal(await evidencePage.locator('#appliedList li').count(),1);
+      await evidencePage.locator('#appliedArea').selectOption('Frontend');
+      assert.equal(await evidencePage.locator('#appliedList li').count(),5);
+      await evidencePage.getByRole('link',{name:/Vodafone Itália/}).click();
+      await evidencePage.getByRole('heading',{name:'Como ligar desempenho de uma landing page a vendas?'}).waitFor();
+      assert.equal(new URL(evidencePage.url()).hash,'#/applied/vodafone-performance');
+      await evidencePage.getByText(/31% melhor e 8% mais vendas/).waitFor();
+      assert.equal(await evidencePage.getByRole('link',{name:/teste de Web Vitals/}).getAttribute('href'),'https://web.dev/case-studies/vodafone?hl=en');
+      await audit('caso-real',evidencePage);
+      await evidencePage.getByRole('button',{name:'Responder ao caso de revisão'}).click();
+      await evidencePage.locator('#transferAnswer').fill('Comparar a conversão de usuários reais.');
+      await evidencePage.locator('#transferReveal').click();
+      await evidencePage.getByRole('button',{name:'Resolvi sozinho',exact:true}).click();
+      await evidencePage.getByRole('heading',{name:'Revisão com casos novos'}).waitFor();
+      const reviewId = 'V17FQ01-caso-vodafone-performance';
+      await evidencePage.evaluate((id) => {
+        const key = 'frontend-pro-v1';
+        const saved = JSON.parse(localStorage.getItem(key));
+        saved.transferReview[id].due = Date.now() - 100;
+        localStorage.setItem(key,JSON.stringify(saved));
+      },reviewId);
+      await evidencePage.reload();
+      await evidencePage.locator(`button[data-transfer="${reviewId}"]`).waitFor();
+      await evidencePage.goto(release + '#/lesson/V17FQ01');
+      await evidencePage.getByRole('heading',{name:'Como foi aplicado em produção'}).waitFor();
+      await evidencePage.getByRole('link',{name:/Vodafone Itália/}).click();
+      await evidencePage.setViewportSize({width:390,height:840});
+      await noOverflow(evidencePage);
+      await evidencePage.setViewportSize({width:1440,height:1000});
+      await evidencePage.goto(release + '#/expertise');
+      await evidencePage.getByRole('heading',{name:'Evidências de especialidade em frontend'}).waitFor();
+      assert.equal(await evidencePage.getByRole('button',{name:'Ver aula de apoio'}).count(),6);
+      await evidencePage.locator('.topnav [data-page=home]').click();
+
+    } finally { await evidenceContext.close(); }
     await page.locator('#main [data-page=studyplan]').click();
     await page.getByRole('heading',{name:'Mapa de estudos',exact:true}).waitFor();
     assert.equal(await page.locator('.studio-grid a').count(),9);
@@ -153,7 +196,7 @@ async function run() {
       for (const heading of ['O que é','De onde surgiu','Por que importa','O que faz e para que serve','Exemplo de uso']) {
         await dialog.getByText(heading,{exact:true}).waitFor();
       }
-      await fresh.screenshot({ path: path.join(screenshots, 'V21_glossario_mobile.png') });
+      await fresh.screenshot({ path: path.join(screenshots, 'V22_glossario_mobile.png') });
       await fresh.keyboard.press('Escape');
       await dialog.waitFor({ state: 'hidden' });
       assert.equal(await term.evaluate((button) => document.activeElement === button), true);
@@ -305,7 +348,7 @@ async function run() {
     await page.locator('#cloudSimulator button[type=submit]').click();
     await page.locator('#cloudSimulator [role=status]').getByText(/Certificado/).waitFor();
     await audit('lab-cloud');
-    await page.screenshot({ path: path.join(screenshots, 'V21_cloud_lab.png') });
+    await page.screenshot({ path: path.join(screenshots, 'V22_cloud_lab.png') });
     await page.locator('[data-cloud-lab=CL11]').click();
     await page.locator('#cloudSimulator [role=status]').getByText(/Excede/).waitFor();
     await page.locator('#cloudSimulator [name=replicas]').fill('5');
@@ -331,7 +374,7 @@ async function run() {
       await page.setViewportSize({ width, height: 900 });
       await page.locator('.topnav [data-page=home]').click();
       await noOverflow(page);
-      if (width === 390) await page.screenshot({ path: path.join(screenshots, 'V21_mobile.png') });
+      if (width === 390) await page.screenshot({ path: path.join(screenshots, 'V22_mobile.png') });
       await page.locator('.topnav [data-page=catalog]').click();
       await page.locator('#catalogSearch').fill('observabilidade angular');
       await page.getByRole('button', { name: 'Prática técnica Angular: observabilidade do erro ao diagnóstico', exact: true }).last().waitFor();
@@ -343,7 +386,7 @@ async function run() {
       await noOverflow(page);
     }
     await audit('aula-dark');
-    await page.screenshot({ path: path.join(screenshots, 'V21_aula_desktop.png') });
+    await page.screenshot({ path: path.join(screenshots, 'V22_aula_desktop.png') });
     await page.locator('#themeBtn').click();
     await audit('aula-light');
     await page.locator('#themeBtn').click();
@@ -386,9 +429,9 @@ async function run() {
       return { samples: results.length, p50Ms: results[Math.ceil(results.length * 0.5) - 1],
         p95Ms: results[Math.ceil(results.length * 0.95) - 1] };
     });
-    await writeFile(path.join(root, 'dist', 'Busca_V21.json'), JSON.stringify(searchMetrics, null, 2) + '\n');
+    await writeFile(path.join(root, 'dist', 'Busca_V22.json'), JSON.stringify(searchMetrics, null, 2) + '\n');
     assert.deepEqual(uncaught, []);
-    await writeFile(path.join(root, 'dist', 'Axe_V21.json'), JSON.stringify(audits, null, 2) + '\n');
+    await writeFile(path.join(root, 'dist', 'Axe_V22.json'), JSON.stringify(audits, null, 2) + '\n');
     assert.deepEqual(Object.values(audits).flat(), [], JSON.stringify(audits));
     console.log('Chromium offline: 5 larguras, busca, filtros, backup exportado pela V15, estudo, teclado e laboratório.');
   } finally {

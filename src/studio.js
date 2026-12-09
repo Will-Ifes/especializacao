@@ -11,7 +11,7 @@ function studyMap() {
     <h1>Mapa de estudos</h1>
     <p>Comece pelo percurso de Frontend. Quando estiver trabalhando em uma aplicação, siga a sequência de backend, dados, cloud, segurança e operação para levá-la à produção. Use os percursos de IA, mobile e liderança conforme o problema que estiver resolvendo.</p>
     <div class="row"><button data-page="prioritypath" class="primary">Percurso React e TypeScript</button>
-    <button data-page="studio">Laboratórios interativos</button><button data-page="transferreview">Revisões com casos novos</button></div>
+    <button data-page="studio">Laboratórios interativos</button><button data-page="transferreview">Revisões com casos novos</button><button data-page="applied">Casos reais de engenharia</button></div>
   </section><div class="school-grid studio-grid">${ACADEMY_STUDIO.paths.map((path) => {
     const ids = new Set(path.steps.flatMap(([, lessons]) => lessons));
     const done = [...ids].filter((id) => state.done[id]).length;
@@ -106,6 +106,7 @@ function mountStudio(item) {
     <h3>Limite da simulação</h3><p>${esc(item.limit)}</p>
     <p><strong>Versão ou recorte</strong> ${esc(item.version)}</p>
     <a href="${esc(item.source)}" target="_blank" rel="noopener noreferrer">Documentação de referência</a>
+    ${appliedCaseSection(byId[item.id])}
   </section>`;
 
   const code = $('#studioCode');

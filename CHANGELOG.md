@@ -1,5 +1,11 @@
 # Changelog
 
+## V22
+
+- Quatorze estudos de caso com fontes primárias, tipo de evidência e atividade de transferência.
+- Casos acessíveis pelo mapa, pelas aulas relacionadas e pelos laboratórios que exercitam o mecanismo.
+- Rubrica de especialidade em frontend baseada em entregas, medições reproduzíveis, revisão técnica e autonomia.
+
 ## V21
 
 - Mapa de nove percursos com etapas, próximas leituras e critérios de competência.

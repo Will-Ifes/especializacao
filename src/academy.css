@@ -129,3 +129,7 @@ body.light { --study-accent: #794100; --study-panel: #fff8ef; --study-ink: #222c
 #studioOutputs dd { margin: 0; overflow-wrap: anywhere; }
 .studio-react-preview { border: 1px solid currentColor; padding: .75rem; margin: 0 0 1rem; border-radius: .5rem; }
 .studio-react-preview h4 { margin-top: 0; }
+
+.applied-list { padding-left: 1.3rem; }
+.applied-list li { margin-bottom: .85rem; }
+.applied-list li p { margin: .25rem 0 0; }

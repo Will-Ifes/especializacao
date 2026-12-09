@@ -21,7 +21,7 @@ function lessonStudyGuide(lesson) {
 function transferCards(id) {
   const legacy = ACADEMY_STUDY.flatMap((step) => step.reviews);
   const studio = ACADEMY_STUDIO.labs.map((step) => step.review);
-  const cards = [...legacy,...studio];
+  const cards = [...legacy,...studio,...ACADEMY_CASES.map((item) => item.review)];
   return id ? cards.filter((card) => cardLesson(card) === id) : cards;
 }
 
@@ -39,7 +39,7 @@ function transferNumber(card) {
 
 function isTransferScheduled(card) {
   const id = cardLesson(card);
-  return Boolean(state.done[id] || state.review[id] || state.studioResults[id] || state.practiceResults?.[id]?.passed || state.practiceResults?.[id]?.evidence);
+  return Boolean(state.transferReview[card.id] || state.done[id] || state.review[id] || state.studioResults[id] || state.practiceResults?.[id]?.passed || state.practiceResults?.[id]?.evidence);
 }
 
 function availableTransfers(now = Date.now()) {

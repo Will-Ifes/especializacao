@@ -1,0 +1,426 @@
+[
+  {
+    "id": "netflix-render",
+    "organization": "Netflix",
+    "area": "Frontend",
+    "period": "2015",
+    "title": "Por que o tempo de abertura caiu após a mudança de renderização?",
+    "kind": "Relato técnico antes e depois",
+    "lessons": [
+      "V17RE01",
+      "V18PERF01",
+      "V17NX01"
+    ],
+    "context": "O site combinava marcação gerada no servidor com melhorias feitas por JavaScript no cliente. A equipe queria começar a navegação mais cedo.",
+    "decision": "A equipe refez partes da renderização no servidor e no cliente, compartilhou JavaScript entre ambos e reduziu o volume de JavaScript entregue.",
+    "outcome": "O time relatou redução de 70% no tempo de inicialização do Netflix.com naquele esforço.",
+    "limit": "Houve várias intervenções juntas. O artigo não isola o efeito do React e descreve a pilha de 2015.",
+    "practice": "Compare duas versões da mesma tela vazia de plataforma fictícia. Na primeira, entregue toda a lógica na abertura. Na segunda, adie a biblioteca usada só ao abrir detalhes. Faça cinco execuções por versão com a mesma limitação de rede.",
+    "criteria": "Registre bytes iniciais, mediana até o conteúdo principal e se o teclado continua funcionando. Explique por que adiar JavaScript às vezes transfere custo para a primeira interação.",
+    "review": {
+      "id": "V17RE01-caso-netflix-render",
+      "prompt": "Uma página começou a exibir conteúdo cedo, mas o botão demora a responder. Que medição decide se a mudança ajudou?",
+      "answer": "Meça separadamente a exibição do conteúdo e a resposta à primeira ação real. Compare a quantidade de JavaScript e o trabalho da thread principal durante essa ação, mantendo dispositivo e rede constantes."
+    },
+    "sources": [
+      {
+        "label": "Netflix TechBlog · Making Netflix.com Faster",
+        "url": "https://netflixtechblog.com/making-netflix-com-faster-f95d15f2e972"
+      }
+    ]
+  },
+  {
+    "id": "slack-typescript",
+    "organization": "Slack",
+    "area": "Frontend",
+    "period": "2017",
+    "title": "Como migrar um aplicativo de JavaScript para TypeScript por etapas?",
+    "kind": "Relato de adoção",
+    "lessons": [
+      "V17TS04",
+      "V18TS01"
+    ],
+    "context": "A equipe do Slack Desktop tinha uma base existente em JavaScript. A migração precisava conviver com as entregas do aplicativo.",
+    "decision": "O time ativou a análise gradualmente, passou a escrever código novo em TypeScript e adotou a regra contra any implícito.",
+    "outcome": "O Slack relatou que começou a usar TypeScript em código novo em poucos dias e levou cerca de seis meses para anotar a maior parte do JavaScript do aplicativo desktop.",
+    "limit": "Os prazos são daquele código e equipe. O relato não mede taxa de defeitos e os tipos estáticos deixam a validação de payloads para o código em execução.",
+    "practice": "Na prática vinculada, altere a entrada para uma API que devolve quantidade como texto. Compare uma asserção de tipo com um refinamento de unknown e teste as duas formas com entrada válida e inválida.",
+    "criteria": "Mostre um diagnóstico do compilador antes da correção e um teste que rejeita um payload inválido depois dela. Proponha a primeira fronteira a migrar e a razão.",
+    "review": {
+      "id": "V17TS04-caso-slack-typescript",
+      "prompt": "Um módulo legado tem tipos genéricos difíceis e um endpoint historicamente instável. Qual ponto migrar primeiro?",
+      "answer": "Comece pela fronteira com falhas observáveis e preserve o contrato com testes. Migre tipos internos em etapas quando houver benefício e mantenha validação em execução para entradas externas."
+    },
+    "sources": [
+      {
+        "label": "Slack Engineering · TypeScript at Slack",
+        "url": "https://slack.engineering/typescript-at-slack/"
+      }
+    ],
+    "lab": "V18TS01"
+  },
+  {
+    "id": "vodafone-performance",
+    "organization": "Vodafone Itália",
+    "area": "Frontend",
+    "period": "2021",
+    "title": "Como ligar desempenho de uma landing page a vendas?",
+    "kind": "Experimento A/B publicado",
+    "lessons": [
+      "V17FQ01",
+      "V18PERF01",
+      "V17RUN02"
+    ],
+    "context": "A equipe avaliou se acelerar uma landing page de mídia paga mudava comportamento e vendas.",
+    "decision": "Dividiu o tráfego entre duas versões visual e funcionalmente iguais. Na variante otimizada, a equipe alterou a entrega do HTML inicial e a estratégia de imagens.",
+    "outcome": "O caso publicado no web.dev relata LCP de campo 31% melhor e 8% mais vendas para a versão otimizada.",
+    "limit": "A comparação mede o pacote de mudanças nessa página e nesse tráfego. O impacto de cada otimização e a extrapolação para outras páginas exigem novos testes.",
+    "practice": "Em uma landing page de estudo, crie duas versões com o mesmo conteúdo. Estabeleça como métrica principal o LCP e como proteção a conclusão de um formulário por teclado. Meça as duas em perfil móvel idêntico.",
+    "criteria": "Registre o controle, a alteração, o número de execuções e a diferença observada. Apresente conversão como hipótese se você só tiver medições locais.",
+    "review": {
+      "id": "V17FQ01-caso-vodafone-performance",
+      "prompt": "Seu Lighthouse melhora. Qual evidência falta para afirmar que vendeu mais?",
+      "answer": "Compare grupos de usuários reais com o mesmo objetivo e atribuição consistentes. Acompanhe conversão e erros além das métricas de campo da experiência."
+    },
+    "sources": [
+      {
+        "label": "Vodafone e web.dev · teste de Web Vitals",
+        "url": "https://web.dev/case-studies/vodafone?hl=en"
+      }
+    ]
+  },
+  {
+    "id": "google-signals",
+    "organization": "Google · YouTube",
+    "area": "Frontend",
+    "period": "2024",
+    "title": "Onde reatividade de granularidade fina ajuda uma interface?",
+    "kind": "Relato técnico qualitativo",
+    "lessons": [
+      "V17NG02",
+      "V17NG03"
+    ],
+    "context": "O time do Wiz dependia de decisões manuais de memoização em caminhos utilizados durante atualizações da interface.",
+    "decision": "O Wiz incorporou a biblioteca Angular Signals para propagar atualizações com granularidade mais fina na experiência descrita do YouTube.",
+    "outcome": "O time do Angular reportou ganhos observáveis de desempenho. O artigo não fornece um percentual específico para essa mudança.",
+    "limit": "O caso descreve Wiz com a biblioteca de Signals. A escala do produto e a arquitetura completa do YouTube ficam fora da conclusão que a fonte sustenta.",
+    "practice": "Num painel Angular local, separe o estado do filtro do estado de seleção e registre as execuções de uma derivação nos dois desenhos, antes e depois de separar as dependências.",
+    "criteria": "Mostre quais dependências mudaram, quais cálculos rodaram em cada desenho e se a UI final continua correta. Meça antes de propor a troca.",
+    "review": {
+      "id": "V17NG02-caso-google-signals",
+      "prompt": "Um computed roda quando muda o filtro, ainda que o painel de detalhes pareça intocado. O que você investiga?",
+      "answer": "Veja quais sinais a derivação lê em cada ramo. Um objeto de estado compartilhado pode invalidar consumidores que só precisam de uma parte. Confirme com um rastreamento de execuções."
+    },
+    "sources": [
+      {
+        "label": "Equipe Angular · Angular and Wiz Are Better Together",
+        "url": "https://blog.angular.dev/angular-and-wiz-are-better-together-91e633d8cd5a"
+      }
+    ]
+  },
+  {
+    "id": "hydrow-next",
+    "organization": "Hydrow",
+    "area": "Frontend",
+    "period": "2024",
+    "title": "O que muda quando o conteúdo passa a publicar em fluxo independente?",
+    "kind": "Estudo publicado pelo fornecedor",
+    "lessons": [
+      "V17NX02",
+      "V17RUN03"
+    ],
+    "context": "O fluxo editorial do comércio eletrônico da Hydrow precisava responder a campanhas sem esperar ciclos longos de atualização.",
+    "decision": "A empresa e a agência adotaram uma arquitetura headless com Next.js e Vercel, separando a autoria e a entrega da experiência web.",
+    "outcome": "A Vercel informou que o tempo de autoria passou de semanas a minutos.",
+    "limit": "O relato do fornecedor combina arquitetura, ferramentas e processo editorial. A métrica de autoria não mede latência de renderização nem isola o efeito do Next.js.",
+    "practice": "No laboratório ligado à aula, teste uma rota pública e uma rota com dados privados. Em um projeto Next.js local, planeje como uma edição de conteúdo torna o novo catálogo visível sem compartilhar o preço privado.",
+    "criteria": "Mostre quem aciona a atualização, como comprovar que a versão nova está visível e como testar duas sessões privadas.",
+    "review": {
+      "id": "V17NX02-caso-hydrow-next",
+      "prompt": "Uma editora precisa conferir o rascunho antes de publicar. O que separar na arquitetura de cache?",
+      "answer": "Restrinja o rascunho à sessão e à autorização da editora. Estabeleça um caminho de publicação que invalide somente as versões públicas afetadas."
+    },
+    "sources": [
+      {
+        "label": "Vercel · estudo com WPP e Hydrow",
+        "url": "https://vercel.com/blog/vercel-wpp-creativity-enabled-by-technology"
+      }
+    ],
+    "lab": "V17NX02"
+  },
+  {
+    "id": "stripe-retry",
+    "organization": "Stripe",
+    "area": "Backend",
+    "period": "2017",
+    "title": "Como repetir um pagamento após perder a resposta?",
+    "kind": "Mecanismo documentado",
+    "lessons": [
+      "NS05",
+      "BE03"
+    ],
+    "context": "A rede pode cair depois de o pagamento ser gravado e antes de o cliente conhecer o resultado.",
+    "decision": "A API da Stripe documenta a chave Idempotency-Key para associar uma tentativa repetida à mesma operação.",
+    "outcome": "No exemplo da Stripe, repetir a operação com a mesma chave após erro de conexão evita uma segunda cobrança. O artigo não divulga uma taxa de duplicatas em produção.",
+    "limit": "Essa proteção depende da mesma chave e do contrato do endpoint. Usar outra chave representa outra intenção. Serviços posteriores precisam de sua própria estratégia para reentregas.",
+    "practice": "Use a bancada de mensageria como análogo. Planeje dois POSTs locais com mesma chave e simule a perda da primeira resposta depois da gravação. Depois repita com dois IDs distintos e mesmo valor.",
+    "criteria": "Verifique uma única gravação para a mesma intenção e duas para intenções diferentes. Indique se a chave deve incluir o escopo do cliente.",
+    "review": {
+      "id": "NS05-caso-stripe-retry",
+      "prompt": "Como testar o caso em que a operação original ainda está em execução quando chega a segunda chamada?",
+      "answer": "Inicie duas chamadas concorrentes com a mesma chave sob o mesmo escopo. Verifique uma única gravação e documente a política da segunda resposta enquanto o resultado ainda não foi confirmado."
+    },
+    "sources": [
+      {
+        "label": "Stripe Engineering · Designing robust and predictable APIs with idempotency",
+        "url": "https://stripe.com/blog/idempotency"
+      }
+    ],
+    "lab": "BE03"
+  },
+  {
+    "id": "discord-storage",
+    "organization": "Discord",
+    "area": "Banco e BI",
+    "period": "2023",
+    "title": "Como trocar o banco de mensagens com validação em produção?",
+    "kind": "Relato de migração e métricas",
+    "lessons": [
+      "V17DATA03",
+      "B13DB05",
+      "V17REL01"
+    ],
+    "context": "O cluster de mensagens em Cassandra acumulava trabalho operacional. Algumas leituras pagavam o custo de partições muito disputadas.",
+    "decision": "O time migrou para ScyllaDB, enviou uma amostra de leituras para os dois bancos e comparou as respostas antes de trocar o banco principal.",
+    "outcome": "O Discord reportou p99 de 40–125 ms no Cassandra contra 15 ms no ScyllaDB para buscar mensagens históricas, e 177 contra 72 nós. A troca ocorreu em maio de 2022.",
+    "limit": "Os nós novos usavam mais espaço por nó. O efeito agregado inclui a migração, a infraestrutura e mudanças na forma de acessar os dados.",
+    "practice": "Antes de trocar a tabela de uma aplicação fictícia, defina uma chave estável e compare respostas de leitura antigas e novas em uma amostra com empates e dados recentes.",
+    "criteria": "Registre divergências por chave, p95 e p99 com uma amostra apropriada, dois motivos para parar a migração e condições para reversão.",
+    "review": {
+      "id": "V17DATA03-caso-discord-storage",
+      "prompt": "Seu banco novo melhora a mediana, mas aumenta o p99. O que testar antes de promover?",
+      "answer": "Segmente consultas e partições, teste carga representativa e compare correção dos resultados. Use o orçamento de latência de cauda para definir quando a regressão bloqueia a promoção."
+    },
+    "sources": [
+      {
+        "label": "Discord Engineering · How Discord Stores Trillions of Messages",
+        "url": "https://discord.com/blog/how-discord-stores-trillions-of-messages"
+      }
+    ],
+    "lab": "B13DB05"
+  },
+  {
+    "id": "linkedin-lineage",
+    "organization": "LinkedIn",
+    "area": "Banco e BI",
+    "period": "Relato histórico",
+    "title": "Como rastrear a origem de um indicador quando há vários sistemas?",
+    "kind": "Escala operacional reportada",
+    "lessons": [
+      "V5DB01",
+      "M15DATA01"
+    ],
+    "context": "Cada sistema de dados tinha uma visão parcial da origem dos dados. A equipe precisava conectar conjuntos, execuções e responsáveis.",
+    "decision": "O time criou o WhereHows para centralizar metadados e registrar a linhagem das transformações.",
+    "outcome": "Na publicação, o projeto registrava cerca de 50 mil conjuntos de dados e 35 milhões de execuções de tarefas, incluindo metadados de linhagem.",
+    "limit": "Os números descrevem cobertura da época, não economia de tempo nem a arquitetura atual do LinkedIn.",
+    "practice": "Para a prática de receita, desenhe a cadeia venda → transformação → indicador com proprietário, horário da última execução e granularidade. Injete um JOIN que duplique uma venda e encontre o primeiro passo em que a contagem diverge.",
+    "criteria": "Apresente a consulta de reconciliação do total contra a origem e cite quem corrigiria a transformação no desenho.",
+    "review": {
+      "id": "V5DB01-caso-linkedin-lineage",
+      "prompt": "Se dois painéis mostram receita diferente, em que ordem você investigaria os metadados?",
+      "answer": "Compare definição, granularidade, filtro e intervalo em cada painel. Siga a linhagem até a primeira mudança nos registros e confira a atualização de cada conjunto."
+    },
+    "sources": [
+      {
+        "label": "LinkedIn Engineering · WhereHows",
+        "url": "https://engineering.linkedin.com/teams/data/analytics-platform-apps/data-warehouse-solutions/wherehows"
+      }
+    ],
+    "lab": "M15DATA01"
+  },
+  {
+    "id": "slack-network",
+    "organization": "Slack",
+    "area": "Cloud",
+    "period": "2021",
+    "title": "Quando a rede vira gargalo mesmo com autoscaling da aplicação?",
+    "kind": "Pós-incidente publicado",
+    "lessons": [
+      "V17NET02",
+      "V17REL01",
+      "OB01"
+    ],
+    "context": "Em 4 de janeiro de 2021, a taxa de erro subiu após o feriado. Durante a investigação, a equipe também perdeu parte dos painéis e alertas.",
+    "decision": "O time identificou perda de pacotes associada aos AWS Transit Gateways. A AWS aumentou a capacidade manualmente e a mudança avançou pelas zonas de disponibilidade.",
+    "outcome": "O Slack relata que a rede, a taxa de erro e a latência voltaram ao normal por volta de 10h40 PST.",
+    "limit": "O incidente descreve a escala e a configuração daquele período. Não mede um ganho genérico de capacidade nem a escala atual do serviço.",
+    "practice": "Crie uma tabela fictícia com CPU, p99 e descartes de pacotes. Simule elevar réplicas sem mudar os descartes. Em seguida simule o retorno da rede à normalidade.",
+    "criteria": "Explique qual série sustentaria olhar a rede primeiro e como manter uma rota de diagnóstico acessível durante falhas de telemetria.",
+    "review": {
+      "id": "V17NET02-caso-slack-network",
+      "prompt": "O p99 triplicou, a CPU ficou estável e o painel de métricas ficou inacessível. Qual hipótese e qual sinal independente você usaria?",
+      "answer": "Investigue alteração no caminho da rede ou em dependências compartilhadas. Use sondas externas, métricas do provedor e rastreamentos preservados para correlacionar as fases."
+    },
+    "sources": [
+      {
+        "label": "Slack Engineering · Outage on January 4th 2021",
+        "url": "https://slack.engineering/slacks-outage-on-january-4th-2021/"
+      }
+    ],
+    "lab": "OB01"
+  },
+  {
+    "id": "github-recovery",
+    "organization": "GitHub",
+    "area": "Operação",
+    "period": "2018",
+    "title": "Quando recuperação rápida entra em conflito com integridade?",
+    "kind": "Pós-incidente publicado",
+    "lessons": [
+      "V17REL03",
+      "F14DEV01",
+      "OB01"
+    ],
+    "context": "Uma separação temporária da rede afetou o failover de bancos. A aplicação passou a exibir informações desatualizadas e inconsistentes.",
+    "decision": "O GitHub pausou processamentos como webhooks, priorizou a integridade, restaurou e sincronizou dados e retomou o processamento em etapas.",
+    "outcome": "O pós-incidente registra 24 h 11 min de degradação e relata que nenhum dado de usuário foi perdido, com reconciliação manual de algumas escritas ainda em andamento na publicação.",
+    "limit": "Degradação da plataforma não significa indisponibilidade total de todos os serviços. Essa duração histórica não é uma meta de RTO.",
+    "practice": "Na atividade de recuperação, altere a hora em que o banco restaurou e a hora da validação final da aplicação. Acrescente ao roteiro o momento de reabrir as filas.",
+    "criteria": "Apresente a linha do tempo e o ponto recuperado. Defina duas checagens de integridade e uma condição para retomar a entrega de webhooks.",
+    "review": {
+      "id": "V17REL03-caso-github-recovery",
+      "prompt": "O banco restaurou dentro do objetivo, mas as filas seguem paradas. Você pode declarar o serviço recuperado?",
+      "answer": "Verifique o nível de serviço acordado, as funcionalidades efetivamente acessíveis e a integridade do processamento. A duração do restore é só uma etapa do tempo até a recuperação funcional."
+    },
+    "sources": [
+      {
+        "label": "GitHub Engineering · October 21 post-incident analysis",
+        "url": "https://github.blog/news-insights/company-news/oct21-post-incident-analysis/"
+      }
+    ],
+    "lab": "V17REL03"
+  },
+  {
+    "id": "github-2fa",
+    "organization": "GitHub",
+    "area": "Segurança",
+    "period": "2024",
+    "title": "Como introduzir autenticação forte sem quebrar o acesso de quem usa o produto?",
+    "kind": "Relato de adoção com coortes",
+    "lessons": [
+      "V17SEC01",
+      "V17SEC02"
+    ],
+    "context": "O GitHub buscava ampliar a proteção de colaboradores que publicavam código. A ativação da exigência precisava ser operacionalmente viável.",
+    "decision": "O GitHub introduziu a exigência em grupos e incentivou formas de autenticação mais fortes, incluindo passkeys.",
+    "outcome": "O relato identifica adesão de quase 95% entre os colaboradores de código que receberam a exigência em 2023. O denominador é o grupo notificado.",
+    "limit": "A taxa mede adesão. Para medir redução de invasões, seriam necessárias séries de incidentes e uma análise própria.",
+    "practice": "Desenhe a ativação em etapas para uma aplicação fictícia, começando com administradores. Especifique caminho de recuperação de conta, aviso e indicadores de adesão e bloqueios.",
+    "criteria": "Calcule adoção usando apenas o grupo elegível, defina o que interromperia o rollout e explique como manter a recuperação com verificação de identidade.",
+    "review": {
+      "id": "V17SEC01-caso-github-2fa",
+      "prompt": "95% de um grupo configurou o segundo fator. Que afirmação você pode defender?",
+      "answer": "Você pode defender adesão para aquele grupo e período. Para avaliar redução de tomada de conta, acompanhe ocorrências e compare períodos e populações sob condições documentadas."
+    },
+    "sources": [
+      {
+        "label": "GitHub Security · Securing millions of developers through 2FA",
+        "url": "https://github.blog/security/supply-chain-security/securing-millions-of-developers-through-2fa/"
+      }
+    ]
+  },
+  {
+    "id": "meta-mobile",
+    "organization": "Meta",
+    "area": "Mobile",
+    "period": "2025",
+    "title": "Que trechos de um app Android vale preparar antes do uso?",
+    "kind": "Relato técnico com faixa de resultados",
+    "lessons": [
+      "MOB03",
+      "MOB08",
+      "V17FQ01"
+    ],
+    "context": "A Meta precisava melhorar a abertura a frio e ações frequentes em aplicativos Android sem inflar demais os artefatos compilados.",
+    "decision": "Usou Baseline Profiles para orientar a compilação antecipada das classes e métodos frequentes, e experimentou diferentes limiares de inclusão.",
+    "outcome": "A equipe publicou melhorias variando de 3% a 40% entre métricas de abertura, rolagem, navegação e outros fluxos otimizados ao longo de vários esforços.",
+    "limit": "A faixa agrega medidas e aplicativos. Perfis grandes também causaram algumas regressões observadas por aumento de pressão de memória.",
+    "practice": "Num app Android local, roteirize a abertura a frio e o primeiro scroll. Compare perfis de build com o mesmo dispositivo ou emulador e reinicie o estado entre rodadas.",
+    "criteria": "Registre distribuição de tempo, tamanho do build e memória para a mesma jornada. Defina quando reverter uma otimização.",
+    "review": {
+      "id": "MOB03-caso-meta-mobile",
+      "prompt": "A abertura melhorou e a rolagem no dispositivo de pouca memória piorou. Como decidir?",
+      "answer": "Separe por fluxo e dispositivo. Verifique pressão de memória e penalidade na rolagem, compare com limites de experiência e ajuste os trechos do perfil antes de promover."
+    },
+    "sources": [
+      {
+        "label": "Engineering at Meta · Accelerating our Android apps with Baseline Profiles",
+        "url": "https://engineering.fb.com/2025/10/01/android/accelerating-our-android-apps-with-baseline-profiles/"
+      }
+    ]
+  },
+  {
+    "id": "spotify-scrum",
+    "organization": "Spotify",
+    "area": "Entrega",
+    "period": "2021",
+    "title": "Como uma equipe mudou a Sprint para entender melhor o trabalho?",
+    "kind": "Relato de uma equipe",
+    "lessons": [
+      "V16AG01",
+      "C11G01"
+    ],
+    "context": "Um time entrava na Sprint com histórias pouco discutidas e gastava boa parte do planejamento apenas conhecendo os itens.",
+    "decision": "O time refinou itens com antecedência, passou a demonstrar entregas em uma revisão curta e encerrou a retrospectiva com uma ação acompanhável.",
+    "outcome": "Os autores descreveram planejamento mais focado, reordenação de trabalho após demonstrações e acompanhamento de ações das retrospectivas. A revisão relatada tinha 30 minutos.",
+    "limit": "É a experiência de um time. O relato não mede um ganho de produtividade generalizável e não define um ritual obrigatório para outros times.",
+    "practice": "Teste com um backlog fictício que tenha duas histórias vagas e uma dependência bloqueada. Divida as histórias, escreva critérios verificáveis e escolha uma ação de retrospectiva com responsável.",
+    "criteria": "Escolha uma métrica de acompanhamento, como tempo em bloqueio, e mostre o que você observaria antes de declarar uma melhora.",
+    "review": {
+      "id": "V16AG01-caso-spotify-scrum",
+      "prompt": "O time conclui mais pontos após mudar o processo. Como saber se houve ganho real?",
+      "answer": "Compare tempo em bloqueio, qualidade e entrega de valor, além de verificar mudança nas estimativas. Pontos maiores podem resultar de nova forma de estimar."
+    },
+    "sources": [
+      {
+        "label": "Spotify Engineering · Achieving Team Purpose and Pride with Scrum",
+        "url": "https://engineering.atspotify.com/2021/5/achieving-team-purpose-and-pride-with-scrum"
+      }
+    ],
+    "lab": "V16AG01"
+  },
+  {
+    "id": "coding-ai-evidence",
+    "organization": "Microsoft Research e METR",
+    "area": "IA",
+    "period": "2023 e 2025",
+    "title": "Por que dois experimentos de produtividade com IA podem divergir?",
+    "kind": "Comparação entre experimentos",
+    "lessons": [
+      "V16AI01"
+    ],
+    "context": "Um experimento usou uma tarefa delimitada de criar um servidor HTTP em JavaScript. Outro avaliou pessoas experientes em tarefas reais de projetos que elas já conheciam.",
+    "decision": "O primeiro comparou participantes com e sem Copilot. O segundo sorteou em quais tarefas os desenvolvedores poderiam usar ferramentas de IA.",
+    "outcome": "Microsoft Research reportou conclusão 55,8% mais rápida na tarefa estudada. A METR observou 19% mais tempo com IA no recorte do início de 2025.",
+    "limit": "Participantes, ferramentas, tarefas, épocas e métricas eram diferentes. Os resultados não medem o impacto atual da IA no seu time.",
+    "practice": "Monte duas categorias de tarefa no seu ambiente: escrever uma função isolada e alterar um módulo legado. Planeje comparações com e sem IA, contabilizando implementação e revisão.",
+    "criteria": "Fixe critérios de testes e revisão para cada categoria. Separe tempo de digitação, retrabalho e falhas críticas antes de recomendar adoção.",
+    "review": {
+      "id": "V16AI01-caso-coding-ai-evidence",
+      "prompt": "Uma IA encurta a primeira versão da mudança, mas aumenta o tempo de revisão. Qual métrica representa o resultado?",
+      "answer": "Meça o tempo até uma mudança aceitável, incluindo revisão, correções e testes, e registre regressões separadamente. Segmente por tipo de tarefa."
+    },
+    "sources": [
+      {
+        "label": "Microsoft Research · Evidence from GitHub Copilot",
+        "url": "https://www.microsoft.com/en-us/research/publication/the-impact-of-ai-on-developer-productivity-evidence-from-github-copilot/"
+      },
+      {
+        "label": "METR · estudo aleatorizado do início de 2025",
+        "url": "https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/"
+      }
+    ],
+    "lab": "V16AI01"
+  }
+]
