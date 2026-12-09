@@ -24,6 +24,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Encontrar ferramentas do Android SDK
+        run: |
+          tool="$(find -L "$ANDROID_HOME/cmdline-tools" -path '*/bin/sdkmanager' -print | sort -V | tail -n 1)"
+          test -x "$tool"
+          printf '%s\n' "$(dirname "$tool")" "$ANDROID_HOME/platform-tools" "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
       - run: npm ci
       - run: npm run build
       - name: Build e assinatura de teste
