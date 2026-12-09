@@ -4,11 +4,15 @@ Academia offline em português brasileiro para aprofundar desenvolvimento de sof
 
 ## Estudar
 
-Abra `dist/Software_Engineering_Academy_V16.html` no navegador. A edição pronta não depende de servidor, instalação, conta ou acesso à internet. Links de referência exigem internet. No GitHub, baixe o HTML nos artefatos de uma execução concluída do workflow Academy CI ou gere o arquivo com o build abaixo. Os pacotes de laboratório ficam em `labs/`.
+Abra `dist/Software_Engineering_Academy_V17.html` no navegador. A edição pronta não depende de servidor, instalação, conta ou acesso à internet. Links de referência exigem internet. No GitHub, baixe o HTML nos artefatos de uma execução concluída do workflow Academy CI ou gere o arquivo com o build abaixo. Os pacotes de laboratório ficam em `labs/`.
 
-Use **Explorar** para buscar por assunto, escola ou nível. Em **Início**, escolha um percurso ou faça o diagnóstico rápido. Em **Revisão**, retome as perguntas com data de estudo vencida. Use **Dados** para backup e referências.
+Na página inicial, abra **Especialização Frontend** para seguir JavaScript → Plataforma Web → TypeScript → React → Angular/RxJS → Next.js → qualidade. Em **Especialização Cloud Engineering**, siga Linux e rede → DNS e TLS → hosting → bancos → storage e CDN → playbooks → segurança → confiabilidade e SaaS. Use **Explorar** para buscar por assunto, escola ou nível. Em **Início**, escolha um percurso ou faça o diagnóstico rápido. Em **Revisão**, retome as perguntas com data de estudo vencida. Use **Dados** para backup e referências.
 
 Para levar progresso da V15 à V16, exporte o JSON em **Referências e progresso** da V15 e importe em **Dados** da V16. O navegador pode vincular o armazenamento a cada caminho de arquivo. Confira uma anotação após importar e guarde a cópia exportada. Consulte [Recuperação](docs/RECOVERY.md).
+
+- [Laboratórios Cloud](labs/cloud/README.md)
+- [Projeto final V17](docs/CAPSTONE_V17.md)
+- [Matriz curricular e QA V17](docs/V17.md)
 
 ## Desenvolver
 

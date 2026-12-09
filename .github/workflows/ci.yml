@@ -23,6 +23,8 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test
+      - name: Exercitar restore PostgreSQL 16
+        run: sh labs/cloud/postgres-drill.sh
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
       - uses: actions/upload-artifact@v4

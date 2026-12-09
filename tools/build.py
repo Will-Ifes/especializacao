@@ -54,7 +54,10 @@ baseline_state = dict(lessons=len(data["lessons"]), tracks=len(data["tracks"]),
                       open_questions=sum(bool(lesson.get("q")) for lesson in data["lessons"]),
                       posts=len(posts), competency_rows=len(competencies))
 assert len(baseline_ids) == baseline_state["lessons"]
-for track in json.loads((root / "content/v16.json").read_text(encoding="utf-8")):
+files = ["v16.json", "v17-frontend.json", "v17-cloud.json"]
+tracks_by_version = [json.loads((root / f"content/{name}").read_text(encoding="utf-8")) for name in files]
+practice = json.loads((root / "content/v17-practice.json").read_text(encoding="utf-8"))
+for track in (track for group in tracks_by_version for track in group):
     index = len(data["tracks"])
     ids = []
     for entry in track["lessons"]:
@@ -79,6 +82,23 @@ for lesson in data["lessons"]:
     if lesson["id"] not in baseline_ids:
         assert all(lesson.get(field) for field in ("hypothesis", "hint", "transfer", "ref", "q", "a"))
         assert lesson["ref"].startswith("https://")
+lab_ids = {item["id"] for item in practice["labs"]}
+assert lab_ids == {f"CL{i:02}" for i in range(1, 16)}
+assert all(item["lesson"] in by_id for item in practice["labs"])
+assert all(lesson.get("practice", "") in (lab_ids | {""}) for lesson in data["lessons"])
+placed = set()
+for path in practice["paths"]:
+    for module in path["modules"]:
+        matched = {identifier for identifier in by_id if identifier.startswith(module["prefix"]) and identifier[len(module["prefix"]):].isdigit()}
+        assert matched and not placed.intersection(matched), module["title"]
+        assert all(identifier in by_id for identifier in module.get("pinned", [])), module["title"]
+        placed.update(matched)
+v17_ids = {lesson["id"] for group in tracks_by_version[1:] for track in group for lesson in track["lessons"]}
+assert placed == v17_ids
+completed = set(baseline_ids)
+for lesson in data["lessons"]:
+    assert set(lesson.get("requires", [])).issubset(completed), lesson["id"]
+    completed.add(lesson["id"])
 for identifier, question, choices, correct, feedback in quizzes:
     assert identifier in by_id and question and choices and feedback and correct in range(len(choices))
 
@@ -90,7 +110,9 @@ shuffle = re.search(r"function shuffle\(a\).*?(?=function stop\()", html).group(
 replace_once(shuffle, "")
 replace_once("<script>", "<script>\n" + shuffle + "\n")
 replace_once("</style>", (root / "src/academy.css").read_text(encoding="utf-8") + "\n</style>")
-replace_once("<script>", "<script>\n" + (root / "src/academy.js").read_text(encoding="utf-8"))
+runtime = "\n".join((root / "src" / source).read_text(encoding="utf-8")
+                    for source in ["academy.js", "paths.js", "cloud.js"])
+replace_once("<script>", "<script>\nconst ACADEMY_PRACTICE=" + json_for_script(practice) + ";\n" + runtime)
 nav = '''<nav class="topnav" aria-label="Menu principal">
 <button class="menu" id="menuBtn" aria-expanded="false" aria-controls="sidebar">Trilhas</button>
 <button data-page="home">Início</button><button data-page="catalog">Explorar</button>
@@ -107,11 +129,16 @@ replace_once("const q=$('#search').value.trim().toLowerCase();$('#tracks')",
              "const q=$('#search').value.trim();const ids=matchingLessons();updateCatalog(ids);$('#tracks')")
 replace_once("if($('#schoolFilter').value!=='all'&&$('#schoolFilter').value!==t.school)return '';let list=t.ids.map(id=>byId[id]).filter(l=>!q||[l.title,l.id,l.intro,l.q,l.pitfalls,l.exercise,l.a,l.code,l.deep||''].join(' ').toLowerCase().includes(q));",
              "let list=t.ids.filter(id=>ids.has(id)).map(id=>byId[id]);")
-replace_once("else if(page==='home')home();", "else if(page==='home')renderStudyHome();else if(page==='legacyhome')home();else if(page==='catalog')renderCatalog();else if(page==='diagnostic')renderDiagnostic();")
+replace_once("else if(page==='home')home();", "else if(page==='home')renderStudyHome();else if(page==='legacyhome')home();else if(page==='catalog')renderCatalog();else if(page==='diagnostic')renderDiagnostic();else if(page==='frontendpath')renderPath('frontend');else if(page==='cloudpath')renderPath('cloud');else if(page==='cloudlabs')renderCloudLabs();")
+replace_once("function reviewPage(){const studied=lessons.filter(",
+             "function reviewPage(scope=lessons){const studied=scope.filter(")
+replace_once("else if(page==='cloudlabs')renderCloudLabs();",
+             "else if(page==='cloudlabs')renderCloudLabs();else if(page==='frontendreview')renderPathReview('frontend');else if(page==='cloudreview')renderPathReview('cloud');")
 replace_once("function navigate(page,id=null,focus=true){stopLab();",
              "function navigate(page,id=null,focus=true){document.body.classList.remove('reading-focus');stopLab();")
 replace_once("${v15LessonProtocol(l)}${section('01", "${l.requires?activePractice(l):v15LessonProtocol(l)}${section('01")
-replace_once("${v15Rubric(l)}${evidenceSection(l)}", "${l.transfer?section('Resolva uma variação',`<p>${esc(l.transfer)}</p>`):''}${v15Rubric(l)}${evidenceSection(l)}")
+replace_once("${v15Rubric(l)}${evidenceSection(l)}",
+             "${l.transfer?section('Resolva uma variação',`<p>${esc(l.transfer)}</p>`):''}${pathLessonDetails(l)}${v15Rubric(l)}${evidenceSection(l)}")
 replace_once("if(page==='lesson')renderLesson(id);", "if(page==='lesson'&&Object.hasOwn(byId,id)){renderLesson(id);completeLessonLayout(byId[id]);}")
 replace_once("$('#schoolFilter').addEventListener('change',side);", "$('#schoolFilter').addEventListener('change',side);$('#levelFilter').addEventListener('change',side);")
 replace_once("const idx=lessons.indexOf(l),t=tracks[l.track];",
@@ -121,13 +148,13 @@ replace_once("${idx===0?'disabled':''} data-lesson=\"${lessons[idx-1]?.id||id}\"
 replace_once("${idx===lessons.length-1?'disabled':''} data-lesson=\"${lessons[idx+1]?.id||id}\">Próxima aula",
              "${position===sequence.length-1?'disabled':''} data-lesson=\"${sequence[position+1]?.id||id}\">Próxima aula")
 replace_once("next.last=byId[raw.last]?raw.last:null;", "next.last=Object.hasOwn(byId,raw.last)?raw.last:null;")
-html = re.sub(r"<title>[^<]+</title>", "<title>Software Engineering Academy · V16</title>", html, count=1)
+html = re.sub(r"<title>[^<]+</title>", "<title>Software Engineering Academy · V17</title>", html, count=1)
 
 assert len(html.encode("utf-8")) <= 3 * 1024 * 1024, "Offline HTML exceeds the 3 MiB budget"
 out = root / "dist"
 out.mkdir(exist_ok=True)
-(out / "Software_Engineering_Academy_V16.html").write_text(html, encoding="utf-8")
-with (out / "Inventario_Curricular_V16.csv").open("w", encoding="utf-8-sig", newline="") as manifest:
+(out / "Software_Engineering_Academy_V17.html").write_text(html, encoding="utf-8")
+with (out / "Inventario_Curricular_V17.csv").open("w", encoding="utf-8-sig", newline="") as manifest:
     rows = csv.writer(manifest)
     rows.writerow(["ID", "Título", "Escola", "Trilha", "Área primária", "Nível", "Evidência editorial",
                    "Pré-requisitos explícitos", "Referência", "Laboratório no navegador", "Pergunta aberta", "Questões objetivas"])
@@ -135,18 +162,24 @@ with (out / "Inventario_Curricular_V16.csv").open("w", encoding="utf-8-sig", new
     question_count = Counter(quiz[0] for quiz in quizzes)
     for lesson in data["lessons"]:
         track = data["tracks"][lesson["track"]]
-        editorial = ("Nova V16" if lesson["id"] not in baseline_ids else
+        editorial = ("Nova V17" if lesson["id"] in v17_ids else "Nova V16" if lesson["id"] not in baseline_ids else
                      "Texto aprofundado herdado" if lesson.get("deep") else "Base herdada")
         rows.writerow([lesson["id"], lesson["title"], track["school"], track["title"], primary.get(lesson["id"], ""),
                        lesson["level"], editorial, " ".join(lesson.get("requires", [])), lesson.get("ref", ""),
                        lesson["lab"], "sim" if lesson.get("q") else "", question_count[lesson["id"]]])
 stats = {"v15": baseline_state,
-         "v16": dict(baseline_state, lessons=len(by_id), tracks=len(data["tracks"]), objective_questions=len(quizzes),
+         "v17": dict(baseline_state, lessons=len(by_id), tracks=len(data["tracks"]), objective_questions=len(quizzes),
                      open_questions=sum(bool(lesson.get("q")) for lesson in data["lessons"])),
+         "v17_frontend_lessons": sum(len(track["lessons"]) for track in tracks_by_version[1]),
+         "v17_cloud_lessons": sum(len(track["lessons"]) for track in tracks_by_version[2]),
+         "guided_cloud_labs": len(practice["labs"]),
+         "path_lesson_counts": {path["id"]: sum(
+             len(set(module.get("pinned", [])) | {key for key in by_id if key.startswith(module["prefix"]) and key[len(module["prefix"]):].isdigit()})
+             for module in path["modules"]) for path in practice["paths"]},
          "baseline_sha256": hashlib.sha256(baseline.read_bytes()).hexdigest(),
          "area_memberships": {area["title"]: len(area["ids"]) for area in areas},
          "areas_unassigned": sorted(set(by_id) - set(primary)),
          "area_overlaps": sum(len(area["ids"]) for area in areas) - len(primary),
          "release_bytes": len(html.encode("utf-8"))}
-(out / "Auditoria_V16.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+(out / "Auditoria_V17.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 print(json.dumps(stats, indent=2, ensure_ascii=False))

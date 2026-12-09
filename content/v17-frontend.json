@@ -1,0 +1,1215 @@
+[
+  {
+    "title": "Frontend 01 · JavaScript em profundidade",
+    "desc": "Linguagem, execução, assincronia, memória e diagnóstico.",
+    "school": "Frontend",
+    "area": 0,
+    "lessons": [
+      {
+        "id": "V17JS01",
+        "title": "Valores, identidade, coerção e igualdade",
+        "level": "intermediate",
+        "lang": "js",
+        "requires": [
+          "JS01"
+        ],
+        "intro": "Variáveis referenciam valores. Objetos têm identidade e cópia de referência compartilha mutação. Number representa inteiros com precisão garantida apenas no intervalo seguro. Compare igualdade estrita, Object.is e SameValueZero de Map/Set. Faça conversão de entradas por contrato; string vazia e null podem produzir zero por coerção numérica.",
+        "code": "console.log(NaN === NaN, Object.is(NaN, NaN));\nconsole.log(Object.is(-0, 0), new Set([-0, 0]).size);\nconst a = { items: [] }; const b = { ...a }; b.items.push(1);\nconsole.log(a.items.length);",
+        "pitfalls": "Spread é cópia rasa. JSON não preserva todos os valores, referências e tipos. Use structuredClone onde o tipo é suportado e mantenha regra explícita para recursos que não clonam. Evite Number para centavos imprecisos ou identificadores longos.",
+        "exercise": "Preveja as três saídas e depois execute. Teste NaN, zero negativo, BigInt e cópia rasa. Modele comparação de um ID vindo de API como string.",
+        "evidence": "Mostre uma tabela com exemplos de identidade, aliasing e igualdade. Use um teste que detecte mutação indevida de estado aninhado.",
+        "q": "Por que o Set guarda só um item para -0 e 0?",
+        "a": "Set usa um critério de igualdade que considera os dois zeros equivalentes.",
+        "hypothesis": "Por que o Set guarda só um item para -0 e 0?",
+        "hint": "Spread é cópia rasa. JSON não preserva todos os valores, referências e tipos. Use structuredClone onde o tipo é suportado e mantenha regra explícita para recursos que não clonam. Evite Number para centavos imprecisos ou identificadores longos.",
+        "transfer": "Mostre uma tabela com exemplos de identidade, aliasing e igualdade. Use um teste que detecte mutação indevida de estado aninhado.",
+        "ref": "https://tc39.es/ecma262/#sec-samevaluezero",
+        "version": "ECMAScript; Node 22/24",
+        "sources": [],
+        "quiz": [
+          "V17JS01 · Por que o Set guarda só um item para -0 e 0?",
+          [
+            "Set usa um critério de igualdade que considera os dois zeros equivalentes.",
+            "A engine transforma todas as chaves em string.",
+            "O Set usa Object.is sem exceções."
+          ],
+          0,
+          "Set usa um critério de igualdade que considera os dois zeros equivalentes."
+        ]
+      },
+      {
+        "id": "V17JS02",
+        "title": "Escopo léxico, TDZ, closures e estado retido",
+        "level": "advanced",
+        "lang": "js",
+        "requires": [
+          "V17JS01"
+        ],
+        "intro": "A resolução de identificadores segue ambientes léxicos. let e const só ficam acessíveis após inicialização, e leitura anterior falha na temporal dead zone. Closures capturam vínculos, por isso três callbacks no mesmo vínculo var veem seu valor final, enquanto let por iteração cria vínculos distintos.",
+        "code": "const fns = [];\nfor (let i = 0; i < 3; i++) fns.push(() => i);\nconsole.log(fns.map(fn => fn()));",
+        "pitfalls": "Closure viva mantém acessíveis os valores que usa. Um handler registrado num objeto duradouro pode estender a vida de recursos. A existência de closure sozinha não prova vazamento. Meça crescimento após desmontagem e procure caminhos de retenção.",
+        "exercise": "Reescreva com var e explique a saída. Monte um contador isolado por instância e reequilibre a assinatura de evento com dispose. Faça um teste com dois contadores.",
+        "evidence": "Demonstre que um contador não altera o outro e mostre por que a regra de escopo mudou a sequência.",
+        "q": "O que a closure mantém para resolver i?",
+        "a": "O vínculo apropriado do ambiente léxico capturado na criação.",
+        "hypothesis": "O que a closure mantém para resolver i?",
+        "hint": "Closure viva mantém acessíveis os valores que usa. Um handler registrado num objeto duradouro pode estender a vida de recursos. A existência de closure sozinha não prova vazamento. Meça crescimento após desmontagem e procure caminhos de retenção.",
+        "transfer": "Demonstre que um contador não altera o outro e mostre por que a regra de escopo mudou a sequência.",
+        "ref": "https://tc39.es/ecma262/#sec-environment-records",
+        "version": "ECMAScript lexical environments",
+        "sources": [],
+        "quiz": [
+          "V17JS02 · O que a closure mantém para resolver i?",
+          [
+            "O vínculo apropriado do ambiente léxico capturado na criação.",
+            "Uma string com o código anterior do laço.",
+            "Sempre uma cópia profunda e imutável do objeto."
+          ],
+          0,
+          "O vínculo apropriado do ambiente léxico capturado na criação."
+        ]
+      },
+      {
+        "id": "V17JS03",
+        "title": "this, protótipo, classes e descritores",
+        "level": "advanced",
+        "lang": "js",
+        "requires": [
+          "V17JS02"
+        ],
+        "intro": "Propriedades próprias são procuradas primeiro, depois a cadeia de protótipos. Métodos de classe vivem no protótipo, enquanto campos pertencem à instância. this em função comum depende do modo de chamada; arrow captura this léxico. Descritores diferenciam propriedade de dados e accessor e controlam gravação, enumeração e reconfiguração.",
+        "code": "class Counter { n = 0; add() { return ++this.n; } }\nconst c = new Counter();\nconst callback = c.add.bind(c);\nconsole.log(callback(), Object.hasOwn(c, \"add\"));",
+        "pitfalls": "Método destacado perde o receiver original, salvo vínculo explícito. Herança propaga comportamento e aumenta acoplamento; composição pode modelar componentes independentes. Campo privado #x tem semântica de linguagem, diferente de convenção _x.",
+        "exercise": "Repita chamando método destacado sem bind e explique a diferença. Inspecione Object.getPrototypeOf e descritores do método. Modele estratégia de cálculo por composição.",
+        "evidence": "Apresente saída de chamadas e diga qual objeto é receiver, onde está o método e por que a associação importa.",
+        "q": "Onde fica add no exemplo?",
+        "a": "No protótipo da classe; n é campo da instância.",
+        "hypothesis": "Onde fica add no exemplo?",
+        "hint": "Método destacado perde o receiver original, salvo vínculo explícito. Herança propaga comportamento e aumenta acoplamento; composição pode modelar componentes independentes. Campo privado #x tem semântica de linguagem, diferente de convenção _x.",
+        "transfer": "Apresente saída de chamadas e diga qual objeto é receiver, onde está o método e por que a associação importa.",
+        "ref": "https://tc39.es/ecma262/",
+        "version": "ECMAScript, classes e campos privados",
+        "sources": [],
+        "quiz": [
+          "V17JS03 · Onde fica add no exemplo?",
+          [
+            "No protótipo da classe; n é campo da instância.",
+            "Dentro de uma cópia diferente de add em toda instância.",
+            "No objeto global por ser método."
+          ],
+          0,
+          "No protótipo da classe; n é campo da instância."
+        ]
+      },
+      {
+        "id": "V17JS04",
+        "title": "ES Modules, CJS, bundling e divisão de código",
+        "level": "advanced",
+        "lang": "js",
+        "requires": [
+          "V17JS03"
+        ],
+        "intro": "ESM tem imports estáticos analisáveis e bindings vivos. Import dinâmico devolve uma promessa para carregar módulo sob demanda. CommonJS tem avaliação e exportação mediadas por require/module.exports. Bundlers podem dividir código e eliminar exports não usados quando a análise e os efeitos colaterais permitem.",
+        "code": "// prefira import dinâmico para uma tela realmente opcional\nconst { montarEditor } = await import(\"./editor.js\");\nmontarEditor(document.querySelector(\"#editor\"));",
+        "pitfalls": "Ciclo entre módulos pode observar valor antes da inicialização. Declarar sideEffects incorretamente pode eliminar CSS ou inicialização necessária. Duplicatas de dependências podem aumentar bundle. Compare sourcemap e chunks antes de otimizar.",
+        "exercise": "Faça módulo de configuração ESM, um ciclo pequeno e um editor carregado sob ação. Confira Network antes/depois e provoque falha no chunk para tratar recuperação.",
+        "evidence": "Entregue grafo de import, bytes por entrada e explicação da diferença entre execução do módulo e leitura de export.",
+        "q": "Qual recurso reduz download inicial de uma funcionalidade rara?",
+        "a": "Separar entrada e fazer import dinâmico acionado quando a funcionalidade for necessária.",
+        "hypothesis": "Qual recurso reduz download inicial de uma funcionalidade rara?",
+        "hint": "Ciclo entre módulos pode observar valor antes da inicialização. Declarar sideEffects incorretamente pode eliminar CSS ou inicialização necessária. Duplicatas de dependências podem aumentar bundle. Compare sourcemap e chunks antes de otimizar.",
+        "transfer": "Entregue grafo de import, bytes por entrada e explicação da diferença entre execução do módulo e leitura de export.",
+        "ref": "https://nodejs.org/docs/latest-v22.x/api/esm.html",
+        "version": "Node 22 como referência; ESM e CommonJS",
+        "sources": [],
+        "quiz": [
+          "V17JS04 · Qual recurso reduz download inicial de uma funcionalidade rara?",
+          [
+            "Separar entrada e fazer import dinâmico acionado quando a funcionalidade for necessária.",
+            "Mover a função para outro arquivo e importar estaticamente sempre.",
+            "Remover todo tratamento de erro."
+          ],
+          0,
+          "Separar entrada e fazer import dinâmico acionado quando a funcionalidade for necessária."
+        ]
+      },
+      {
+        "id": "V17JS05",
+        "title": "Event loop, jobs de Promise e oportunidade de pintura",
+        "level": "advanced",
+        "lang": "js",
+        "requires": [
+          "V17JS04"
+        ],
+        "intro": "Eventos e timers agendam tasks no navegador. Reações de Promise e queueMicrotask entram em microtasks. Depois que uma task termina, o agente faz checkpoint de microtasks antes de seguir para outro trabalho; pintura obedece oportunidades do navegador. requestAnimationFrame é parte da preparação de frames, sem ordem geral garantida em relação a um timer concorrente.",
+        "code": "console.log(\"sync\");\nsetTimeout(() => console.log(\"task\"), 0);\nPromise.resolve().then(() => console.log(\"promise\"));\nqueueMicrotask(() => console.log(\"microtask\"));",
+        "pitfalls": "await cede a continuação, mas loops que realimentam microtasks podem adiar pintura. setTimeout(0) é agendamento, não execução imediata. APIs de Node têm diferenças de fases e não devem ser extrapoladas automaticamente para navegador.",
+        "exercise": "Preveja a sequência, confirme no console e compare com um callback de input. Use DevTools Performance para explicar uma long task e decomponha trabalho em lotes.",
+        "evidence": "Anexe trace, saídas e argumento para mover trabalho pesado a Worker em vez de apenas enfileirar microtasks.",
+        "q": "O que deve vir antes do callback do timer neste exemplo?",
+        "a": "A execução síncrona e as microtasks já enfileiradas antes do próximo callback de task.",
+        "hypothesis": "O que deve vir antes do callback do timer neste exemplo?",
+        "hint": "await cede a continuação, mas loops que realimentam microtasks podem adiar pintura. setTimeout(0) é agendamento, não execução imediata. APIs de Node têm diferenças de fases e não devem ser extrapoladas automaticamente para navegador.",
+        "transfer": "Anexe trace, saídas e argumento para mover trabalho pesado a Worker em vez de apenas enfileirar microtasks.",
+        "ref": "https://html.spec.whatwg.org/multipage/webappapis.html#event-loops",
+        "version": "HTML Living Standard e ECMAScript",
+        "sources": [],
+        "quiz": [
+          "V17JS05 · O que deve vir antes do callback do timer neste exemplo?",
+          [
+            "A execução síncrona e as microtasks já enfileiradas antes do próximo callback de task.",
+            "A execução do timer ocorre antes de qualquer Promise.",
+            "A ordem sempre depende do relógio do servidor."
+          ],
+          0,
+          "A execução síncrona e as microtasks já enfileiradas antes do próximo callback de task."
+        ]
+      },
+      {
+        "id": "V17JS06",
+        "title": "Promises, concorrência limitada, cancelamento e corridas",
+        "level": "advanced",
+        "lang": "js",
+        "requires": [
+          "V17JS05"
+        ],
+        "intro": "Promise.all rejeita quando uma entrada rejeita, sem cancelar os efeitos já iniciados. allSettled conserva o resultado de todas as operações. AbortController sinaliza cancelamento para APIs cooperativas. Um identificador de requisição impede que a resposta de pesquisa antiga sobreponha a mais recente mesmo quando a origem não cancela.",
+        "code": "let current;\nasync function load(url) {\n  current?.abort();\n  const controller = new AbortController();\n  current = controller;\n  const response = await fetch(url, {signal: controller.signal});\n  if (!response.ok) throw new Error(String(response.status));\n  const value = await response.json();\n  if (controller === current) render(value);\n}",
+        "pitfalls": "Trate AbortError como fluxo esperado e não esconda erro real. Dispare operações limitadas por lote para não saturar navegador ou backend. Cancelar a UI não prova que a gravação no servidor foi cancelada.",
+        "exercise": "Teste uma busca A lenta, B rápida e cancelamento. Depois implemente fila de no máximo quatro uploads concorrentes e observe espera e erro parcial.",
+        "evidence": "Mostre que A nunca substitui B, identifique o contrato de cancelamento e desenhe retry com limite.",
+        "q": "Promise.all cancela as outras requisições se uma falhar?",
+        "a": "A rejeição do agregado não cancela operações já iniciadas; use um mecanismo cooperativo quando aplicável.",
+        "hypothesis": "Promise.all cancela as outras requisições se uma falhar?",
+        "hint": "Trate AbortError como fluxo esperado e não esconda erro real. Dispare operações limitadas por lote para não saturar navegador ou backend. Cancelar a UI não prova que a gravação no servidor foi cancelada.",
+        "transfer": "Mostre que A nunca substitui B, identifique o contrato de cancelamento e desenhe retry com limite.",
+        "ref": "https://developer.mozilla.org/en-US/docs/Web/API/AbortController",
+        "version": "AbortController, Fetch e ECMAScript Promise",
+        "sources": [],
+        "quiz": [
+          "V17JS06 · Promise.all cancela as outras requisições se uma falhar?",
+          [
+            "A rejeição do agregado não cancela operações já iniciadas; use um mecanismo cooperativo quando aplicável.",
+            "Sim, cancela toda a rede automaticamente.",
+            "Sim, mas apenas se houver await."
+          ],
+          0,
+          "A rejeição do agregado não cancela operações já iniciadas; use um mecanismo cooperativo quando aplicável."
+        ]
+      },
+      {
+        "id": "V17JS07",
+        "title": "Iteradores, generators, streams e backpressure",
+        "level": "advanced",
+        "lang": "js",
+        "requires": [
+          "V17JS06"
+        ],
+        "intro": "Iterável expõe método Symbol.iterator; iterador produz pares value/done. Generator suspende e retoma execução sob demanda. Async iterators permitem produzir valores no tempo. ReadableStream e WritableStream coordenam fluxo; backpressure indica que consumidor não acompanha o produtor.",
+        "code": "function* windows(items, size) {\n  if (!Number.isInteger(size) || size < 1) throw new RangeError(\"size\");\n  for (let i = 0; i < items.length; i += size) yield items.slice(i, i + size);\n}\nfor (const batch of windows([1,2,3,4,5],2)) console.log(batch);",
+        "pitfalls": "Ler todo corpo em arrayBuffer perde o benefício de streaming quando memória é uma restrição. Lote muito pequeno aumenta chamadas, lote grande aumenta latência e memória. Trate erro, cancelamento e cleanup da fonte.",
+        "exercise": "Construa leitura paginada com async generator e consumidor lento. Simule cancelamento no meio e compare memória com abordagem que acumula todas as páginas.",
+        "evidence": "Mostre tamanho máximo de fila, uso de memória e regra para interromper produção quando não há consumidor.",
+        "q": "Qual sinal controla produtor rápido demais?",
+        "a": "Backpressure do consumidor, com limite e espera definidos pelo contrato.",
+        "hypothesis": "Qual sinal controla produtor rápido demais?",
+        "hint": "Ler todo corpo em arrayBuffer perde o benefício de streaming quando memória é uma restrição. Lote muito pequeno aumenta chamadas, lote grande aumenta latência e memória. Trate erro, cancelamento e cleanup da fonte.",
+        "transfer": "Mostre tamanho máximo de fila, uso de memória e regra para interromper produção quando não há consumidor.",
+        "ref": "https://streams.spec.whatwg.org/",
+        "version": "ECMAScript iterators, WHATWG Streams",
+        "sources": [],
+        "quiz": [
+          "V17JS07 · Qual sinal controla produtor rápido demais?",
+          [
+            "Backpressure do consumidor, com limite e espera definidos pelo contrato.",
+            "Mais buffers ilimitados resolvem.",
+            "O comprimento da URL."
+          ],
+          0,
+          "Backpressure do consumidor, com limite e espera definidos pelo contrato."
+        ]
+      },
+      {
+        "id": "V17JS08",
+        "title": "Memória, GC, workers e perfil de gargalo",
+        "level": "advanced",
+        "lang": "js",
+        "requires": [
+          "V17JS07"
+        ],
+        "intro": "Coletores recuperam objetos inalcançáveis, com detalhes dependentes da engine. Retenção acidental ocorre quando objetos seguem referenciados por listeners, timers, caches e closures duradouras. Workers isolam execução de CPU da thread principal; cópia de dados custa e transfer pode mover propriedade de buffers compatíveis.",
+        "code": "const worker = new Worker(\"./compute.js\", {type: \"module\"});\nconst buffer = new ArrayBuffer(1024);\nworker.postMessage(buffer, [buffer]);\n// depois do uso: worker.terminate()",
+        "pitfalls": "Long tasks, jank e vazamento são problemas distintos. Uma única captura de heap não prova crescimento. Tome baseline e compare ciclos repetidos de montagem/desmontagem. Worker não acessa DOM da janela e pode exigir protocolo de mensagens.",
+        "exercise": "Compare uma ordenação pesada no main thread e Worker com volume igual. Colete flame chart e snapshots após dez ciclos de entrada/saída de rota.",
+        "evidence": "Mostre diferença de latência e memória, caminho de retenção e ganho medido. Justifique quando o custo de Worker supera o benefício.",
+        "q": "Qual evidência aponta vazamento após fechar um painel?",
+        "a": "Aumento repetido após os ciclos e um caminho de retenção que mantém objetos do painel acessíveis.",
+        "hypothesis": "Qual evidência aponta vazamento após fechar um painel?",
+        "hint": "Long tasks, jank e vazamento são problemas distintos. Uma única captura de heap não prova crescimento. Tome baseline e compare ciclos repetidos de montagem/desmontagem. Worker não acessa DOM da janela e pode exigir protocolo de mensagens.",
+        "transfer": "Mostre diferença de latência e memória, caminho de retenção e ganho medido. Justifique quando o custo de Worker supera o benefício.",
+        "ref": "https://developer.chrome.com/docs/devtools/memory-problems/",
+        "version": "Chrome DevTools, Workers e ECMAScript",
+        "sources": [],
+        "quiz": [
+          "V17JS08 · Qual evidência aponta vazamento após fechar um painel?",
+          [
+            "Aumento repetido após os ciclos e um caminho de retenção que mantém objetos do painel acessíveis.",
+            "A CPU aumentou uma vez durante a coleta.",
+            "A quantidade de nós iniciais foi alta."
+          ],
+          0,
+          "Aumento repetido após os ciclos e um caminho de retenção que mantém objetos do painel acessíveis."
+        ]
+      },
+      {
+        "id": "V17JS09",
+        "title": "Coleções, algoritmos e benchmarks úteis",
+        "level": "advanced",
+        "lang": "js",
+        "requires": [
+          "V17JS08"
+        ],
+        "intro": "Array atende iteração ordenada. Map associa chaves com identidade e facilita indexação de consultas repetidas. Set serve unicidade. Para ordenar sem mutar, escolha cópia e comparador explícito ou API compatível. Separe complexidade assintótica de custo de construção, alocação e distribuição de entradas.",
+        "code": "const byId = new Map(rows.map(row => [row.id, row]));\nconst visible = ids.map(id => byId.get(id)).filter(Boolean);\n// compare incluir tempo de construir o Map",
+        "pitfalls": "Ordenação padrão pode tratar números como strings. Cache de índice precisa ser atualizado quando dados mudam. Um Map não é automaticamente mais barato para uma única busca curta.",
+        "exercise": "Compare encontrar 500 IDs em 10 mil registros com find e Map incluindo construção. Valide mesma saída, entradas vazias e duplicatas primeiro.",
+        "evidence": "Mostre benchmark aquecido, p50/p95, volume de entrada, memória observada e escolha para uso único ou repetido.",
+        "q": "Que diferença torna Map candidato útil em busca repetida?",
+        "a": "A indexação evita varrer a lista inteira a cada consulta, com custo inicial e de memória a contabilizar.",
+        "hypothesis": "Que diferença torna Map candidato útil em busca repetida?",
+        "hint": "Ordenação padrão pode tratar números como strings. Cache de índice precisa ser atualizado quando dados mudam. Um Map não é automaticamente mais barato para uma única busca curta.",
+        "transfer": "Mostre benchmark aquecido, p50/p95, volume de entrada, memória observada e escolha para uso único ou repetido.",
+        "ref": "https://tc39.es/ecma262/#sec-keyed-collections",
+        "version": "ECMAScript Map/Set; Node.js 22/24",
+        "sources": [],
+        "quiz": [
+          "V17JS09 · Que diferença torna Map candidato útil em busca repetida?",
+          [
+            "A indexação evita varrer a lista inteira a cada consulta, com custo inicial e de memória a contabilizar.",
+            "Map ordena automaticamente IDs numericamente.",
+            "Map remove necessidade de testes."
+          ],
+          0,
+          "A indexação evita varrer a lista inteira a cada consulta, com custo inicial e de memória a contabilizar."
+        ]
+      },
+      {
+        "id": "V17JS10",
+        "title": "Erros, contratos e testes de JavaScript sem framework",
+        "level": "advanced",
+        "lang": "js",
+        "requires": [
+          "V17JS09"
+        ],
+        "intro": "Crie erros com significado em camada certa. Diferencie dado inválido, rejeição assíncrona e estado impossível. Testes de unidade devem provar contrato por entradas, efeitos e erros. Use funções puras para regras, adapte I/O e injete relógio quando prazo altera resultado.",
+        "code": "import assert from \"node:assert/strict\";\nimport { test } from \"node:test\";\ntest(\"sinaliza entrada inválida\", () => assert.throws(() => parse(null), TypeError));",
+        "pitfalls": "Catch genérico pode transformar uma falha real em sucesso aparente. Teste a regra antes de mockar sua implementação. Métricas de cobertura contam execução de linhas, não qualidade do contrato.",
+        "exercise": "Extraia redutor de ordem e parser. Escreva casos vazio, malformado, reentrega, concorrência simulada e relógio fixo. Faça um teste falhar intencionalmente ao alterar a regra.",
+        "evidence": "Entregue casos claros, sem dependência da interface gráfica, e explique como cada teste evita uma regressão de produto.",
+        "q": "Que artefato torna teste de expiração determinístico?",
+        "a": "Um horário injetado ou relógio controlado usado pela regra.",
+        "hypothesis": "Que artefato torna teste de expiração determinístico?",
+        "hint": "Catch genérico pode transformar uma falha real em sucesso aparente. Teste a regra antes de mockar sua implementação. Métricas de cobertura contam execução de linhas, não qualidade do contrato.",
+        "transfer": "Entregue casos claros, sem dependência da interface gráfica, e explique como cada teste evita uma regressão de produto.",
+        "ref": "https://nodejs.org/docs/latest-v22.x/api/test.html",
+        "version": "Node.js 22/24 node:test",
+        "sources": [],
+        "quiz": [
+          "V17JS10 · Que artefato torna teste de expiração determinístico?",
+          [
+            "Um horário injetado ou relógio controlado usado pela regra.",
+            "Um sleep com duração aleatória.",
+            "Mais componentes na árvore."
+          ],
+          0,
+          "Um horário injetado ou relógio controlado usado pela regra."
+        ]
+      },
+      {
+        "id": "V17JS11",
+        "title": "Unicode, Intl, datas, precisão e dados internacionais",
+        "level": "advanced",
+        "lang": "js",
+        "requires": [
+          "V17JS10"
+        ],
+        "intro": "Formato de tela e armazenamento são contratos separados. Use Intl.DateTimeFormat com IANA timezone quando fizer sentido. Identifique instante, data civil e duração. Formate moeda após calcular em representação adequada, como centavos inteiros com limites explícitos. Para busca textual, diferencie normalização Unicode, acentos e regras do idioma.",
+        "code": "new Intl.NumberFormat(\"pt-BR\",{style:\"currency\",currency:\"BRL\"}).format(1250 / 100);\nnew Intl.DateTimeFormat(\"pt-BR\",{timeZone:\"America/Sao_Paulo\",dateStyle:\"short\"}).format(new Date(\"2026-01-01T01:00:00Z\"));",
+        "pitfalls": "Date usa fuso durante certas conversões e parsing de datas sem hora merece cuidado. Comprimento UTF-16 não equivale sempre a caracteres visíveis. Normalizar para busca pode ser útil, mas mantenha grafia original na exibição.",
+        "exercise": "Teste formatação em duas localidades, meia-noite UTC em fuso brasileiro, nome acentuado e emoji composto. Diferencie data de entrega de instante do evento.",
+        "evidence": "Mostre que moeda e horários saem estáveis para regras de negócio sem depender do relógio local do usuário.",
+        "q": "Por que data civil de entrega não deveria virar instante UTC sem regra?",
+        "a": "Data civil e instante têm semânticas distintas; converter sem zona e regra pode mudar o dia para o usuário.",
+        "hypothesis": "Por que data civil de entrega não deveria virar instante UTC sem regra?",
+        "hint": "Date usa fuso durante certas conversões e parsing de datas sem hora merece cuidado. Comprimento UTF-16 não equivale sempre a caracteres visíveis. Normalizar para busca pode ser útil, mas mantenha grafia original na exibição.",
+        "transfer": "Mostre que moeda e horários saem estáveis para regras de negócio sem depender do relógio local do usuário.",
+        "ref": "https://tc39.es/ecma402/",
+        "version": "ECMA-402 Intl e ECMAScript Date",
+        "sources": [],
+        "quiz": [
+          "V17JS11 · Por que data civil de entrega não deveria virar instante UTC sem regra?",
+          [
+            "Data civil e instante têm semânticas distintas; converter sem zona e regra pode mudar o dia para o usuário.",
+            "Porque UTC não permite números.",
+            "Porque Intl regrava o banco automaticamente."
+          ],
+          0,
+          "Data civil e instante têm semânticas distintas; converter sem zona e regra pode mudar o dia para o usuário."
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Frontend 02 · Plataforma Web",
+    "desc": "DOM, rede, layout, acessibilidade e armazenamento.",
+    "school": "Frontend",
+    "area": 0,
+    "lessons": [
+      {
+        "id": "V17WEB01",
+        "title": "HTML, formulários, delegação e ciclo de vida do DOM",
+        "level": "advanced",
+        "lang": "js",
+        "requires": [
+          "V17JS11"
+        ],
+        "intro": "HTML semântico dá contrato de navegação, foco e ativação. Use formulário e submit para Enter e botão, com label e erros associados. Eventos percorrem captura e bubbling quando aplicável. Delegação em um ancestral suporta itens dinâmicos. Um AbortSignal associado ao listener ajuda a remover assinatura no ciclo de vida.",
+        "code": "const scope = new AbortController();\nlist.addEventListener(\"click\", event => {\n  const item = event.target instanceof Element && event.target.closest(\"[data-id]\");\n  if (item && list.contains(item)) openItem(item.dataset.id);\n}, { signal: scope.signal });\n// desmontagem: scope.abort()",
+        "pitfalls": "preventDefault cancela ação padrão quando possível. stopPropagation afeta a propagação, não a ação nativa. Nem todo evento borbulha. Elementos customizados exigem modelagem de teclado e foco que controles nativos já oferecem.",
+        "exercise": "Monte tabela com botão, link e formulário. Execute fluxos de mouse, Enter e Tab, simule validação, monte e desmonte listeners.",
+        "evidence": "Prove item dinâmico funcionando sem listeners duplicados e formulário acessível por teclado e leitor de tela.",
+        "q": "Por que preferir listener de submit ao click do botão para envio?",
+        "a": "Submit cobre a ação de envio do formulário, incluindo caminhos por teclado.",
+        "hypothesis": "Por que preferir listener de submit ao click do botão para envio?",
+        "hint": "preventDefault cancela ação padrão quando possível. stopPropagation afeta a propagação, não a ação nativa. Nem todo evento borbulha. Elementos customizados exigem modelagem de teclado e foco que controles nativos já oferecem.",
+        "transfer": "Prove item dinâmico funcionando sem listeners duplicados e formulário acessível por teclado e leitor de tela.",
+        "ref": "https://dom.spec.whatwg.org/",
+        "version": "HTML Living Standard; DOM Standard",
+        "sources": [],
+        "quiz": [
+          "V17WEB01 · Por que preferir listener de submit ao click do botão para envio?",
+          [
+            "Submit cobre a ação de envio do formulário, incluindo caminhos por teclado.",
+            "Click sempre é disparado quando qualquer campo muda.",
+            "Submit roda antes da renderização do DOM."
+          ],
+          0,
+          "Submit cobre a ação de envio do formulário, incluindo caminhos por teclado."
+        ]
+      },
+      {
+        "id": "V17WEB02",
+        "title": "CSS técnico: cascata, layout, rendering e responsividade",
+        "level": "advanced",
+        "lang": "css",
+        "requires": [
+          "V17WEB01"
+        ],
+        "intro": "Regras são escolhidas por origem, importância, camadas, especificidade e ordem conforme a cascata. Flex resolve distribuição em um eixo; Grid coordena linhas e colunas. Container queries adaptam um componente pelo espaço do contêiner. Estilos podem invalidar layout ou pintura; transform nem sempre evita custos e deve ser medido.",
+        "code": "@layer reset, tokens, components;\n.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }\narticle { min-width: 0; overflow-wrap: anywhere; }",
+        "pitfalls": "Evite alternar leitura geométrica e escrita de estilos dentro de loops, pois pode forçar layout repetitivo. Tamanho mínimo intrínseco quebra grids. Teste zoom, textos longos, RTL e preferência de movimento reduzido.",
+        "exercise": "Construa shell e cards sem breakpoint por aparelho. Teste 360 a 1440, zoom 200% e texto longo. Compare Performance de duas estratégias de animação.",
+        "evidence": "Mostre captura visual e trace antes/depois. Explique regra da cascata e por que nenhuma largura causou overflow.",
+        "q": "Que causa comum produz overflow em item Grid com texto longo?",
+        "a": "Tamanho mínimo intrínseco do item, que pode exigir min-width: 0 e política de quebra.",
+        "hypothesis": "Que causa comum produz overflow em item Grid com texto longo?",
+        "hint": "Evite alternar leitura geométrica e escrita de estilos dentro de loops, pois pode forçar layout repetitivo. Tamanho mínimo intrínseco quebra grids. Teste zoom, textos longos, RTL e preferência de movimento reduzido.",
+        "transfer": "Mostre captura visual e trace antes/depois. Explique regra da cascata e por que nenhuma largura causou overflow.",
+        "ref": "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_cascade/Cascade",
+        "version": "CSS cascade layers, Grid, Flex e container queries",
+        "sources": [],
+        "quiz": [
+          "V17WEB02 · Que causa comum produz overflow em item Grid com texto longo?",
+          [
+            "Tamanho mínimo intrínseco do item, que pode exigir min-width: 0 e política de quebra.",
+            "O reload do servidor DNS.",
+            "A ausência de transform no body."
+          ],
+          0,
+          "Tamanho mínimo intrínseco do item, que pode exigir min-width: 0 e política de quebra."
+        ]
+      },
+      {
+        "id": "V17WEB03",
+        "title": "Fetch, HTTP, CORS, cookies e segurança da interface",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17WEB02"
+        ],
+        "intro": "Origin combina esquema, host e porta. CORS governa compartilhamento de resposta pelo navegador. Preflight pergunta por métodos e headers para certas requisições. Cookies são enviados conforme credenciais, atributos e contexto. Sessão, autorização e CSRF devem ser verificadas no servidor. Use CSP como defesa em profundidade e sanitize fontes inseridas no DOM.",
+        "code": "Frontend: fetch(url, { credentials: \"include\" })\nAPI: origem permitida explícita e Vary: Origin quando reflete política\nServidor: validar sessão, autorização e proteção CSRF conforme operação",
+        "pitfalls": "curl não aplica CORS do navegador. CORS não impede todo envio cross-origin. Não use origem wildcard com credenciais. HttpOnly reduz leitura de cookie por scripts, mas não bloqueia todas as ações em contexto comprometido.",
+        "exercise": "Em localhost com duas portas, confira preflight e credenciais no DevTools. Compare CORS ausente, 401, 403 e erro de rede. Teste tenant A sem autorização para B.",
+        "evidence": "Entregue matriz de resposta e prova de que a API aplica autorização mesmo por cliente fora do navegador.",
+        "q": "Uma API responde 200 no curl e o browser mostra erro CORS. Onde investigar?",
+        "a": "Resposta aos headers Origin e preflight, credenciais e cabeçalhos CORS na origem correta.",
+        "hypothesis": "Uma API responde 200 no curl e o browser mostra erro CORS. Onde investigar?",
+        "hint": "curl não aplica CORS do navegador. CORS não impede todo envio cross-origin. Não use origem wildcard com credenciais. HttpOnly reduz leitura de cookie por scripts, mas não bloqueia todas as ações em contexto comprometido.",
+        "transfer": "Entregue matriz de resposta e prova de que a API aplica autorização mesmo por cliente fora do navegador.",
+        "ref": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS",
+        "version": "Fetch Standard, HTTP e CORS",
+        "sources": [],
+        "quiz": [
+          "V17WEB03 · Uma API responde 200 no curl e o browser mostra erro CORS. Onde investigar?",
+          [
+            "Resposta aos headers Origin e preflight, credenciais e cabeçalhos CORS na origem correta.",
+            "Somente a senha do banco.",
+            "Somente o package.json do navegador."
+          ],
+          0,
+          "Resposta aos headers Origin e preflight, credenciais e cabeçalhos CORS na origem correta."
+        ]
+      },
+      {
+        "id": "V17WEB04",
+        "title": "Cache, Service Worker, IndexedDB e offline",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17WEB03"
+        ],
+        "intro": "Cache HTTP usa políticas de resposta e validadores. Cache Storage é controlado pela aplicação/Service Worker; IndexedDB guarda registros com transações. Escolha cache-first para assets imutáveis, network-first para atualizações com fallback e não compartilhe dados privados sem segregação. Use versionamento de esquema e teste atualização de aba anterior.",
+        "code": "assets com hash → cache de versão\nHTML shell → revalidar\nrascunhos por usuário → IndexedDB → fila com idempotência\nlogout → invalidar escopo privado",
+        "pitfalls": "Um Service Worker tem instalação, espera e ativação. Forçar ativação pode misturar assets e páginas de versões incompatíveis. Offline não garante que escrita será sincronizada. Faça reconciliação de conflitos e estado de operação visível.",
+        "exercise": "Modele criação de rascunho offline, retorno da rede, conflito e atualização de versão. Inspecione Application e Network. Simule dois usuários no mesmo navegador.",
+        "evidence": "Mostre que sessão A não vê o cache de B e que o rascunho só é marcado sincronizado após confirmação.",
+        "q": "Por que cache HTTP e IndexedDB têm responsabilidades diferentes?",
+        "a": "Cache HTTP armazena representações de rede sob políticas; IndexedDB persiste dados estruturados da aplicação.",
+        "hypothesis": "Por que cache HTTP e IndexedDB têm responsabilidades diferentes?",
+        "hint": "Um Service Worker tem instalação, espera e ativação. Forçar ativação pode misturar assets e páginas de versões incompatíveis. Offline não garante que escrita será sincronizada. Faça reconciliação de conflitos e estado de operação visível.",
+        "transfer": "Mostre que sessão A não vê o cache de B e que o rascunho só é marcado sincronizado após confirmação.",
+        "ref": "https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API",
+        "version": "Service Workers e IndexedDB",
+        "sources": [],
+        "quiz": [
+          "V17WEB04 · Por que cache HTTP e IndexedDB têm responsabilidades diferentes?",
+          [
+            "Cache HTTP armazena representações de rede sob políticas; IndexedDB persiste dados estruturados da aplicação.",
+            "Os dois são exatamente o mesmo armazenamento.",
+            "IndexedDB transforma todas as respostas em cookies."
+          ],
+          0,
+          "Cache HTTP armazena representações de rede sob políticas; IndexedDB persiste dados estruturados da aplicação."
+        ]
+      },
+      {
+        "id": "V17WEB05",
+        "title": "Acessibilidade, imagens e experiência de uso",
+        "level": "advanced",
+        "lang": "html",
+        "requires": [
+          "V17WEB04"
+        ],
+        "intro": "Projetar acessibilidade é incluir nome, papel, valor, estados, ordem de foco e interação previsível. Em diálogo modal, devolva foco ao acionador e trate Escape. Anuncie resultado de ação quando o foco não muda. Em imagens responsivas, use alt, proporção reservada, sizes/srcset e priorize apenas o recurso que realmente precisa carregar primeiro.",
+        "code": "<picture>\n  <source media=\"(min-width: 800px)\" srcset=\"banner-amplo.webp\">\n  <img src=\"banner.webp\" alt=\"Visão das ordens da oficina\" width=\"800\" height=\"450\">\n</picture>",
+        "pitfalls": "Snapshot acessível não substitui navegação real. Não deixe role e aria conflitarem com semântica nativa. Texto alternativo decorativo pode ser vazio. Lazy na provável imagem LCP atrasa a descoberta do recurso.",
+        "exercise": "Teste formulário e diálogo com teclado, leitor de tela e zoom. Compare captura da imagem LCP com e sem tamanho reservado e carregamento tardio.",
+        "evidence": "Entregue checklist dos estados, trajetória de foco, resultados axe e ensaio manual. Separe métricas visuais da navegação.",
+        "q": "Por que dimensions na imagem podem reduzir CLS?",
+        "a": "A proporção reserva espaço antes da resposta da imagem, reduzindo mudanças inesperadas de layout.",
+        "hypothesis": "Por que dimensions na imagem podem reduzir CLS?",
+        "hint": "Snapshot acessível não substitui navegação real. Não deixe role e aria conflitarem com semântica nativa. Texto alternativo decorativo pode ser vazio. Lazy na provável imagem LCP atrasa a descoberta do recurso.",
+        "transfer": "Entregue checklist dos estados, trajetória de foco, resultados axe e ensaio manual. Separe métricas visuais da navegação.",
+        "ref": "https://www.w3.org/TR/WCAG22/",
+        "version": "WCAG 2.2 AA; semântica e métricas de imagem",
+        "sources": [],
+        "quiz": [
+          "V17WEB05 · Por que dimensions na imagem podem reduzir CLS?",
+          [
+            "A proporção reserva espaço antes da resposta da imagem, reduzindo mudanças inesperadas de layout.",
+            "As dimensions aceleram DNS sempre.",
+            "Largura e altura tornam alt dispensável."
+          ],
+          0,
+          "A proporção reserva espaço antes da resposta da imagem, reduzindo mudanças inesperadas de layout."
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Frontend 03 · TypeScript de produção",
+    "desc": "Tipos expressivos, fronteiras, empacotamento e migração.",
+    "school": "Frontend",
+    "area": 0,
+    "lessons": [
+      {
+        "id": "V17TS01",
+        "title": "Generics, keyof, mapped e conditional types",
+        "level": "advanced",
+        "lang": "ts",
+        "requires": [
+          "V17WEB05",
+          "V16TS01"
+        ],
+        "intro": "Generics modelam relações entre entradas e saídas. key constrained to keyof liga a chave ao tipo do objeto. Mapped types iteram pelas chaves. Conditional types projetam relações, podendo distribuir em unions com parâmetro nu. Prefira a menor abstração que mantém inferência e clareza.",
+        "code": "function pick<T, K extends keyof T>(value: T, key: K): T[K] { return value[key]; }\ntype Optional<T> = { [K in keyof T]?: T[K] };\ntype ElementOf<T> = T extends readonly (infer U)[] ? U : never;",
+        "pitfalls": "Tipos não geram validação de runtime. Uma cadeia de tipos complexos eleva custo de compilação e diagnóstico. Evite any para mascarar ausência de contrato.",
+        "exercise": "Crie seleção por chave, resposta paginada e caso inválido com @ts-expect-error. Compare com abordagem simples para um único tipo.",
+        "evidence": "Mostre inferência no editor e build que falha quando usa chave inválida. Explique distribuição sobre união.",
+        "q": "Qual tipo pick retorna?",
+        "a": "T[K], preservando o tipo do campo escolhido.",
+        "hypothesis": "Qual tipo pick retorna?",
+        "hint": "Tipos não geram validação de runtime. Uma cadeia de tipos complexos eleva custo de compilação e diagnóstico. Evite any para mascarar ausência de contrato.",
+        "transfer": "Mostre inferência no editor e build que falha quando usa chave inválida. Explique distribuição sobre união.",
+        "ref": "https://www.typescriptlang.org/docs/handbook/2/generics.html",
+        "version": "TypeScript 5.9 strict",
+        "sources": [],
+        "quiz": [
+          "V17TS01 · Qual tipo pick retorna?",
+          [
+            "T[K], preservando o tipo do campo escolhido.",
+            "Sempre any.",
+            "Sempre o tipo completo T."
+          ],
+          0,
+          "T[K], preservando o tipo do campo escolhido."
+        ]
+      },
+      {
+        "id": "V17TS02",
+        "title": "Modelagem, satisfies, template literal e tipos de domínio",
+        "level": "advanced",
+        "lang": "ts",
+        "requires": [
+          "V17TS01"
+        ],
+        "intro": "Use união discriminada para estados, branded types quando confundir IDs tem custo e template literal types para chaves constrangidas. satisfies verifica compatibilidade sem substituir de forma geral o tipo inferido da expressão. Parseie entradas desconhecidas e só crie tipos nominais simulados após validar o contrato.",
+        "code": "type Route = `/orders/${string}`;\nconst paths = { list: \"/orders/all\" } satisfies Record<string, Route>;\ntype OrderId = string & { readonly __brand: \"OrderId\" };",
+        "pitfalls": "Asserção as em entrada externa não prova valor. Template literal limita forma aproximada, mas não valida servidor, URL ou autorização. Modelagem de valor monetário deve ter representação e invariantes.",
+        "exercise": "Modele estados pending/success/error, IDs de ordem e usuário e um evento de atualização. Compile casos esperados e rejeitados e valide JSON antes de construir cada variante.",
+        "evidence": "Entregue tabela mostrando o que o compilador prova e o que requer validação na fronteira.",
+        "q": "Um valor que satisfaz o tipo de rota está autorizado?",
+        "a": "O tipo verifica forma estática; autorização e existência da rota ainda são decisões do runtime e do servidor.",
+        "hypothesis": "Um valor que satisfaz o tipo de rota está autorizado?",
+        "hint": "Asserção as em entrada externa não prova valor. Template literal limita forma aproximada, mas não valida servidor, URL ou autorização. Modelagem de valor monetário deve ter representação e invariantes.",
+        "transfer": "Entregue tabela mostrando o que o compilador prova e o que requer validação na fronteira.",
+        "ref": "https://www.typescriptlang.org/docs/handbook/2/template-literal-types.html",
+        "version": "TypeScript 5.9 strict",
+        "sources": [],
+        "quiz": [
+          "V17TS02 · Um valor que satisfaz o tipo de rota está autorizado?",
+          [
+            "O tipo verifica forma estática; autorização e existência da rota ainda são decisões do runtime e do servidor.",
+            "Sim, satisfies verifica ACL no build.",
+            "Sim, quando o valor vem de JSON."
+          ],
+          0,
+          "O tipo verifica forma estática; autorização e existência da rota ainda são decisões do runtime e do servidor."
+        ]
+      },
+      {
+        "id": "V17TS03",
+        "title": "Variância, refinamento e contratos de bibliotecas",
+        "level": "advanced",
+        "lang": "ts",
+        "requires": [
+          "V17TS02"
+        ],
+        "intro": "Confiar que um consumidor aceita um subtipo quando o chamador pode enviar qualquer supertipo gera falha. Examine posições de entrada e saída. Com strictFunctionTypes, propriedades de função têm checagem mais estrita que métodos em certos casos. Para evolução de bibliotecas, preserve contratos de chamada e tipos exportados, além de detectar mudanças comportamentais.",
+        "code": "type Animal = {name: string};\ntype Cat = Animal & {meow(): void};\ntype Handler<T> = (event: T) => void;\nconst onlyCats: Handler<Cat> = cat => cat.meow();\n// const allAnimals: Handler<Animal> = onlyCats; // deve falhar",
+        "pitfalls": "Interfaces estruturais podem ser compatíveis sem representar domínio igual. Overload aumenta superfície de compatibilidade. Tipos exportados não devem virar eventual acoplamento à implementação interna.",
+        "exercise": "Monte um evento genérico para inputs distintos, compare método versus propriedade função e use tsc --noEmit para detectar regressões.",
+        "evidence": "Apresente caso que compila e um que deve falhar com justificativa de posição de parâmetro.",
+        "q": "Por que handler exclusivo de gato não substitui o de qualquer animal?",
+        "a": "O chamador pode enviar um animal sem meow; o contrato da entrada ficaria estreito demais.",
+        "hypothesis": "Por que handler exclusivo de gato não substitui o de qualquer animal?",
+        "hint": "Interfaces estruturais podem ser compatíveis sem representar domínio igual. Overload aumenta superfície de compatibilidade. Tipos exportados não devem virar eventual acoplamento à implementação interna.",
+        "transfer": "Apresente caso que compila e um que deve falhar com justificativa de posição de parâmetro.",
+        "ref": "https://www.typescriptlang.org/docs/handbook/type-compatibility.html",
+        "version": "TypeScript 5.9 e strictFunctionTypes",
+        "sources": [],
+        "quiz": [
+          "V17TS03 · Por que handler exclusivo de gato não substitui o de qualquer animal?",
+          [
+            "O chamador pode enviar um animal sem meow; o contrato da entrada ficaria estreito demais.",
+            "Porque todos os tipos estruturais são invariantes.",
+            "Porque funções nunca aceitam parâmetros genéricos."
+          ],
+          0,
+          "O chamador pode enviar um animal sem meow; o contrato da entrada ficaria estreito demais."
+        ]
+      },
+      {
+        "id": "V17TS04",
+        "title": "tsconfig, declarações, resolução e migração JS → TS",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17TS03"
+        ],
+        "intro": "Escolha module e moduleResolution de acordo com o runtime que realmente resolve imports. Bundler e NodeNext têm regras diferentes. Em biblioteca, exporte .d.ts junto com saídas JS e mapeie exports de forma coerente. Migre na fronteira com allowJs/checkJs, strict, barreiras runtime e pequenas mudanças verificáveis.",
+        "code": "tsc --noEmit\ntsc --traceResolution\n# biblioteca: validar .d.ts e import do pacote empacotado em projeto consumidor",
+        "pitfalls": "paths do compilador não reescreve necessariamente imports emitidos. Decoradores modernos e legados diferem em semântica e configuração; verifique a versão usada pelo framework. Não desligue strict para reduzir um problema de domínio.",
+        "exercise": "Crie pacote com tipos e entrada pública; instale o resultado do npm pack em consumidor Node e em bundler. Mude uma exportação e investigue diagnóstico.",
+        "evidence": "Anexe saída de resolução, tipos públicos e plano de migração de código React/Angular legado com compatibilidade.",
+        "q": "O build TypeScript aceitar paths é suficiente para Node resolver o alias?",
+        "a": "Não basta. O runtime ou a ferramenta de build também precisa implementar o caminho de resolução válido.",
+        "hypothesis": "O build TypeScript aceitar paths é suficiente para Node resolver o alias?",
+        "hint": "paths do compilador não reescreve necessariamente imports emitidos. Decoradores modernos e legados diferem em semântica e configuração; verifique a versão usada pelo framework. Não desligue strict para reduzir um problema de domínio.",
+        "transfer": "Anexe saída de resolução, tipos públicos e plano de migração de código React/Angular legado com compatibilidade.",
+        "ref": "https://www.typescriptlang.org/docs/handbook/modules/reference.html",
+        "version": "TypeScript 5.9, ESM NodeNext e bundler",
+        "sources": [],
+        "quiz": [
+          "V17TS04 · O build TypeScript aceitar paths é suficiente para Node resolver o alias?",
+          [
+            "Não basta. O runtime ou a ferramenta de build também precisa implementar o caminho de resolução válido.",
+            "Sim, paths sempre reescreve o JS.",
+            "Sim, se a pasta node_modules existir."
+          ],
+          0,
+          "Não basta. O runtime ou a ferramenta de build também precisa implementar o caminho de resolução válido."
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Frontend 04 · React independente",
+    "desc": "Dos componentes de classe à arquitetura React na produção.",
+    "school": "Frontend",
+    "area": 1,
+    "lessons": [
+      {
+        "id": "V17RE01",
+        "title": "React legado e moderno: classes, keys, render e commit",
+        "level": "advanced",
+        "lang": "jsx",
+        "requires": [
+          "V17TS04",
+          "RE01"
+        ],
+        "intro": "Render calcula o que a UI deve mostrar; commit aplica mudanças. A identidade do elemento depende de tipo, posição e key. Em classe, state, setState e lifecycle têm contrato diferente de estado e efeitos em função. Modele render puro em ambos e reserve efeitos para sincronização com o ambiente.",
+        "code": "// Classe: this.setState(prev => ({ count: prev.count + 1 }));\n// Função: setCount(prev => prev + 1);\n// Lista: items.map(item => <OrderRow key={item.id} order={item} />);",
+        "pitfalls": "Key por índice falha com mudanças de ordem quando itens têm estado local. Migrar componentDidMount para efeito exige pensar nas dependências e no cleanup de cada sincronização, não copiar mecanicamente lifecycle.",
+        "exercise": "Implemente edição de lista em uma classe e função. Reordene lista, corrija keys e anote o que dispara render e commit. Compare com Profiler.",
+        "evidence": "Mostre preservação de estado de edição no mesmo ID e erro que existia com keys por posição.",
+        "q": "Por que o input editado acompanha a posição errada após reordenar com key de índice?",
+        "a": "O React usa a key para associar estado do componente ao elemento; índice mudou de entidade.",
+        "hypothesis": "Por que o input editado acompanha a posição errada após reordenar com key de índice?",
+        "hint": "Key por índice falha com mudanças de ordem quando itens têm estado local. Migrar componentDidMount para efeito exige pensar nas dependências e no cleanup de cada sincronização, não copiar mecanicamente lifecycle.",
+        "transfer": "Mostre preservação de estado de edição no mesmo ID e erro que existia com keys por posição.",
+        "ref": "https://react.dev/learn/render-and-commit",
+        "version": "React 19 como recorte moderno; classes em manutenção",
+        "sources": [],
+        "quiz": [
+          "V17RE01 · Por que o input editado acompanha a posição errada após reordenar com key de índice?",
+          [
+            "O React usa a key para associar estado do componente ao elemento; índice mudou de entidade.",
+            "O servidor enviou JSON inválido necessariamente.",
+            "Classes sempre observam a posição antiga."
+          ],
+          0,
+          "O React usa a key para associar estado do componente ao elemento; índice mudou de entidade."
+        ]
+      },
+      {
+        "id": "V17RE02",
+        "title": "Hooks, snapshots, closures, effects e cleanup",
+        "level": "advanced",
+        "lang": "jsx",
+        "requires": [
+          "V17RE01"
+        ],
+        "intro": "O handler observa snapshot do render que o criou. Updater funcional trabalha com estado pendente. Efeitos sincronizam com sistemas externos e devem refletir dependências reais. Coloque efeitos de interação no handler quando são consequência da ação, e derive valores no render quando não há sistema externo.",
+        "code": "useEffect(() => {\n  const subscription = events.subscribe(id, setEvent);\n  return () => subscription.close();\n}, [events, id]);",
+        "pitfalls": "Ignorar lint de dependência mascara closure antiga. Strict Mode em desenvolvimento pode exercitar setup/cleanup extra. Filtrar array derivado com efeito duplica estado. Resolver loop exige ver dependências e relação entre efeitos.",
+        "exercise": "Monte chat que troca sala, verifique cleanup e reproduza closure antiga com temporizador. Corrija e teste duas trocas rápidas de sala.",
+        "evidence": "Entregue teste que somente a sala atual atualiza a UI e justifique o uso de efeito.",
+        "q": "Quando sincronização em efeito é apropriada?",
+        "a": "Quando a presença ou configuração da UI precisa manter sincronizado um sistema externo, como uma inscrição.",
+        "hypothesis": "Quando sincronização em efeito é apropriada?",
+        "hint": "Ignorar lint de dependência mascara closure antiga. Strict Mode em desenvolvimento pode exercitar setup/cleanup extra. Filtrar array derivado com efeito duplica estado. Resolver loop exige ver dependências e relação entre efeitos.",
+        "transfer": "Entregue teste que somente a sala atual atualiza a UI e justifique o uso de efeito.",
+        "ref": "https://react.dev/learn/synchronizing-with-effects",
+        "version": "React 19",
+        "sources": [],
+        "quiz": [
+          "V17RE02 · Quando sincronização em efeito é apropriada?",
+          [
+            "Quando a presença ou configuração da UI precisa manter sincronizado um sistema externo, como uma inscrição.",
+            "Sempre que existir um valor calculável no render.",
+            "Somente quando o estado for global."
+          ],
+          0,
+          "Quando a presença ou configuração da UI precisa manter sincronizado um sistema externo, como uma inscrição."
+        ]
+      },
+      {
+        "id": "V17RE03",
+        "title": "Renderizações, memoização, transições e Suspense",
+        "level": "advanced",
+        "lang": "jsx",
+        "requires": [
+          "V17RE02"
+        ],
+        "intro": "Separar estados urgentes e não urgentes preserva resposta de interação. startTransition sinaliza atualizações não urgentes. Suspense funciona com fontes compatíveis e fronteiras bem colocadas. useMemo memoriza cálculo quando cabe, React.memo pode pular render em condições apropriadas e useCallback estabiliza identidade; nenhum substitui arquitetura.",
+        "code": "const [pending, startTransition] = useTransition();\nfunction changeFilter(value) {\n  setInput(value);\n  startTransition(() => setFilter(value));\n}",
+        "pitfalls": "Transição não é debounce de rede. Suspense não captura qualquer fetch iniciado em useEffect. React Compiler exige suporte e configuração verificados. Use Profiler e teste de interação antes de concluir que memoização ajudou.",
+        "exercise": "Reproduza atraso ao filtrar lista grande. Compare sem otimização, virtualização e transição. Valide digitação, estados de erro e resultados.",
+        "evidence": "Entregue commits e p95 de interação sob carga, com explicação de quando custo de memo é maior que recalcular.",
+        "q": "Por que manter o valor do input como atualização urgente?",
+        "a": "O feedback da digitação precisa acompanhar a interação mesmo se a lista pesada puder renderizar depois.",
+        "hypothesis": "Por que manter o valor do input como atualização urgente?",
+        "hint": "Transição não é debounce de rede. Suspense não captura qualquer fetch iniciado em useEffect. React Compiler exige suporte e configuração verificados. Use Profiler e teste de interação antes de concluir que memoização ajudou.",
+        "transfer": "Entregue commits e p95 de interação sob carga, com explicação de quando custo de memo é maior que recalcular.",
+        "ref": "https://react.dev/reference/react/useTransition",
+        "version": "React 19; compare otimizações no projeto configurado",
+        "sources": [],
+        "quiz": [
+          "V17RE03 · Por que manter o valor do input como atualização urgente?",
+          [
+            "O feedback da digitação precisa acompanhar a interação mesmo se a lista pesada puder renderizar depois.",
+            "Para impedir re-render em qualquer filho.",
+            "Para que a API não receba tráfego."
+          ],
+          0,
+          "O feedback da digitação precisa acompanhar a interação mesmo se a lista pesada puder renderizar depois."
+        ]
+      },
+      {
+        "id": "V17RE04",
+        "title": "Estado local, URL, servidor e sincronização de cache",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17RE03"
+        ],
+        "intro": "Estado local pertence ao componente. Filtros compartilháveis podem morar na URL. Dados do servidor têm políticas de stale, refetch, deduplicação e invalidação. Use chave que descreve recursos e parâmetros. Compare Context para dependências estáveis, Redux/Zustand quando sinais compartilhados justificarem store, e cache de consultas para dados remotos.",
+        "code": "queryKey: [\"orders\", tenantId, { status, page }]\nmutation: aplicar feedback → invalidar a lista relevante no sucesso → reverter no erro",
+        "pitfalls": "Não use cache global sem separar tenant. Optimistic update pode conflitar com retorno do servidor e múltiplas mutações. Evite copiar dados remotos para store local sem motivo. Teste busca lenta que volta após troca de filtro.",
+        "exercise": "Implemente lista paginada, filtro na URL, tratamento de falha e atualização otimista. Simule respostas fora de ordem.",
+        "evidence": "Demonstre que mudança de tenant troca chaves e que logout remove estado sensível, com teste comportamental.",
+        "q": "Por que colocar status e página na chave da consulta?",
+        "a": "São entradas que alteram a resposta e identificam versões distintas dos dados no cache.",
+        "hypothesis": "Por que colocar status e página na chave da consulta?",
+        "hint": "Não use cache global sem separar tenant. Optimistic update pode conflitar com retorno do servidor e múltiplas mutações. Evite copiar dados remotos para store local sem motivo. Teste busca lenta que volta após troca de filtro.",
+        "transfer": "Demonstre que mudança de tenant troca chaves e que logout remove estado sensível, com teste comportamental.",
+        "ref": "https://tanstack.com/query/latest/docs/framework/react/overview",
+        "version": "React Router e TanStack Query como recortes",
+        "sources": [],
+        "quiz": [
+          "V17RE04 · Por que colocar status e página na chave da consulta?",
+          [
+            "São entradas que alteram a resposta e identificam versões distintas dos dados no cache.",
+            "Para o navegador apagar o cookie.",
+            "Para evitar que a API execute SQL."
+          ],
+          0,
+          "São entradas que alteram a resposta e identificam versões distintas dos dados no cache."
+        ]
+      },
+      {
+        "id": "V17RE05",
+        "title": "React em escala: composição, formulários, testes e migração",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17RE04"
+        ],
+        "intro": "Modele componentes com superfície pequena e composição explícita. Encapsule variantes, token, semântica e estados da UI. Teste comportamento por role e nome, valide formulário e fluxos assíncronos. Migre classe e dependências legadas em suites que protegem o contrato aprendido.",
+        "code": "Usuário abre diálogo → digita → submete → espera → sucesso ou erro → foco volta\nTeste: nome acessível, status, retorno de foco e cancelamento",
+        "pitfalls": "Context pode propagar custos se a identidade muda frequentemente. Suites baseadas apenas em snapshot não detectam toda regressão de teclado e acessibilidade. Use fronteira de erro na granularidade que permite recuperação útil.",
+        "exercise": "Projete componente de diálogo e form na biblioteca de referência. Faça testes de teclado e chamada assíncrona com MSW ou fake controlado. Migre um uso legado sem mudar contrato público.",
+        "evidence": "Mostre invariantes de acessibilidade, teste com latência e rollback de evolução de API.",
+        "q": "Qual teste prova melhor o comportamento do diálogo?",
+        "a": "Simular abertura por teclado, interação, erro e devolução de foco por uma perspectiva próxima do usuário.",
+        "hypothesis": "Qual teste prova melhor o comportamento do diálogo?",
+        "hint": "Context pode propagar custos se a identidade muda frequentemente. Suites baseadas apenas em snapshot não detectam toda regressão de teclado e acessibilidade. Use fronteira de erro na granularidade que permite recuperação útil.",
+        "transfer": "Mostre invariantes de acessibilidade, teste com latência e rollback de evolução de API.",
+        "ref": "https://react.dev/learn/passing-data-deeply-with-context",
+        "version": "React 19 e Testing Library",
+        "sources": [],
+        "quiz": [
+          "V17RE05 · Qual teste prova melhor o comportamento do diálogo?",
+          [
+            "Simular abertura por teclado, interação, erro e devolução de foco por uma perspectiva próxima do usuário.",
+            "Apenas comparar contagem de linhas da classe.",
+            "Apenas verificar uma função privada foi chamada."
+          ],
+          0,
+          "Simular abertura por teclado, interação, erro e devolução de foco por uma perspectiva próxima do usuário."
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Frontend 05 · Angular e RxJS em produção",
+    "desc": "Angular 13 legado, Angular 21, Signals e RxJS independentes na prática.",
+    "school": "Frontend",
+    "area": 2,
+    "lessons": [
+      {
+        "id": "V17NG01",
+        "title": "Angular 13 e 21: NgModules, standalone, DI e migração",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17TS04",
+          "NG05"
+        ],
+        "intro": "No legado, NgModules organizam declarações, imports e providers. Standalone permite importar dependências no componente e configurar bootstrap explicitamente. DI hierárquica permite serviços escopados por ambiente ou elemento. Preserve rotas, lazy loading e escopos ao migrar.",
+        "code": "providers na raiz → serviço compartilhado\nproviders em componente → instância por subárvore\nrota lazy → separar dependências e estado segundo escopo",
+        "pitfalls": "Duplicar providers pode criar instâncias inesperadas e duplicar cache. Migração deve preservar equivalência por rota e teste de integração. Verifique APIs de Forms, Router e builders na versão escolhida.",
+        "exercise": "Escolha módulo de ordens com provider local. Antes de migrar, escreva teste de identidade e isolamento; depois faça o componente standalone e preserve o comportamento.",
+        "evidence": "Demonstre duas instâncias com escopo previsto e compare chunks, rotas e cobertura de regressão.",
+        "q": "Por que um serviço passou a ter duas instâncias?",
+        "a": "Providers podem ser resolvidos por injectors diferentes; confira em quais níveis o token foi registrado.",
+        "hypothesis": "Por que um serviço passou a ter duas instâncias?",
+        "hint": "Duplicar providers pode criar instâncias inesperadas e duplicar cache. Migração deve preservar equivalência por rota e teste de integração. Verifique APIs de Forms, Router e builders na versão escolhida.",
+        "transfer": "Demonstre duas instâncias com escopo previsto e compare chunks, rotas e cobertura de regressão.",
+        "ref": "https://angular.dev/guide/di/hierarchical-dependency-injection",
+        "version": "Angular 13 legado e Angular 21 como recorte",
+        "sources": [],
+        "quiz": [
+          "V17NG01 · Por que um serviço passou a ter duas instâncias?",
+          [
+            "Providers podem ser resolvidos por injectors diferentes; confira em quais níveis o token foi registrado.",
+            "Standalone sempre duplica todos os serviços.",
+            "Porque a API devolveu dois objetos."
+          ],
+          0,
+          "Providers podem ser resolvidos por injectors diferentes; confira em quais níveis o token foi registrado."
+        ]
+      },
+      {
+        "id": "V17NG02",
+        "title": "Signals, OnPush e zoneless: rastreio de reatividade",
+        "level": "advanced",
+        "lang": "ts",
+        "requires": [
+          "V17NG01"
+        ],
+        "intro": "Signal representa valor lido de forma rastreável. computed deriva estado e effect sincroniza efeitos. OnPush delimita trabalho de render, com notificações dependentes de mecanismos do Angular. Em zoneless, a atualização deve produzir notificações reconhecidas, como alteração de signal lido no template, evento ou marcação explícita quando necessária.",
+        "code": "const cards = signal([]);\nconst total = computed(() => cards().length);\n// Publicar nova referência em vez de mutar arrays invisivelmente\ncards.update(current => [...current, nextCard]);",
+        "pitfalls": "Effect que copia estado derivado pode criar ciclos. Mutação por referência pode ficar invisível. Teste reset e microtasks com estratégia adequada ao runtime sem depender de Zone.js se o projeto não usa.",
+        "exercise": "Repita teste em componente legado e moderno. Atualize por input, evento e subscription. Cubra lista mutada, nova referência e comunicação com Signals.",
+        "evidence": "Mostre qual ação notifica render e compare sinal de negócio com atualização visual.",
+        "q": "Por que push no array pode deixar a UI antiga?",
+        "a": "A referência e a notificação esperada podem não mudar; aplique atualização que respeite o contrato reativo.",
+        "hypothesis": "Por que push no array pode deixar a UI antiga?",
+        "hint": "Effect que copia estado derivado pode criar ciclos. Mutação por referência pode ficar invisível. Teste reset e microtasks com estratégia adequada ao runtime sem depender de Zone.js se o projeto não usa.",
+        "transfer": "Mostre qual ação notifica render e compare sinal de negócio com atualização visual.",
+        "ref": "https://angular.dev/guide/zoneless",
+        "version": "Angular 21 como recorte; confirme versão do projeto",
+        "sources": [],
+        "quiz": [
+          "V17NG02 · Por que push no array pode deixar a UI antiga?",
+          [
+            "A referência e a notificação esperada podem não mudar; aplique atualização que respeite o contrato reativo.",
+            "Mudança por push elimina dados do array.",
+            "Signals só aceitam números."
+          ],
+          0,
+          "A referência e a notificação esperada podem não mudar; aplique atualização que respeite o contrato reativo."
+        ]
+      },
+      {
+        "id": "V17NG03",
+        "title": "RxJS: flattening, descarte, erros e marbles",
+        "level": "advanced",
+        "lang": "ts",
+        "requires": [
+          "V17NG02"
+        ],
+        "intro": "switchMap cancela inscrição anterior quando novo evento chega; concatMap serializa; mergeMap permite concorrência; exhaustMap ignora novas entradas enquanto a atual está ativa. Escolha por semântica do efeito, não por hábito. Trate erro dentro do inner stream quando quiser manter o outer ativo; use TestScheduler para provar tempo virtual.",
+        "code": "search$.pipe(\n  debounceTime(250), distinctUntilChanged(),\n  switchMap(term => api.search(term).pipe(catchError(() => of([]))))\n);",
+        "pitfalls": "Cancelar inscrição não desfaz gravação já iniciada. mergeMap sem limite pode consumir recursos. shareReplay tem parâmetros e impacto de assinatura. Debounce de estado de negócio pode perder ocorrências; reduza estado antes de amostrar a UI.",
+        "exercise": "Escreva marbles para autocomplete, fila de saves, upload limitado e bloqueio duplo de botão. Injete falha no inner stream.",
+        "evidence": "Explique por que operadores diferentes atendem a cada contrato e mostre testes para atraso e cancelamento.",
+        "q": "Qual operador costuma atender busca em que só a última UI importa?",
+        "a": "switchMap para trocar a inscrição atual pela mais recente, com efeitos definidos pelo transporte.",
+        "hypothesis": "Qual operador costuma atender busca em que só a última UI importa?",
+        "hint": "Cancelar inscrição não desfaz gravação já iniciada. mergeMap sem limite pode consumir recursos. shareReplay tem parâmetros e impacto de assinatura. Debounce de estado de negócio pode perder ocorrências; reduza estado antes de amostrar a UI.",
+        "transfer": "Explique por que operadores diferentes atendem a cada contrato e mostre testes para atraso e cancelamento.",
+        "ref": "https://rxjs.dev/guide/operators",
+        "version": "RxJS 7.8.2",
+        "sources": [],
+        "quiz": [
+          "V17NG03 · Qual operador costuma atender busca em que só a última UI importa?",
+          [
+            "switchMap para trocar a inscrição atual pela mais recente, com efeitos definidos pelo transporte.",
+            "concatMap para atrasar a nova até a antiga finalizar.",
+            "exhaustMap para descartar a intenção do usuário."
+          ],
+          0,
+          "switchMap para trocar a inscrição atual pela mais recente, com efeitos definidos pelo transporte."
+        ]
+      },
+      {
+        "id": "V17NG04",
+        "title": "Router, formulários tipados e HTTP com fronteiras claras",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17NG03"
+        ],
+        "intro": "Rotas organizam navegação e lazy loading. Guard protege experiência de navegação; API autoriza acesso. Formulários reativos tipados representam estados, validação síncrona/assíncrona e contrato de valor. Interceptor lida com preocupações HTTP transversais, sempre respeitando escopo e identidade.",
+        "code": "route lazy → componente → form tipado → serviço HTTP → validação/autorização backend\nCVA: writeValue, registerOnChange, registerOnTouched, setDisabledState",
+        "pitfalls": "Evite interceptor que reexecuta escrita indiscriminadamente. Validador de campo remoto precisa tratar corrida, erro e estado pendente. Componente de formulário customizado deve comunicar touched/disabled e ter nome acessível.",
+        "exercise": "Implemente rota lazy, formulario de edição com CVA, validação e recusa do backend. Teste navegação, foco, erro e cancelamento.",
+        "evidence": "Entregue teste da interface e autorização no backend. Explique quais dados protegidos não devem aparecer em router state.",
+        "q": "Por que guard na rota não basta para autorizar alteração?",
+        "a": "Qualquer cliente pode chamar a API diretamente; autorização de negócio precisa ser verificada no servidor.",
+        "hypothesis": "Por que guard na rota não basta para autorizar alteração?",
+        "hint": "Evite interceptor que reexecuta escrita indiscriminadamente. Validador de campo remoto precisa tratar corrida, erro e estado pendente. Componente de formulário customizado deve comunicar touched/disabled e ter nome acessível.",
+        "transfer": "Entregue teste da interface e autorização no backend. Explique quais dados protegidos não devem aparecer em router state.",
+        "ref": "https://angular.dev/guide/forms/typed-forms",
+        "version": "Angular 21; comparação de práticas com Angular 13",
+        "sources": [],
+        "quiz": [
+          "V17NG04 · Por que guard na rota não basta para autorizar alteração?",
+          [
+            "Qualquer cliente pode chamar a API diretamente; autorização de negócio precisa ser verificada no servidor.",
+            "Porque guard valida o banco com permissões elevadas.",
+            "Porque Angular recusa todos os guards quando usa standalone."
+          ],
+          0,
+          "Qualquer cliente pode chamar a API diretamente; autorização de negócio precisa ser verificada no servidor."
+        ]
+      },
+      {
+        "id": "V17NG05",
+        "title": "Angular de alto volume: CDK, track, WebSocket e métricas",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17NG04"
+        ],
+        "intro": "Use CDK Virtual Scroll para limitar DOM, track para identidade e OnPush para reduzir trabalho. Aplique todos os deltas de negócio em um redutor com controle de sequência e publique apenas projeções periódicas. Reserve proporção das imagens, feche stream ao sair e correlacione eventos com lag de apresentação.",
+        "code": "WebSocket → validação e dedupe → scan/estado → auditTime/projeção → CDK viewport\nMétricas: recebido, descartado com causa, aplicado e publicado",
+        "pitfalls": "Virtualização não reduz tráfego de rede automaticamente. Uma única chave de track estável não elimina checagens. PNG ou imagens sem dimensão podem atrasar LCP. Controle reconexão, reenvio e snapshot após lacuna de sequência.",
+        "exercise": "Execute testes de 10 mil cards da V16. Integre a UI Angular com DevTools e registre comparação de DOM, long tasks e p95 para a mesma entrada.",
+        "evidence": "Demonstre igualdade da projeção esperada, deltas aceitos íntegros e descarte controlado. Defenda em voz alta como distinguiu Observables de observabilidade.",
+        "q": "Qual métrica mostra perda de negócio mesmo se a UI continuar fluida?",
+        "a": "Contagem recebida versus aplicada e descartada com motivo, incluindo lacunas de sequência.",
+        "hypothesis": "Qual métrica mostra perda de negócio mesmo se a UI continuar fluida?",
+        "hint": "Virtualização não reduz tráfego de rede automaticamente. Uma única chave de track estável não elimina checagens. PNG ou imagens sem dimensão podem atrasar LCP. Controle reconexão, reenvio e snapshot após lacuna de sequência.",
+        "transfer": "Demonstre igualdade da projeção esperada, deltas aceitos íntegros e descarte controlado. Defenda em voz alta como distinguiu Observables de observabilidade.",
+        "ref": "https://material.angular.dev/cdk/scrolling/overview",
+        "version": "Angular 21 e RxJS 7.8.2 como recortes",
+        "sources": [],
+        "quiz": [
+          "V17NG05 · Qual métrica mostra perda de negócio mesmo se a UI continuar fluida?",
+          [
+            "Contagem recebida versus aplicada e descartada com motivo, incluindo lacunas de sequência.",
+            "FPS alto garante integridade.",
+            "Quantidade de assets do build."
+          ],
+          0,
+          "Contagem recebida versus aplicada e descartada com motivo, incluindo lacunas de sequência."
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Frontend 06 · Next.js por rota",
+    "desc": "Next.js independente com pré-requisito React.",
+    "school": "Frontend",
+    "area": 3,
+    "lessons": [
+      {
+        "id": "V17NX01",
+        "title": "App Router, Pages Router, fronteiras Server e Client",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17RE05",
+          "NX01"
+        ],
+        "intro": "Server Components permitem render no servidor e enviar representação para composição. Client Components suportam hooks e eventos com fronteira explícita. Pages Router tem estratégias próprias. Use layouts, loading, errors e not-found para estados coerentes e limite passagem de dados à fronteira cliente.",
+        "code": "Server Component: lê fonte autorizada e passa DTO mínimo\nClient Component: interação local e formulário\nServidor revalida identidade em operações protegidas",
+        "pitfalls": "Client Component pode participar de pré-renderização; use browser APIs na fase permitida. Props precisam ser serializáveis conforme contrato. Segredo importado no caminho do cliente representa risco. Use marcadores de módulo server-only onde aplicável.",
+        "exercise": "Divida dashboard em layout, uma leitura server-side, uma interação cliente e uma rota de erro. Inspecione bundle e rede.",
+        "evidence": "Demonstre que segredo fica no servidor, a UI não apresenta mismatch e a limitação da fronteira está documentada.",
+        "q": "Qual trecho deve ficar em Client Component?",
+        "a": "A interação que depende de estado local e handlers do browser.",
+        "hypothesis": "Qual trecho deve ficar em Client Component?",
+        "hint": "Client Component pode participar de pré-renderização; use browser APIs na fase permitida. Props precisam ser serializáveis conforme contrato. Segredo importado no caminho do cliente representa risco. Use marcadores de módulo server-only onde aplicável.",
+        "transfer": "Demonstre que segredo fica no servidor, a UI não apresenta mismatch e a limitação da fronteira está documentada.",
+        "ref": "https://nextjs.org/docs/app/getting-started/server-and-client-components",
+        "version": "Next.js App Router e Pages Router, versão fixada no app",
+        "sources": [],
+        "quiz": [
+          "V17NX01 · Qual trecho deve ficar em Client Component?",
+          [
+            "A interação que depende de estado local e handlers do browser.",
+            "A chave secreta de banco.",
+            "Toda leitura do servidor por padrão."
+          ],
+          0,
+          "A interação que depende de estado local e handlers do browser."
+        ]
+      },
+      {
+        "id": "V17NX02",
+        "title": "Cache, revalidação, streaming e hidratação",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17NX01"
+        ],
+        "intro": "Diferencie cache de dados, renderização de rota, cache do cliente e CDN. Considere a política padrão da versão e o uso de APIs dinâmicas. Streaming envia partes quando prontas; hidratação associa comportamento à árvore. Revalide por caminho ou tag quando o modelo de invalidação realmente corresponde às dependências.",
+        "code": "Marketing → estático / revalidação controlada\nDashboard → identidade e política explícita\nMutação → autorização → invalidação precisa → resposta\nRelatório pesado → streaming com fallback útil",
+        "pitfalls": "Cache de dado privado em escopo compartilhado pode vazar. Date.now, valores aleatórios e uso de window antes do momento adequado podem causar mismatch. Réplicas autogerenciadas exigem estratégia de cache compatível com a topologia.",
+        "exercise": "Crie rota ISR, rota com cookie e segmento com loading progressivo. Altere um item e verifique cache em duas sessões, duas réplicas e depois do deploy.",
+        "evidence": "Mostre resposta inicial, atualizada e isolada por usuário, com headers e trade-off por rota.",
+        "q": "Por que validar cache com duas sessões?",
+        "a": "Uma única sessão não revela se o cache compartilhado está servindo dados do usuário errado.",
+        "hypothesis": "Por que validar cache com duas sessões?",
+        "hint": "Cache de dado privado em escopo compartilhado pode vazar. Date.now, valores aleatórios e uso de window antes do momento adequado podem causar mismatch. Réplicas autogerenciadas exigem estratégia de cache compatível com a topologia.",
+        "transfer": "Mostre resposta inicial, atualizada e isolada por usuário, com headers e trade-off por rota.",
+        "ref": "https://nextjs.org/docs/app/guides/caching",
+        "version": "Next.js App Router; políticas variam por versão",
+        "sources": [],
+        "quiz": [
+          "V17NX02 · Por que validar cache com duas sessões?",
+          [
+            "Uma única sessão não revela se o cache compartilhado está servindo dados do usuário errado.",
+            "Para garantir que o banco usa sempre duas conexões.",
+            "Porque App Router exige dois usuários."
+          ],
+          0,
+          "Uma única sessão não revela se o cache compartilhado está servindo dados do usuário errado."
+        ]
+      },
+      {
+        "id": "V17NX03",
+        "title": "Server Actions, Route Handlers, Proxy e operação",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17NX02"
+        ],
+        "intro": "Route Handler oferece contrato HTTP. Server Action integra mutações e formulários com o modelo do framework, mas precisa de validação e autorização na própria ação. Proxy pode fazer leitura preliminar, redirects e decisões de navegação. Adote logs, correlation IDs, cookies seguros e tratamento de erro por rota.",
+        "code": "submit → parser runtime → identidade verificada → autorização → mutação idempotente → revalidação",
+        "pitfalls": "Proxy não é fronteira única de autorização. Evite cache de respostas com cookies ou payload privado. Use runtime Node e edge apenas quando APIs, recursos e dependências funcionarem no alvo. Compare upload assinado a anexar bytes grandes na action.",
+        "exercise": "Implemente uma criação no Route Handler ou Server Action e mostre diferença do contrato. Teste 401, 403, duplicata, sucesso e inválido.",
+        "evidence": "Defenda escolha da interface, estratégia de sessão, semântica de erro e prazo para tratar falha observada.",
+        "q": "Em qual camada a autorização de escrita precisa ser checada?",
+        "a": "No serviço ou operação que efetivamente realiza a mutação, a partir de identidade verificada.",
+        "hypothesis": "Em qual camada a autorização de escrita precisa ser checada?",
+        "hint": "Proxy não é fronteira única de autorização. Evite cache de respostas com cookies ou payload privado. Use runtime Node e edge apenas quando APIs, recursos e dependências funcionarem no alvo. Compare upload assinado a anexar bytes grandes na action.",
+        "transfer": "Defenda escolha da interface, estratégia de sessão, semântica de erro e prazo para tratar falha observada.",
+        "ref": "https://nextjs.org/docs/app/guides/authentication",
+        "version": "Next.js App Router; confirme comportamento no recorte do projeto",
+        "sources": [],
+        "quiz": [
+          "V17NX03 · Em qual camada a autorização de escrita precisa ser checada?",
+          [
+            "No serviço ou operação que efetivamente realiza a mutação, a partir de identidade verificada.",
+            "Somente no botão da interface.",
+            "Somente no filtro do CDN."
+          ],
+          0,
+          "No serviço ou operação que efetivamente realiza a mutação, a partir de identidade verificada."
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Frontend 07 · Especialização aplicada",
+    "desc": "Métricas, testes, observabilidade, design system e defesa técnica.",
+    "school": "Frontend",
+    "area": 4,
+    "lessons": [
+      {
+        "id": "V17FQ01",
+        "title": "Performance frontend: LCP, INP, CLS e diagnóstico",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17NG05",
+          "V17NX03"
+        ],
+        "intro": "Meça primeiro no campo quando houver amostras adequadas, depois faça reprodução em laboratório. LCP observa maior conteúdo elegível; INP representa responsividade de interação; CLS captura instabilidade de layout. Analise p75 do campo, perfis, rede e CPU. Investigue asset, prioridade, JS, layout ou resposta backend antes de otimizar.",
+        "code": "Trace → localizar evento → dividir espera, processamento e apresentação → testar uma mudança → medir de novo",
+        "pitfalls": "Evite vender benchmark em máquina rápida como garantia geral. Prefira otimizar onde o perfil apontar: imagens, JS desnecessário, fonts, cache, filtros, debounce com cancelamento, virtualização e paginação. Memorizar tudo pode piorar custo.",
+        "exercise": "Escolha uma rota Angular ou React do projeto. Defina dispositivo/rede reproduzível, grave 5 amostras e proponha uma hipótese de gargalo. Teste correção isolada.",
+        "evidence": "Anexe antes/depois, dispersão, limitações e explicação do componente responsável. Discuta quando paginação e virtualização podem ser combinadas.",
+        "q": "Qual métrica investigar para texto pulando quando a imagem carrega?",
+        "a": "CLS, junto com a área movida e o momento do carregamento.",
+        "hypothesis": "Qual métrica investigar para texto pulando quando a imagem carrega?",
+        "hint": "Evite vender benchmark em máquina rápida como garantia geral. Prefira otimizar onde o perfil apontar: imagens, JS desnecessário, fonts, cache, filtros, debounce com cancelamento, virtualização e paginação. Memorizar tudo pode piorar custo.",
+        "transfer": "Anexe antes/depois, dispersão, limitações e explicação do componente responsável. Discuta quando paginação e virtualização podem ser combinadas.",
+        "ref": "https://web.dev/articles/vitals",
+        "version": "Core Web Vitals e Chrome DevTools",
+        "sources": [],
+        "quiz": [
+          "V17FQ01 · Qual métrica investigar para texto pulando quando a imagem carrega?",
+          [
+            "CLS, junto com a área movida e o momento do carregamento.",
+            "Somente TTFB.",
+            "A quantidade de requests DNS."
+          ],
+          0,
+          "CLS, junto com a área movida e o momento do carregamento."
+        ]
+      },
+      {
+        "id": "V17FQ02",
+        "title": "Testes de contrato, E2E, regressão visual e acessibilidade",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17FQ01"
+        ],
+        "intro": "Combine teste unitário para invariantes, integração para composição e E2E para jornadas. Use contrato de API e dados fictícios. Visual avalia layout em condição estável. Axe encontra parte dos problemas; teclado e leitor de tela cobrem comportamentos complementares. Teste caso negativo e restauração além do caminho feliz.",
+        "code": "unitário: parser e redutor\nintegração: erro de API, retry e concorrência\nE2E: autenticar, criar, enviar, recuperar\nvisual: tema, largura, foco e estado de loading",
+        "pitfalls": "Evite espera por duração fixa e seletores frágeis. Snapshot grande pode normalizar regressões. Mock deve se manter coerente com backend e contratos; registre escopo. Teste de desempenho exige ambiente controlado.",
+        "exercise": "Escolha jornada de ordem, arquivo e revisão. Implemente teste por papéis e nomes e confira erro, vazio, carregamento, sucesso e foco.",
+        "evidence": "Entregue matriz cobertura/risco e prova de um bug capturado. Diferencie verificação automática e manual.",
+        "q": "Onde testar um erro de back-end que muda o fluxo de foco?",
+        "a": "Num teste de integração ou E2E que observa a resposta inteira do formulário e o foco.",
+        "hypothesis": "Onde testar um erro de back-end que muda o fluxo de foco?",
+        "hint": "Evite espera por duração fixa e seletores frágeis. Snapshot grande pode normalizar regressões. Mock deve se manter coerente com backend e contratos; registre escopo. Teste de desempenho exige ambiente controlado.",
+        "transfer": "Entregue matriz cobertura/risco e prova de um bug capturado. Diferencie verificação automática e manual.",
+        "ref": "https://playwright.dev/docs/best-practices",
+        "version": "Playwright e axe; versões travadas neste projeto",
+        "sources": [],
+        "quiz": [
+          "V17FQ02 · Onde testar um erro de back-end que muda o fluxo de foco?",
+          [
+            "Num teste de integração ou E2E que observa a resposta inteira do formulário e o foco.",
+            "Em uma contagem de componentes renderizados sem interação.",
+            "Somente em linter TypeScript."
+          ],
+          0,
+          "Num teste de integração ou E2E que observa a resposta inteira do formulário e o foco."
+        ]
+      },
+      {
+        "id": "V17FQ03",
+        "title": "Design system, portfólio e defesa de especialidade",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17FQ02"
+        ],
+        "intro": "Defina tokens semânticos, componentes de base e componentes de domínio. Em projeto próprio com Will Labs, compartilhe componentes por ela e evolua variantes reutilizáveis. Console management, estados assíncronos, i18n, teclado e tema fazem parte do contrato. Organize portfólio por problemas provados e explique decisões com medição.",
+        "code": "Competência → exercício original sem IA → erro reproduzido → correção com teste → trade-off → reteste após intervalo",
+        "pitfalls": "Quantidade de telas não prova domínio. Não copie interface proprietária. Inclua uso legado, contratos de evolução e o caso em que componente especializado vale a manutenção. Mostre disciplina de sistema e escolha proporcional ao produto.",
+        "exercise": "Entregue painel Angular em tempo real, aplicativo React de referência e um módulo Next roteado. Produza ADR, auditoria acessível, trace e defesa falada de cinco minutos.",
+        "evidence": "Faça três níveis de defesa: prever comportamento, diagnosticar uma alteração e defender o menor desenho viável. Repita após sete dias com entradas novas.",
+        "q": "Que evidência sustenta melhor uma alegação de especialidade?",
+        "a": "Código funcional independente, diagnóstico reproduzível, medições, testes, trade-offs e transferência a cenário novo.",
+        "hypothesis": "Que evidência sustenta melhor uma alegação de especialidade?",
+        "hint": "Quantidade de telas não prova domínio. Não copie interface proprietária. Inclua uso legado, contratos de evolução e o caso em que componente especializado vale a manutenção. Mostre disciplina de sistema e escolha proporcional ao produto.",
+        "transfer": "Faça três níveis de defesa: prever comportamento, diagnosticar uma alteração e defender o menor desenho viável. Repita após sete dias com entradas novas.",
+        "ref": "https://www.w3.org/TR/WCAG22/",
+        "version": "Componentes próprios de referência; WCAG 2.2",
+        "sources": [],
+        "quiz": [
+          "V17FQ03 · Que evidência sustenta melhor uma alegação de especialidade?",
+          [
+            "Código funcional independente, diagnóstico reproduzível, medições, testes, trade-offs e transferência a cenário novo.",
+            "Um certificado de conclusão automática.",
+            "Apenas mencionar nomes de frameworks."
+          ],
+          0,
+          "Código funcional independente, diagnóstico reproduzível, medições, testes, trade-offs e transferência a cenário novo."
+        ]
+      }
+    ]
+  }
+]

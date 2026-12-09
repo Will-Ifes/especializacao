@@ -48,3 +48,18 @@ body.light { --study-accent: #794100; --study-panel: #fff8ef; --study-ink: #222c
 @media (max-width: 500px) {
   .study-section .diagnostic-option input { width: auto; }
 }
+
+.path-units { display: grid; gap: .65rem; padding-inline-start: 1.6rem; }
+.path-units li > button { margin: .2rem 0; text-align: start; max-width: 100%; }
+.path-units button small { display: block; margin-top: .25rem; }
+.cloud-sim { margin-top: 1rem; border: 1px solid var(--study-line); border-radius: 12px; padding: 1rem; }
+.cloud-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: .7rem; margin: .7rem 0; }
+.cloud-fields label { display: block; min-width: 0; }
+.cloud-fields input[type=number], .cloud-fields select { width: 100%; }
+.flow-diagram { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 95px), 1fr)); gap: .65rem; list-style: none; padding: 0; }
+.flow-diagram li { background: var(--study-panel); border: 2px solid var(--study-line); border-radius: 10px; padding: .55rem; }
+.flow-diagram li small { display: block; }
+.flow-diagram .flow-ok { border-color: var(--study-accent); animation: show-flow .4s ease both; animation-delay: var(--delay); }
+.flow-diagram .flow-stop { border-style: dashed; }
+@keyframes show-flow { from { transform: translateY(.4rem); } to { transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .flow-diagram .flow-ok { animation: none; } }

@@ -54,7 +54,9 @@ function renderStudyHome() {
     <section class="study-section" aria-labelledby="paths-heading">
       <h2 id="paths-heading">Percursos guiados</h2>
       <p class="muted">Escolha um objetivo e siga os pré-requisitos de cada aula.</p>
-      <p><button data-page="diagnostic">Encontrar meu ponto de partida</button></p>
+      <div class="row"><button class="primary" data-page="frontendpath">Especialização Frontend</button>
+        <button data-page="cloudpath">Especialização Cloud Engineering</button>
+        <button data-page="diagnostic">Encontrar meu ponto de partida</button></div>
       <div class="school-grid">
         ${[
           ['Contratos de API em TypeScript', 'Valide dados na entrada e modele estados de tela.', 'V16TS01'],
@@ -68,7 +70,7 @@ function renderStudyHome() {
     <section class="study-section">
       <h2>Prática e avaliação</h2>
       ${studyLinks([['labs','Laboratórios'],['interview','Entrevista'],['exam15','Prova técnica'],
-        ['defense15','Defesa técnica'],['mastery15','Evidências de domínio'],['curriculum15','Currículo e projetos']])}
+        ['defense15','Defesa técnica'],['cloudlabs','Laboratórios Cloud'],['mastery15','Evidências de domínio'],['curriculum15','Currículo e projetos']])}
     </section>`;
 }
 
@@ -91,7 +93,7 @@ function renderCatalog() {
     <section class="study-section"><h2>Especializações e referências</h2>
     ${studyLinks([['reactmastery','React'],['angularmastery','Angular e RxJS'],['nextmastery','Next.js'],
       ['performancemastery','Performance'],['devtoolsmastery','DevTools'],['backendmastery','Backend'],
-      ['foundationsmastery','Fundamentos'],['careermastery','Matriz profissional'],['saasmastery','Série SaaS'],
+      ['foundationsmastery','Fundamentos'],['frontendpath','Especialização Frontend'],['cloudpath','Especialização Cloud'],['careermastery','Matriz profissional'],['saasmastery','Série SaaS'],
       ['coverage','Matriz de cobertura'],['resources','Referências e backup'],['legacyhome','Roteiros anteriores']])}</section>`;
   for (const [catalogId, sidebarId] of [['catalogSearch','search'], ['catalogSchool','schoolFilter'], ['catalogLevel','levelFilter']]) {
     $(`#${catalogId}`).value = $(`#${sidebarId}`).value;

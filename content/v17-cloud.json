@@ -1,0 +1,1729 @@
+[
+  {
+    "title": "Cloud Engineering 01 · Linux, redes e domínios",
+    "desc": "Rede local, VPN, portas, delegação e identidade no domínio.",
+    "school": "Infraestrutura / DevOps",
+    "area": 7,
+    "lessons": [
+      {
+        "id": "V17NET01",
+        "title": "Linux para hospedar uma aplicação",
+        "level": "foundation",
+        "lang": "text",
+        "requires": [
+          "V16CLD01"
+        ],
+        "intro": "Um processo roda com a identidade de uma conta do sistema. Entre com uma chave SSH por usuário administrativo e crie uma conta separada para a aplicação. Guarde configurações secretas em arquivo com permissões restritas. Use systemd para reinício controlado, stdout/stderr para logs e volumes persistentes para dados que sobrevivem à imagem.",
+        "code": "id\nss -lntp\nsystemctl status minha-api\njournalctl -u minha-api --since -15min\ndf -h; df -i",
+        "pitfalls": "Porta escutando em 127.0.0.1 atende o proxy na mesma máquina. 0.0.0.0 amplia os endereços de escuta e não implica que o firewall permita conexão. Valide uma segunda sessão depois de revisar sshd antes de encerrar a primeira.",
+        "exercise": "Em uma VM local descartável, defina conta de serviço, diretório de dados e unidade systemd; suba um processo HTTP local e acesse pelo próprio host.",
+        "evidence": "Mostre usuário do processo, porta local, log de falha, reinício e prova de que os dados continuam disponíveis após reiniciar.",
+        "q": "Qual comando distingue processo escutando de processo meramente iniciado?",
+        "a": "ss -lntp mostra sockets TCP em escuta e, conforme as permissões, os processos associados.",
+        "hypothesis": "Qual comando distingue processo escutando de processo meramente iniciado?",
+        "hint": "Porta escutando em 127.0.0.1 atende o proxy na mesma máquina. 0.0.0.0 amplia os endereços de escuta e não implica que o firewall permita conexão. Valide uma segunda sessão depois de revisar sshd antes de encerrar a primeira.",
+        "transfer": "Mostre usuário do processo, porta local, log de falha, reinício e prova de que os dados continuam disponíveis após reiniciar.",
+        "ref": "https://documentation.ubuntu.com/server/how-to/security/openssh-server/",
+        "version": "Ubuntu 24.04 LTS e systemd",
+        "sources": [],
+        "quiz": [
+          "V17NET01 · Qual comando distingue processo escutando de processo meramente iniciado?",
+          [
+            "ss -lntp mostra sockets TCP em escuta e, conforme as permissões, os processos associados.",
+            "df -h lista portas abertas.",
+            "O status ativo de systemd prova a rota de rede."
+          ],
+          0,
+          "ss -lntp mostra sockets TCP em escuta e, conforme as permissões, os processos associados."
+        ]
+      },
+      {
+        "id": "V17NET02",
+        "title": "VPC, subnets, NAT e firewalls",
+        "level": "intermediate",
+        "lang": "text",
+        "requires": [
+          "V17NET01"
+        ],
+        "intro": "Projete o caminho por direção: internet até ingresso, ingresso até serviço, serviço até banco e até dependências externas. Subnet delimita uma faixa de endereços. Rotas escolhem o próximo salto. NAT de saída traduz endereços para conexões iniciadas pela rede privada. Security Groups da AWS são stateful; tabelas de rotas e rede autorizada continuam necessárias.",
+        "code": "Internet → ingresso público :443 → API privada :8080 → PostgreSQL privado :5432\nAPI privada → NAT/endpoint privado → repositório de imagens",
+        "pitfalls": "IP privado não autentica uma aplicação. Bloqueie o acesso direto ao banco, limite a identidade e os fluxos entre camadas. NAT pode adicionar custo fixo e por bytes; endpoints privados têm seus próprios perfis de custo e disponibilidade.",
+        "exercise": "Desenhe duas zonas e simule as permissões do diagrama no laboratório de rede. Compare queda por rota e queda por firewall. Enumere IPs, portas, DNS privado e identidades em cada aresta.",
+        "evidence": "Entregue teste positivo pela API, negativo pela internet e captura de decisão DNS/rota/regra de segurança sem credenciais.",
+        "q": "Com rota correta, qual condição ainda pode barrar API → banco?",
+        "a": "A política de rede pode negar a origem ou porta, e a autorização no banco é uma verificação adicional.",
+        "hypothesis": "Com rota correta, qual condição ainda pode barrar API → banco?",
+        "hint": "IP privado não autentica uma aplicação. Bloqueie o acesso direto ao banco, limite a identidade e os fluxos entre camadas. NAT pode adicionar custo fixo e por bytes; endpoints privados têm seus próprios perfis de custo e disponibilidade.",
+        "transfer": "Entregue teste positivo pela API, negativo pela internet e captura de decisão DNS/rota/regra de segurança sem credenciais.",
+        "ref": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html",
+        "version": "AWS VPC e conceitos aplicáveis a VNet e GCP VPC",
+        "sources": [],
+        "quiz": [
+          "V17NET02 · Com rota correta, qual condição ainda pode barrar API → banco?",
+          [
+            "A política de rede pode negar a origem ou porta, e a autorização no banco é uma verificação adicional.",
+            "A criação da subnet concede permissão de conexão.",
+            "NAT de saída torna o banco acessível de fora."
+          ],
+          0,
+          "A política de rede pode negar a origem ou porta, e a autorização no banco é uma verificação adicional."
+        ],
+        "practice": "CL08"
+      },
+      {
+        "id": "V17NET03",
+        "title": "Domínio, delegação, DNSSEC e TTL",
+        "level": "intermediate",
+        "lang": "text",
+        "requires": [
+          "V17NET02"
+        ],
+        "intro": "Escolha registrador, verifique renovação e configure autenticação forte para a conta. Registre o domínio e delegue no registrador para os nameservers autoritativos. O resolvedor recursivo consulta a hierarquia e pode responder do cache até o TTL. DNSSEC assina dados DNS e usa a cadeia DS/DNSKEY para validar respostas. HTTPS é uma etapa separada.",
+        "code": "dig +trace example.test NS\ndig @127.0.0.1 -p 5353 app.example.test A\nnslookup -type=NS exemplo.invalid",
+        "pitfalls": "A aponta IPv4; AAAA, IPv6; CNAME cria um alias DNS e não deve coexistir com outros dados no mesmo nome. NS delega, TXT carrega validações, MX define entrega de email e CAA restringe emissão. No ápice, use mecanismo do provedor compatível com NS/SOA. TTL menor só afeta respostas obtidas depois da mudança.",
+        "exercise": "Monte zona fictícia com ápice, www, api e MX. Simule troca de nameservers com registros equivalentes, valide diretamente cada autoritativo e trate o DS antigo na janela de migração.",
+        "evidence": "Mostre como distinguir NXDOMAIN, resposta antiga em cache e SERVFAIL de validação. Registre renovação do domínio e responsável.",
+        "q": "Por que baixar TTL na hora da migração pode ser tarde?",
+        "a": "O resolvedor pode continuar usando a resposta antiga pelo TTL que já recebeu.",
+        "hypothesis": "Por que baixar TTL na hora da migração pode ser tarde?",
+        "hint": "A aponta IPv4; AAAA, IPv6; CNAME cria um alias DNS e não deve coexistir com outros dados no mesmo nome. NS delega, TXT carrega validações, MX define entrega de email e CAA restringe emissão. No ápice, use mecanismo do provedor compatível com NS/SOA. TTL menor só afeta respostas obtidas depois da mudança.",
+        "transfer": "Mostre como distinguir NXDOMAIN, resposta antiga em cache e SERVFAIL de validação. Registre renovação do domínio e responsável.",
+        "ref": "https://developers.cloudflare.com/dns/",
+        "version": "DNS público e registros usuais; raciocínio com .test",
+        "sources": [],
+        "quiz": [
+          "V17NET03 · Por que baixar TTL na hora da migração pode ser tarde?",
+          [
+            "O resolvedor pode continuar usando a resposta antiga pelo TTL que já recebeu.",
+            "O novo TTL invalida todo cache global na hora.",
+            "O TTL de DNS controla quanto dura o certificado."
+          ],
+          0,
+          "O resolvedor pode continuar usando a resposta antiga pelo TTL que já recebeu."
+        ],
+        "practice": "CL08"
+      },
+      {
+        "id": "V17NET04",
+        "title": "Route 53, Cloudflare DNS e alternativas",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17NET03"
+        ],
+        "intro": "Crie a zona, copie registros, confira o alvo e delegue depois dos testes. Route 53 Alias é um mecanismo para alvos selecionados da AWS que também funciona no ápice em cenários suportados. Cloudflare pode responder com DNS only ou proxy e usar flattening no ápice. Azure DNS ou Cloud DNS podem ser escolhidos pela integração de IAM, automação e rede privada do ambiente.",
+        "code": "@         → Route 53 Alias para ALB, quando suportado\nwww       → CNAME para nome do frontend\napi       → CNAME para hostname do ingresso\nverify    → TXT obtido na plataforma",
+        "pitfalls": "Proxy Cloudflare muda os IPs que o resolvedor vê e introduz políticas de borda. Email geralmente deve ficar DNS only. DNS direciona nomes, não converte HTTP em HTTPS. Avalie preço de zona/consultas, dependências e tempo de resposta do failover com cache.",
+        "exercise": "Proponha a mesma zona em Route 53 e Cloudflare. Para alternativa Azure ou GCP, identifique a regra de ápice disponível. Teste resolução no autoritativo e no recursivo de teste antes do corte.",
+        "evidence": "Anexe tabela de registros, valores esperados, comando de verificação, plano de rollback e teste para cliente com IPv6.",
+        "q": "Qual recurso consegue redirecionar HTTP para HTTPS?",
+        "a": "Um serviço que responda HTTP, como CDN, load balancer ou reverse proxy.",
+        "hypothesis": "Qual recurso consegue redirecionar HTTP para HTTPS?",
+        "hint": "Proxy Cloudflare muda os IPs que o resolvedor vê e introduz políticas de borda. Email geralmente deve ficar DNS only. DNS direciona nomes, não converte HTTP em HTTPS. Avalie preço de zona/consultas, dependências e tempo de resposta do failover com cache.",
+        "transfer": "Anexe tabela de registros, valores esperados, comando de verificação, plano de rollback e teste para cliente com IPv6.",
+        "ref": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-to-aws-resources.html",
+        "version": "Route 53 hosted zones; Cloudflare DNS; Azure DNS e Cloud DNS",
+        "sources": [
+          "https://developers.cloudflare.com/dns/cname-flattening/"
+        ],
+        "quiz": [
+          "V17NET04 · Qual recurso consegue redirecionar HTTP para HTTPS?",
+          [
+            "Um serviço que responda HTTP, como CDN, load balancer ou reverse proxy.",
+            "Um registro CNAME retorna status 308.",
+            "Uma alteração no TTL cria TLS."
+          ],
+          0,
+          "Um serviço que responda HTTP, como CDN, load balancer ou reverse proxy."
+        ],
+        "practice": "CL08"
+      },
+      {
+        "id": "V17NET05",
+        "title": "SPF, DKIM, DMARC e reputação do domínio",
+        "level": "intermediate",
+        "lang": "text",
+        "requires": [
+          "V17NET04"
+        ],
+        "intro": "MX define destino da entrega. SPF autoriza caminhos de envio com base no domínio do envelope. DKIM usa assinatura e seletor para validar partes da mensagem. DMARC compara o domínio de From visível com uma identidade validada e alinhada por SPF ou DKIM, e publica política e relatórios em _dmarc.",
+        "code": "example.test TXT \"v=spf1 -all\" // zona didática que não envia\nselector._domainkey.example.test TXT <chave pública didática>\n_dmarc.example.test TXT \"v=DMARC1; p=none\"",
+        "pitfalls": "Mensagens encaminhadas podem falhar SPF. DKIM pode falhar se o conteúdo assinado for alterado. Revise os emissores reais e relatórios antes de avançar de monitoramento para aplicação de política. Chave privada nunca vai ao DNS.",
+        "exercise": "Use cabeçalhos fictícios com From, Return-Path, DKIM-Signature e Authentication-Results. Classifique alinhamento e proponha plano de implantação do domínio.",
+        "evidence": "Explique um caso em que SPF passa mas DMARC falha. Entregue inventário de emissores e processo de rotação DKIM.",
+        "q": "O que basta para DMARC passar quando SPF falha?",
+        "a": "Uma assinatura DKIM válida e alinhada com o domínio de From pode satisfazer DMARC.",
+        "hypothesis": "O que basta para DMARC passar quando SPF falha?",
+        "hint": "Mensagens encaminhadas podem falhar SPF. DKIM pode falhar se o conteúdo assinado for alterado. Revise os emissores reais e relatórios antes de avançar de monitoramento para aplicação de política. Chave privada nunca vai ao DNS.",
+        "transfer": "Explique um caso em que SPF passa mas DMARC falha. Entregue inventário de emissores e processo de rotação DKIM.",
+        "ref": "https://www.rfc-editor.org/rfc/rfc7489",
+        "version": "SPF RFC 7208, DKIM RFC 6376 e DMARC a partir do provedor",
+        "sources": [],
+        "quiz": [
+          "V17NET05 · O que basta para DMARC passar quando SPF falha?",
+          [
+            "Uma assinatura DKIM válida e alinhada com o domínio de From pode satisfazer DMARC.",
+            "Qualquer seletor DKIM publicado basta.",
+            "Um MX válido substitui alinhamento."
+          ],
+          0,
+          "Uma assinatura DKIM válida e alinhada com o domínio de From pode satisfazer DMARC."
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Cloud Engineering 02 · HTTPS e segurança de infraestrutura",
+    "desc": "Da primeira conexão TLS até a renovação e o diagnóstico.",
+    "school": "Infraestrutura / DevOps",
+    "area": 7,
+    "lessons": [
+      {
+        "id": "V17TLS01",
+        "title": "HTTP para HTTPS: handshake, cadeia e terminação",
+        "level": "intermediate",
+        "lang": "text",
+        "requires": [
+          "V17NET05"
+        ],
+        "intro": "O navegador conecta ao endereço obtido por DNS. No handshake, negocia versão e chaves, valida nome e cadeia e só depois envia HTTP protegido. SNI ajuda o servidor a escolher certificado; ALPN negocia protocolo de aplicação. A terminação TLS pode estar na CDN, no load balancer ou no proxy. Se houver origem separada, defina a proteção de cada salto.",
+        "code": "curl -I http://localhost:8080/\ncurl --cacert ca.pem https://localhost:8443/\nopenssl s_client -connect localhost:8443 -servername localhost -verify_hostname localhost -showcerts -CAfile ca.pem </dev/null",
+        "pitfalls": "Redirecionamento ocorre depois de uma requisição HTTP e por si só não protege o primeiro acesso. Status 308 preserva método e corpo. Em erro de cadeia ou hostname, o cliente deve interromper antes de interpretar resposta HTTP.",
+        "exercise": "Execute o laboratório TLS local. Verifique Location, emissor, SAN e efeito de confiar apenas na CA local para aquele teste. Desenhe os dois saltos com CDN.",
+        "evidence": "Capture redirecionamento, handshake válido e falha por hostname incorreto. Identifique onde o certificado foi apresentado.",
+        "q": "Qual campo comprova que um certificado vale para o nome usado?",
+        "a": "O cliente compara o hostname da URL contra as identidades verificáveis do certificado, normalmente o SAN.",
+        "hypothesis": "Qual campo comprova que um certificado vale para o nome usado?",
+        "hint": "Redirecionamento ocorre depois de uma requisição HTTP e por si só não protege o primeiro acesso. Status 308 preserva método e corpo. Em erro de cadeia ou hostname, o cliente deve interromper antes de interpretar resposta HTTP.",
+        "transfer": "Capture redirecionamento, handshake válido e falha por hostname incorreto. Identifique onde o certificado foi apresentado.",
+        "ref": "https://www.rfc-editor.org/rfc/rfc8446",
+        "version": "TLS 1.3 RFC 8446; HTTP RFC 9110",
+        "sources": [],
+        "quiz": [
+          "V17TLS01 · Qual campo comprova que um certificado vale para o nome usado?",
+          [
+            "O cliente compara o hostname da URL contra as identidades verificáveis do certificado, normalmente o SAN.",
+            "O endereço IP resolvido sempre basta.",
+            "O código 200 substitui a validação TLS."
+          ],
+          0,
+          "O cliente compara o hostname da URL contra as identidades verificáveis do certificado, normalmente o SAN."
+        ],
+        "practice": "CL09"
+      },
+      {
+        "id": "V17TLS02",
+        "title": "ACME, Certbot, wildcard, Caddy e AWS ACM",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17TLS01"
+        ],
+        "intro": "Depois de apontar DNS, escolha quem gerencia o certificado. Certbot pode usar HTTP-01 para nomes individuais ou DNS-01 para wildcard. Caddy automatiza emissão e renovação elegíveis para nomes configurados. Em AWS, solicite ACM, valide o domínio via DNS e associe o certificado ao serviço certo na região exigida pelo serviço. Para CloudFront, confira o requisito de us-east-1.",
+        "code": "Certbot de laboratório: certbot renew --dry-run\nDNS-01: publicar TXT em _acme-challenge\nACM: Request certificate → DNS validation → associação ao listener",
+        "pitfalls": "Wildcard *.example.test cobre um rótulo, não o ápice nem a.b.example.test. Renove e recarregue a configuração do proxy se necessário. Restrinja o token DNS por zona e finalidade. Use ambiente staging para experimentar quando disponível.",
+        "exercise": "Desenhe caminhos separados para VPS com Certbot, Caddy e ACM gerenciado. Estabeleça alarme de expiração e faça simulação local de substituição e recarga do certificado.",
+        "evidence": "Prove observação do certificado novo na conexão e mantenha rollback do proxy. Registre a política de renovação e dependência do TXT.",
+        "q": "Por que o laboratório wildcard precisa de DNS-01 no Let’s Encrypt?",
+        "a": "O desafio permite comprovar controle do DNS, requisito de emissão wildcard nesse fluxo.",
+        "hypothesis": "Por que o laboratório wildcard precisa de DNS-01 no Let’s Encrypt?",
+        "hint": "Wildcard *.example.test cobre um rótulo, não o ápice nem a.b.example.test. Renove e recarregue a configuração do proxy se necessário. Restrinja o token DNS por zona e finalidade. Use ambiente staging para experimentar quando disponível.",
+        "transfer": "Prove observação do certificado novo na conexão e mantenha rollback do proxy. Registre a política de renovação e dependência do TXT.",
+        "ref": "https://letsencrypt.org/docs/challenge-types/",
+        "version": "ACME RFC 8555; Let’s Encrypt e ACM",
+        "sources": [
+          "https://caddyserver.com/docs/automatic-https",
+          "https://docs.aws.amazon.com/acm/latest/userguide/acm-regions.html"
+        ],
+        "quiz": [
+          "V17TLS02 · Por que o laboratório wildcard precisa de DNS-01 no Let’s Encrypt?",
+          [
+            "O desafio permite comprovar controle do DNS, requisito de emissão wildcard nesse fluxo.",
+            "HTTP-01 fornece wildcard automaticamente.",
+            "Basta criar um CNAME chamado *.example.test."
+          ],
+          0,
+          "O desafio permite comprovar controle do DNS, requisito de emissão wildcard nesse fluxo."
+        ],
+        "practice": "CL09"
+      },
+      {
+        "id": "V17TLS03",
+        "title": "HTTPS no Nginx, Apache e balanceadores cloud",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17TLS02"
+        ],
+        "intro": "Configure listener HTTP com redirect para hostname canônico e listener HTTPS com chave, cadeia e upstream. No Apache, use VirtualHost :80 e :443 com mod_ssl e ProxyPass adequados. Na AWS use ALB e ACM; no Azure aplique a terminação no ingresso ou gateway contratado; no GCP use certificado do load balancer ou domínio gerenciado pelo serviço elegível.",
+        "code": "# Bloco Nginx didático; provisione os arquivos de certificado antes de usar\nserver { listen 80; server_name app.example.test; return 308 https://app.example.test$request_uri; }\n# Servidor 443: ssl_certificate, ssl_certificate_key, proxy_pass e headers confiáveis",
+        "pitfalls": "Só aceite X-Forwarded-Proto vindo de um proxy autorizado. Um app que interpreta a requisição interna como HTTP pode gerar loops mesmo com cliente HTTPS. Cadeia e hostname para a origem são escolhas distintas da conexão pública.",
+        "exercise": "Simule o proxy com o exercício local. Depois monte uma tabela Nginx/Apache/Caddy/ALB/Azure/GCP com certificados, renovação, health checks e configuração de origem.",
+        "evidence": "Comprove que só há um redirect, que /health passa pelo proxy e que a origem não depende de headers fornecidos diretamente pelo cliente.",
+        "q": "O que explica um loop com proxy HTTPS e aplicação HTTP?",
+        "a": "A aplicação pode reconstruir o esquema original como HTTP e redirecionar sempre. Configure os proxies confiáveis e o protocolo encaminhado.",
+        "hypothesis": "O que explica um loop com proxy HTTPS e aplicação HTTP?",
+        "hint": "Só aceite X-Forwarded-Proto vindo de um proxy autorizado. Um app que interpreta a requisição interna como HTTP pode gerar loops mesmo com cliente HTTPS. Cadeia e hostname para a origem são escolhas distintas da conexão pública.",
+        "transfer": "Comprove que só há um redirect, que /health passa pelo proxy e que a origem não depende de headers fornecidos diretamente pelo cliente.",
+        "ref": "https://nginx.org/en/docs/http/configuring_https_servers.html",
+        "version": "Nginx HTTP SSL; Apache 2.4; serviços gerenciados",
+        "sources": [
+          "https://httpd.apache.org/docs/2.4/ssl/ssl_howto.html",
+          "https://learn.microsoft.com/en-us/azure/container-apps/custom-domains-certificates",
+          "https://docs.cloud.google.com/load-balancing/docs/ssl-certificates"
+        ],
+        "quiz": [
+          "V17TLS03 · O que explica um loop com proxy HTTPS e aplicação HTTP?",
+          [
+            "A aplicação pode reconstruir o esquema original como HTTP e redirecionar sempre. Configure os proxies confiáveis e o protocolo encaminhado.",
+            "O TTL do CNAME impede o loop.",
+            "O navegador troca o certificado a cada redirect."
+          ],
+          0,
+          "A aplicação pode reconstruir o esquema original como HTTP e redirecionar sempre. Configure os proxies confiáveis e o protocolo encaminhado."
+        ],
+        "practice": "CL10"
+      },
+      {
+        "id": "V17TLS04",
+        "title": "Cloudflare Flexible, Full e Full (Strict)",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17TLS03"
+        ],
+        "intro": "Flexible usa HTTP até a origem. Full usa TLS até a origem sem a validação do certificado oferecida pelo modo Full (Strict). Full (Strict) exige certificado válido para o hostname, conforme as origens de confiança aceitas pela Cloudflare. Use controle de origem e valide o segundo salto antes de ativar a política no domínio inteiro.",
+        "code": "cliente -- TLS público --> borda -- TLS validado --> origem\ncurl -IL --max-redirs 5 https://app.example.test/\nopenssl s_client -connect localhost:8443 -servername localhost -showcerts </dev/null",
+        "pitfalls": "Flexible com origem que força HTTPS pode causar loop. Certificado Origin CA é destinado à conexão da borda e pode não ser confiável para clientes diretos. Erro de handshake entre borda e origem e erro de validação do certificado são falhas distintas.",
+        "exercise": "Use o simulador para montar o loop e o cenário de hostname incompatível. Para a configuração cloud, produza checklist de hostname, validade, cadeia, HTTPS na origem e exposição da origem.",
+        "evidence": "Resolva os dois incidentes e justifique por que a aceitação de certificado inválido não é critério de recuperação.",
+        "q": "Que modo verifica o certificado no salto Cloudflare → origem?",
+        "a": "Full (Strict), desde que a origem prove a identidade esperada com um certificado aceito.",
+        "hypothesis": "Que modo verifica o certificado no salto Cloudflare → origem?",
+        "hint": "Flexible com origem que força HTTPS pode causar loop. Certificado Origin CA é destinado à conexão da borda e pode não ser confiável para clientes diretos. Erro de handshake entre borda e origem e erro de validação do certificado são falhas distintas.",
+        "transfer": "Resolva os dois incidentes e justifique por que a aceitação de certificado inválido não é critério de recuperação.",
+        "ref": "https://developers.cloudflare.com/ssl/origin-configuration/ssl-modes/full-strict/",
+        "version": "Cloudflare SSL/TLS origin modes",
+        "sources": [],
+        "quiz": [
+          "V17TLS04 · Que modo verifica o certificado no salto Cloudflare → origem?",
+          [
+            "Full (Strict), desde que a origem prove a identidade esperada com um certificado aceito.",
+            "Flexible.",
+            "Full sem Strict."
+          ],
+          0,
+          "Full (Strict), desde que a origem prove a identidade esperada com um certificado aceito."
+        ],
+        "practice": "CL10"
+      },
+      {
+        "id": "V17TLS05",
+        "title": "HSTS, Mixed Content, WSS e mTLS",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17TLS04"
+        ],
+        "intro": "HSTS instrui o navegador a usar HTTPS em acessos futuros. Configure com aumento gradual do max-age; teste todos os subdomínios antes de includeSubDomains ou preload. Mixed Content é recurso inseguro carregado por página segura. WSS usa TLS para o WebSocket. mTLS adiciona autenticação do cliente por certificado para casos como serviço a serviço.",
+        "code": "DevTools → Console: bloqueio de Mixed Content\nDevTools → Network → WS: handshake e frames\nopenssl s_client -connect localhost:8443 -servername localhost -verify_hostname localhost </dev/null",
+        "pitfalls": "HSTS é difícil de reverter depois de distribuído e pode afetar subdomínios antigos. mTLS autentica uma identidade de transporte; a aplicação ainda precisa autorizar o acesso. WebSocket atrás de proxy exige tratamento de upgrade conforme o protocolo e timeout da plataforma.",
+        "exercise": "Monte diagnóstico com certificado expirado, intermediária ausente, mixed content e conexão WSS que cai por timeout. Faça hipótese inicial antes de inspecionar cada instrumento.",
+        "evidence": "Entregue uma árvore de decisão baseada em estágio de falha e indique onde observar sinal: DNS, certificado, status, HTTP Upgrade ou atividade após conexão.",
+        "q": "Uma página HTTPS bloqueou uma imagem HTTP. O que corrigir primeiro?",
+        "a": "Sirva o recurso por HTTPS e atualize a URL para a origem segura; confira o Console.",
+        "hypothesis": "Uma página HTTPS bloqueou uma imagem HTTP. O que corrigir primeiro?",
+        "hint": "HSTS é difícil de reverter depois de distribuído e pode afetar subdomínios antigos. mTLS autentica uma identidade de transporte; a aplicação ainda precisa autorizar o acesso. WebSocket atrás de proxy exige tratamento de upgrade conforme o protocolo e timeout da plataforma.",
+        "transfer": "Entregue uma árvore de decisão baseada em estágio de falha e indique onde observar sinal: DNS, certificado, status, HTTP Upgrade ou atividade após conexão.",
+        "ref": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security",
+        "version": "RFC 6797 e RFC 8446; WebSocket seguro",
+        "sources": [],
+        "quiz": [
+          "V17TLS05 · Uma página HTTPS bloqueou uma imagem HTTP. O que corrigir primeiro?",
+          [
+            "Sirva o recurso por HTTPS e atualize a URL para a origem segura; confira o Console.",
+            "Ative TLS só no banco.",
+            "Troque o DNS da página para TXT."
+          ],
+          0,
+          "Sirva o recurso por HTTPS e atualize a URL para a origem segura; confira o Console."
+        ],
+        "practice": "CL10"
+      }
+    ]
+  },
+  {
+    "title": "Cloud Engineering 03 · Hosting e compute",
+    "desc": "Compare VMs, plataformas gerenciadas, runtimes e runtimes de borda.",
+    "school": "Infraestrutura / DevOps",
+    "area": 7,
+    "lessons": [
+      {
+        "id": "V17RUN01",
+        "title": "EC2 versus Azure VM versus Compute Engine versus VPS",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17TLS05"
+        ],
+        "intro": "O hipervisor fornece CPU, memória e rede virtuais. Compare EC2, Azure VM, Compute Engine e VPS pela imagem, perfil de CPU, disco persistente, IP público, snapshots, rede privada e modelo de cobrança. Crie usuários, autorize só a chave necessária, exponha 80/443 via proxy e feche a API interna e o banco. Registre volume e retenção antes de destruir a máquina.",
+        "code": "Imagem → tipo de máquina → rede / firewall → volume → cloud-init → proxy → health check",
+        "pitfalls": "VPS reduz a quantidade de recursos a configurar, mas desloca patches, failover, backups e restauração para você. Nas clouds, CPU, disco, snapshot, IP e transferência podem ter cobranças distintas. Nem toda instância de mesma memória oferece igual CPU sustentada.",
+        "exercise": "Escreva um plano com Amazon EC2, Azure VM, Compute Engine e VPS, incluindo regra de entrada, acesso administrativo, métrica, expansão vertical e procedimento de rebuild.",
+        "evidence": "Compare custos fixos e variáveis no mesmo cenário. Recrie a configuração em VM local e anote quais passos mudam entre provedores.",
+        "q": "Qual artefato reduz risco ao perder a VM inteira?",
+        "a": "Configuração reproduzível mais backup consistente com restauração exercitada.",
+        "hypothesis": "Qual artefato reduz risco ao perder a VM inteira?",
+        "hint": "VPS reduz a quantidade de recursos a configurar, mas desloca patches, failover, backups e restauração para você. Nas clouds, CPU, disco, snapshot, IP e transferência podem ter cobranças distintas. Nem toda instância de mesma memória oferece igual CPU sustentada.",
+        "transfer": "Compare custos fixos e variáveis no mesmo cenário. Recrie a configuração em VM local e anote quais passos mudam entre provedores.",
+        "ref": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html",
+        "version": "Configuração de referência Linux Ubuntu 24.04",
+        "sources": [
+          "https://learn.microsoft.com/en-us/azure/virtual-machines/overview",
+          "https://docs.cloud.google.com/compute/docs/instances"
+        ],
+        "quiz": [
+          "V17RUN01 · Qual artefato reduz risco ao perder a VM inteira?",
+          [
+            "Configuração reproduzível mais backup consistente com restauração exercitada.",
+            "Somente IP fixo.",
+            "Uma regra de entrada mais ampla."
+          ],
+          0,
+          "Configuração reproduzível mais backup consistente com restauração exercitada."
+        ]
+      },
+      {
+        "id": "V17RUN02",
+        "title": "Landing pages e SPAs React e Angular",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17RUN01"
+        ],
+        "intro": "Gere artefato estático com build de produção. Sirva assets versionados com cache longo e HTML com política que permita atualizar rapidamente. Configure fallback para index.html só nas rotas de navegação do frontend. Preserve 404 em arquivos inexistentes e separe origem/API. Uma landing simples pode sair de armazenamento/CDN ou servidor estático.",
+        "code": "React/Vite: npm ci && npm run build → dist/\nAngular: ng build --configuration production → conferir outputPath\nNginx SPA: try_files $uri $uri/ /index.html;",
+        "pitfalls": "Fallback global pode devolver HTML para JavaScript e esconder assets faltantes. Subrotas exigem base URL correta. Vercel, Cloudflare Pages, GitHub Pages com limites próprios e VPS têm políticas diferentes de build, transferência e domínio.",
+        "exercise": "Publique localmente a landing e depois a SPA. Teste index, rota profunda com reload, asset 404, cache, domínio e certificado. Faça o mapeamento de publicação real com sua plataforma escolhida.",
+        "evidence": "Inclua comandos, headers, URL, mapa de DNS e prova de rollback preservando assets da versão anterior.",
+        "q": "Qual configuração previne o 404 ao recarregar /ordens/42 numa SPA?",
+        "a": "Fallback da rota de navegação para index.html, sem mascarar assets nem a API.",
+        "hypothesis": "Qual configuração previne o 404 ao recarregar /ordens/42 numa SPA?",
+        "hint": "Fallback global pode devolver HTML para JavaScript e esconder assets faltantes. Subrotas exigem base URL correta. Vercel, Cloudflare Pages, GitHub Pages com limites próprios e VPS têm políticas diferentes de build, transferência e domínio.",
+        "transfer": "Inclua comandos, headers, URL, mapa de DNS e prova de rollback preservando assets da versão anterior.",
+        "ref": "https://angular.dev/tools/cli/deployment",
+        "version": "Build estático, CDN; compare Vercel, Cloudflare e hospedagem própria",
+        "sources": [
+          "https://vite.dev/guide/static-deploy.html",
+          "https://developers.cloudflare.com/pages/",
+          "https://vercel.com/docs/deployments"
+        ],
+        "quiz": [
+          "V17RUN02 · Qual configuração previne o 404 ao recarregar /ordens/42 numa SPA?",
+          [
+            "Fallback da rota de navegação para index.html, sem mascarar assets nem a API.",
+            "Aplicar cache infinito no HTML.",
+            "Configurar o banco em modo público."
+          ],
+          0,
+          "Fallback da rota de navegação para index.html, sem mascarar assets nem a API."
+        ],
+        "practice": "CL02"
+      },
+      {
+        "id": "V17RUN03",
+        "title": "Next.js em produção: CSR, SSR, SSG, ISR e RSC",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17RUN02"
+        ],
+        "intro": "Classifique por rota. Marketing pode sair de build estático. Dashboard autenticado precisa de dados por usuário e política de cache explícita. ISR regenera conteúdo e requer um ambiente que execute a estratégia da versão adotada. RSC é modelo de execução/composição, independente da taxonomia estático/dinâmico por si só. Rode servidor Next em container ou use integração de plataforma.",
+        "code": "npm ci\nnpm run build\nnpm run start -- --hostname 0.0.0.0\n# por rota: status, cache, idade, cookies e conteúdo de dois usuários",
+        "pitfalls": "Static export não fornece recursos que precisam de servidor. Réplicas podem divergir no cache se não compartilharem a estratégia necessária. Em Vercel cheque runtime, limites e política atuais; em VPS, Cloud Run ou outro container, você gerencia proxy, volumes e observabilidade.",
+        "exercise": "Construa projeto com rotas pública, dinâmica e revalidável; compare primeira resposta, cache após alteração e comportamento depois do deploy em duas réplicas.",
+        "evidence": "Mostre que dado privado não aparece para outro usuário e explique por que escolheu o modo de renderização por rota.",
+        "q": "Por que dois pods podem devolver conteúdo ISR diferente?",
+        "a": "Se cada réplica usa cache local sem coordenação, a revalidação e o conteúdo podem divergir.",
+        "hypothesis": "Por que dois pods podem devolver conteúdo ISR diferente?",
+        "hint": "Static export não fornece recursos que precisam de servidor. Réplicas podem divergir no cache se não compartilharem a estratégia necessária. Em Vercel cheque runtime, limites e política atuais; em VPS, Cloud Run ou outro container, você gerencia proxy, volumes e observabilidade.",
+        "transfer": "Mostre que dado privado não aparece para outro usuário e explique por que escolheu o modo de renderização por rota.",
+        "ref": "https://nextjs.org/docs/app/guides/self-hosting",
+        "version": "Next.js App Router; confira a documentação da versão travada",
+        "sources": [
+          "https://vercel.com/docs/frameworks/full-stack/nextjs"
+        ],
+        "quiz": [
+          "V17RUN03 · Por que dois pods podem devolver conteúdo ISR diferente?",
+          [
+            "Se cada réplica usa cache local sem coordenação, a revalidação e o conteúdo podem divergir.",
+            "Porque CSR invalida automaticamente os cookies.",
+            "Porque DNS impede cache compartilhado."
+          ],
+          0,
+          "Se cada réplica usa cache local sem coordenação, a revalidação e o conteúdo podem divergir."
+        ],
+        "practice": "CL03"
+      },
+      {
+        "id": "V17RUN04",
+        "title": "ECS e Fargate versus Cloud Run e Azure Container Apps",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17RUN03"
+        ],
+        "intro": "ECS coordena tasks; Fargate fornece computação para executá-las. Cloud Run entrega serviço/revisão atrás de ingresso gerenciado e escala por tráfego e limites da plataforma. Azure Container Apps organiza workloads em ambientes e versões em revisões, com ingress e regras de escala. Em todos: imagem imutável, porta esperada, health check, identidade, segredos e sinais por revisão.",
+        "code": "Registry → imagem por digest → revisão/task → health → tráfego gradual → promoção ou rollback",
+        "pitfalls": "Serviço web e job finito têm ciclos diferentes. Verifique disco efêmero, limite de concorrência, VPC, tempo máximo, escala mínima, cold start e custo de ociosidade. Fargate evita manutenção do host; sua topologia de ECS, balanceamento, rede e permissões continuam operacionais.",
+        "exercise": "Mapeie a mesma imagem de uma API para task definition ECS, serviço Cloud Run e Container App. Escolha compute, rede, saída, TLS, máximo de réplicas e rollback para cada desenho.",
+        "evidence": "Prove readiness no container local. Na comparação, informe quais componentes exigem recursos adicionais e quando a compatibilidade do runtime força outra opção.",
+        "q": "O que Fargate fornece a um serviço ECS?",
+        "a": "A infraestrutura de computação gerenciada para executar tasks elegíveis.",
+        "hypothesis": "O que Fargate fornece a um serviço ECS?",
+        "hint": "Serviço web e job finito têm ciclos diferentes. Verifique disco efêmero, limite de concorrência, VPC, tempo máximo, escala mínima, cold start e custo de ociosidade. Fargate evita manutenção do host; sua topologia de ECS, balanceamento, rede e permissões continuam operacionais.",
+        "transfer": "Prove readiness no container local. Na comparação, informe quais componentes exigem recursos adicionais e quando a compatibilidade do runtime força outra opção.",
+        "ref": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html",
+        "version": "AWS ECS/Fargate; Cloud Run; Azure Container Apps",
+        "sources": [
+          "https://docs.cloud.google.com/run/docs/container-contract",
+          "https://learn.microsoft.com/en-us/azure/container-apps/overview"
+        ],
+        "quiz": [
+          "V17RUN04 · O que Fargate fornece a um serviço ECS?",
+          [
+            "A infraestrutura de computação gerenciada para executar tasks elegíveis.",
+            "Autorização do banco por padrão.",
+            "Um banco PostgreSQL com failover embutido."
+          ],
+          0,
+          "A infraestrutura de computação gerenciada para executar tasks elegíveis."
+        ],
+        "practice": "CL04"
+      },
+      {
+        "id": "V17RUN05",
+        "title": "Hospedando APIs NestJS e ASP.NET Core",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17RUN04"
+        ],
+        "intro": "Faça build em estágio separado, copie artefato de execução e rode sem root. Configure HTTP e TLS no ingresso, variáveis de ambiente, timeouts, tratamento de SIGTERM e separação de liveness e readiness. NestJS entrega código compilado no runtime Node; ASP.NET Core usa Kestrel e a imagem do runtime compatível com o projeto.",
+        "code": "NestJS: npm run build → node dist/main.js\n.NET: dotnet publish -c Release → dotnet MinhaApi.dll\nContainer: bind da aplicação em 0.0.0.0 na porta injetada",
+        "pitfalls": "Health de processo não garante banco pronto. Migração de schema deve ser comandada com políticas para concorrência e compatibilidade. Um serviço público precisa de autorização no app mesmo atrás de gateway. Proteja segredos, use identidades e timeouts explícitos.",
+        "exercise": "Faça dois planos de build e rode uma API do seu stack escolhido localmente com health, POST idempotente e dependência de banco. Atrase o banco e confirme readiness. Reinicie e teste rollback de imagem.",
+        "evidence": "Inclua imagem por digest, usuário no container, estados de saúde e saída do teste em uma rota de negócio.",
+        "q": "Qual sinal deve impedir encaminhamento a uma instância que ainda está inicializando?",
+        "a": "Readiness da aplicação, com dependências críticas definidas de acordo com o contrato.",
+        "hypothesis": "Qual sinal deve impedir encaminhamento a uma instância que ainda está inicializando?",
+        "hint": "Health de processo não garante banco pronto. Migração de schema deve ser comandada com políticas para concorrência e compatibilidade. Um serviço público precisa de autorização no app mesmo atrás de gateway. Proteja segredos, use identidades e timeouts explícitos.",
+        "transfer": "Inclua imagem por digest, usuário no container, estados de saúde e saída do teste em uma rota de negócio.",
+        "ref": "https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/docker/",
+        "version": "Node.js 22/24 e .NET 10 como recortes; Docker Compose",
+        "sources": [
+          "https://docs.nestjs.com/recipes/terminus"
+        ],
+        "quiz": [
+          "V17RUN05 · Qual sinal deve impedir encaminhamento a uma instância que ainda está inicializando?",
+          [
+            "Readiness da aplicação, com dependências críticas definidas de acordo com o contrato.",
+            "Uso de CPU acima de zero.",
+            "Ter um registro A apontando para a rede."
+          ],
+          0,
+          "Readiness da aplicação, com dependências críticas definidas de acordo com o contrato."
+        ],
+        "practice": "CL04"
+      },
+      {
+        "id": "V17RUN06",
+        "title": "Lambda, Workers, Vercel Functions e alternativas",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17RUN05"
+        ],
+        "intro": "Lambda inicia ambientes de execução e pode reaproveitá-los entre invocações. Workers oferece runtime de borda baseado em isolates e compatibilidade Node dependente de APIs e configuração. Vercel Functions se integra à publicação do frontend. Azure Functions e Cloud Run functions podem receber eventos por integrações de seus ecossistemas.",
+        "code": "Gatilho → validar evento → deduplicar → executar com timeout → confirmar efeito → responder",
+        "pitfalls": "Sessão e cache em memória somem quando ambiente é substituído. Tempo de início, CPU, memória, invocações, duração, concorrência, execução em background e conexões de banco dependem do serviço e da configuração. Trabalho longo pode exigir fila e job.",
+        "exercise": "Implemente função lógica local que normaliza requisição e devolve um resultado idempotente. Esboce os adaptadores HTTP e evento para dois provedores e valide APIs de runtime necessárias.",
+        "evidence": "Registre plano de limites para pico, cold start, timeout e preço por unidade com o link oficial do provedor.",
+        "q": "Qual desenho protege uma ação que pode ser recebida duas vezes?",
+        "a": "Uma chave de idempotência e registro durável do resultado ou efeito.",
+        "hypothesis": "Qual desenho protege uma ação que pode ser recebida duas vezes?",
+        "hint": "Sessão e cache em memória somem quando ambiente é substituído. Tempo de início, CPU, memória, invocações, duração, concorrência, execução em background e conexões de banco dependem do serviço e da configuração. Trabalho longo pode exigir fila e job.",
+        "transfer": "Registre plano de limites para pico, cold start, timeout e preço por unidade com o link oficial do provedor.",
+        "ref": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html",
+        "version": "AWS Lambda, Cloudflare Workers, Vercel Functions e Cloud Run functions",
+        "sources": [
+          "https://developers.cloudflare.com/workers/runtime-apis/nodejs/",
+          "https://vercel.com/docs/functions",
+          "https://learn.microsoft.com/en-us/azure/azure-functions/functions-overview"
+        ],
+        "quiz": [
+          "V17RUN06 · Qual desenho protege uma ação que pode ser recebida duas vezes?",
+          [
+            "Uma chave de idempotência e registro durável do resultado ou efeito.",
+            "Uma variável global compartilhada por todas as instâncias.",
+            "Uma promessa de processamento exatamente uma vez em todo o sistema."
+          ],
+          0,
+          "Uma chave de idempotência e registro durável do resultado ou efeito."
+        ]
+      },
+      {
+        "id": "V17RUN07",
+        "title": "Kubernetes gerenciado versus containers gerenciados",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17RUN06"
+        ],
+        "intro": "Deployment reconcilia o número desejado de pods. Service fornece descoberta e acesso estável. Use readiness para entrar no balanceamento, requests/limits para agendamento e rollout com versões compatíveis. EKS, AKS e GKE gerenciam o control plane em modalidades próprias. Em ECS, Cloud Run e Container Apps a plataforma expõe abstrações menores que Kubernetes.",
+        "code": "Deployment → ReplicaSet → Pods\nService → endpoints prontos\nIngress/Gateway → Service → Pods",
+        "pitfalls": "Ter Kubernetes gerenciado não elimina política de rede, identidade, upgrades, logs, custo de nós e recuperação. Use quando extensibilidade, malha de serviços, workloads especializados ou plataforma compartilhada justificarem esforço. Compare com um container gerenciado usando dados e tamanho do time.",
+        "exercise": "Escreva desenho mínimo de ingress, Service, Deployment, RBAC e volumes para uma API, depois escreva a alternativa em um container gerenciado. Se tiver cluster descartável, aplique localmente com kind.",
+        "evidence": "Defenda o menor desenho que satisfaz disponibilidade, portabilidade e operação. Documente quantas camadas o time precisaria atualizar e monitorar.",
+        "q": "Qual mecanismo retira do tráfego um pod que segue rodando mas ainda não está pronto?",
+        "a": "A readiness probe impede que endpoint despreparado receba tráfego do Service.",
+        "hypothesis": "Qual mecanismo retira do tráfego um pod que segue rodando mas ainda não está pronto?",
+        "hint": "Ter Kubernetes gerenciado não elimina política de rede, identidade, upgrades, logs, custo de nós e recuperação. Use quando extensibilidade, malha de serviços, workloads especializados ou plataforma compartilhada justificarem esforço. Compare com um container gerenciado usando dados e tamanho do time.",
+        "transfer": "Defenda o menor desenho que satisfaz disponibilidade, portabilidade e operação. Documente quantas camadas o time precisaria atualizar e monitorar.",
+        "ref": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+        "version": "Kubernetes Deployment e ofertas EKS, AKS e GKE",
+        "sources": [],
+        "quiz": [
+          "V17RUN07 · Qual mecanismo retira do tráfego um pod que segue rodando mas ainda não está pronto?",
+          [
+            "A readiness probe impede que endpoint despreparado receba tráfego do Service.",
+            "Uma tag de imagem latest.",
+            "Um bucket com lifecycle."
+          ],
+          0,
+          "A readiness probe impede que endpoint despreparado receba tráfego do Service."
+        ],
+        "practice": "CL11"
+      },
+      {
+        "id": "V17RUN08",
+        "title": "Workers assíncronos, aplicações de IA e servidores MCP",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17RUN07"
+        ],
+        "intro": "Separe API de entrada, worker com fila e serviços de IA ou MCP. Faça a API validar e retornar uma operação rastreável. Worker executa com prazo, limite de concorrência e atualização idempotente. MCP local usa stdio. Para acesso remoto, avalie Streamable HTTP, versão, limites, autenticação, autorização ferramenta a ferramenta e isolamento das ferramentas.",
+        "code": "Cliente → API /jobs → fila → worker → resultado durável\nHost MCP → transporte autorizado → servidor → ferramentas permitidas",
+        "pitfalls": "Réplicas e modelos podem elevar custo sem melhorar a taxa de aceitação. Limite tokens, tamanho de entrada, concorrência e tentativas. Mantenha credenciais no servidor. Deixe claro quando um job usa IA e qual parte é determinística. Nunca trate retorno do modelo como autorização.",
+        "exercise": "Execute o laboratório MCP local da V16 e planeje publicação de um servidor de leitura com escopos. Para worker, registre fila, DLQ e teste de redelivery. Compare job dedicado versus função curta.",
+        "evidence": "Apresente uma execução rastreada, um pedido negado pela política fictícia e decisão de custo. Distinga teste stdio do desenho Streamable HTTP.",
+        "q": "Qual teste cobre a fronteira de segurança no MCP?",
+        "a": "Chamada com sessão válida mas sem escopo necessário, rejeitada pelo servidor.",
+        "hypothesis": "Qual teste cobre a fronteira de segurança no MCP?",
+        "hint": "Réplicas e modelos podem elevar custo sem melhorar a taxa de aceitação. Limite tokens, tamanho de entrada, concorrência e tentativas. Mantenha credenciais no servidor. Deixe claro quando um job usa IA e qual parte é determinística. Nunca trate retorno do modelo como autorização.",
+        "transfer": "Apresente uma execução rastreada, um pedido negado pela política fictícia e decisão de custo. Distinga teste stdio do desenho Streamable HTTP.",
+        "ref": "https://modelcontextprotocol.io/specification/2025-11-25/basic/transports",
+        "version": "MCP 2025-11-25; containers e transporte de produção",
+        "sources": [],
+        "quiz": [
+          "V17RUN08 · Qual teste cobre a fronteira de segurança no MCP?",
+          [
+            "Chamada com sessão válida mas sem escopo necessário, rejeitada pelo servidor.",
+            "Apenas resposta feliz com dados públicos.",
+            "A existência de HTTPS prova autorização."
+          ],
+          0,
+          "Chamada com sessão válida mas sem escopo necessário, rejeitada pelo servidor."
+        ],
+        "practice": "CL04"
+      }
+    ]
+  },
+  {
+    "title": "Cloud Engineering 04 · Banco, filas e mensageria",
+    "desc": "Operação de serviços stateful, retenção, conexões e contratos de entrega.",
+    "school": "Infraestrutura / DevOps",
+    "area": 7,
+    "lessons": [
+      {
+        "id": "V17DATA01",
+        "title": "Amazon RDS versus Aurora: instâncias, armazenamento e failover",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17RUN08"
+        ],
+        "intro": "RDS entrega engines gerenciados com opções dependentes da implantação. Aurora é engine compatível com MySQL ou PostgreSQL no ecossistema RDS, com armazenamento do cluster separado dos processos de computação. Escolha versão, região, modo de alta disponibilidade, tamanho, destino privado, usuários e parâmetros. Use endpoint do writer para gravação e reader quando eventual atraso for tolerado.",
+        "code": "API → endpoint de escrita → writer\nConsultas tolerantes a atraso → endpoint de leitura → réplicas\nBackup → restauração separada → validação",
+        "pitfalls": "Não trate toda opção Multi-AZ como réplica de consulta. Failover pode interromper conexões existentes. Compare custo de instâncias, armazenamento, I/O, backups, transferência e versões compatíveis. Evite Aurora sem um requisito objetivo que compense custo e particularidades.",
+        "exercise": "Prepare runbook para RDS e Aurora. Defina subnet group, firewall, TLS, usuário de runtime, backups e teste de failover com duas consultas de referência.",
+        "evidence": "Prove que leitura de confirmação de escrita usa caminho consistente e indique o tempo aceitável de reconexão.",
+        "q": "Quem deve tolerar uma conexão quebrada no failover?",
+        "a": "O cliente ou pool controla reconexão e deve tratar com cuidado transações cujo resultado ficou ambíguo.",
+        "hypothesis": "Quem deve tolerar uma conexão quebrada no failover?",
+        "hint": "Não trate toda opção Multi-AZ como réplica de consulta. Failover pode interromper conexões existentes. Compare custo de instâncias, armazenamento, I/O, backups, transferência e versões compatíveis. Evite Aurora sem um requisito objetivo que compense custo e particularidades.",
+        "transfer": "Prove que leitura de confirmação de escrita usa caminho consistente e indique o tempo aceitável de reconexão.",
+        "ref": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/CHAP_AuroraOverview.html",
+        "version": "RDS for PostgreSQL e Aurora PostgreSQL-compatible",
+        "sources": [],
+        "quiz": [
+          "V17DATA01 · Quem deve tolerar uma conexão quebrada no failover?",
+          [
+            "O cliente ou pool controla reconexão e deve tratar com cuidado transações cujo resultado ficou ambíguo.",
+            "Só o DNS da aplicação precisa reconectar.",
+            "Uma réplica de leitura confirma qualquer escrita na hora."
+          ],
+          0,
+          "O cliente ou pool controla reconexão e deve tratar com cuidado transações cujo resultado ficou ambíguo."
+        ],
+        "practice": "CL05"
+      },
+      {
+        "id": "V17DATA02",
+        "title": "Neon versus Supabase versus Cloud SQL",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17DATA01"
+        ],
+        "intro": "No Neon, compare endpoint direto e pooled e use branches conforme a finalidade e a política de dados. Supabase combina PostgreSQL com serviços de plataforma e oferece conexão direta e opções de pooling. Cloud SQL integra a operação com VPC, contas de serviço e outras opções conforme edição. Para cada um, crie projeto e banco, defina TLS e um usuário de runtime de privilégio mínimo.",
+        "code": "App com alta concorrência → URL pooled para operações compatíveis\nMigração / sessão que exige afinidade → URL direta se adequada\nMétrica: conexões abertas, em uso, fila e p95",
+        "pitfalls": "Pool transacional pode afetar recursos que dependem da sessão, conforme driver e produto. Cold start, backups e limites dependem do plano. Valide IPv4/IPv6 e região. Conexão SSL e conexão privada não dispensam credenciais nem privilégios mínimos.",
+        "exercise": "Para três provedores escreva bootstrap e verificação com psql. Rode contra PostgreSQL local; em conta autorizada, confira testes de latência, carga e restore no serviço escolhido.",
+        "evidence": "Compare custo de computação, storage, backups, rede e pool. Mostre quando compensa manter banco e aplicação na mesma região.",
+        "q": "Qual tipo de caminho avaliar para uma migração com dependência de sessão?",
+        "a": "Conexão direta ou modo de sessão documentado e compatível com a ferramenta.",
+        "hypothesis": "Qual tipo de caminho avaliar para uma migração com dependência de sessão?",
+        "hint": "Pool transacional pode afetar recursos que dependem da sessão, conforme driver e produto. Cold start, backups e limites dependem do plano. Valide IPv4/IPv6 e região. Conexão SSL e conexão privada não dispensam credenciais nem privilégios mínimos.",
+        "transfer": "Compare custo de computação, storage, backups, rede e pool. Mostre quando compensa manter banco e aplicação na mesma região.",
+        "ref": "https://supabase.com/docs/guides/database/connecting-to-postgres/pooling-and-limits",
+        "version": "PostgreSQL 15/16 para exercícios; recursos segundo plano e edição",
+        "sources": [
+          "https://neon.com/docs/connect/connection-pooling",
+          "https://docs.cloud.google.com/sql/docs/postgres/managed-connection-pooling"
+        ],
+        "quiz": [
+          "V17DATA02 · Qual tipo de caminho avaliar para uma migração com dependência de sessão?",
+          [
+            "Conexão direta ou modo de sessão documentado e compatível com a ferramenta.",
+            "Qualquer pool em modo transação é equivalente.",
+            "Usar o pool público sem credenciais."
+          ],
+          0,
+          "Conexão direta ou modo de sessão documentado e compatível com a ferramenta."
+        ],
+        "practice": "CL05"
+      },
+      {
+        "id": "V17DATA03",
+        "title": "PostgreSQL, SQL Server e Redis: gerenciado ou próprio",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17DATA02"
+        ],
+        "intro": "PostgreSQL e SQL Server persistem dados transacionais. Redis atende cache, contadores ou estado com durabilidade definida por configuração e produto. Em servidor próprio, configure volumes, permissões, rede privada, atualização, backup e restauração. No gerenciado, obtenha evidência da operação executada pelo provedor e preserve responsabilidade por esquema, acesso, uso e recuperação.",
+        "code": "DB: volumes/armazenamento + usuário restrito + backup + restore\nCache: limite de memória + política de expulsão + métricas + origem da verdade",
+        "pitfalls": "Snapshot do disco não é prova de restauração consistente do banco. Confira licenciamento do SQL Server e restrições por ambiente. Cache não deve ser única fonte de uma ordem se o produto exige persistência. Reiniciar um banco para corrigir fila de conexões trata o sintoma.",
+        "exercise": "No laboratório local, faça pg_dump e restore, compare o plano equivalente para SQL Server via backup e para Redis via reprodução do cache. Fixe RPO/RTO por tipo de dado.",
+        "evidence": "Simule perda do serviço sem perder a origem da verdade. Documente comandos e consulta de validação de integridade.",
+        "q": "Que evidência comprova backup utilizável?",
+        "a": "Restore em ambiente separado com validação de dados, permissões e tempo de recuperação.",
+        "hypothesis": "Que evidência comprova backup utilizável?",
+        "hint": "Snapshot do disco não é prova de restauração consistente do banco. Confira licenciamento do SQL Server e restrições por ambiente. Cache não deve ser única fonte de uma ordem se o produto exige persistência. Reiniciar um banco para corrigir fila de conexões trata o sintoma.",
+        "transfer": "Simule perda do serviço sem perder a origem da verdade. Documente comandos e consulta de validação de integridade.",
+        "ref": "https://www.postgresql.org/docs/16/backup.html",
+        "version": "PostgreSQL 16; SQL Server em Linux e Redis em funções separadas",
+        "sources": [
+          "https://learn.microsoft.com/en-us/sql/relational-databases/backup-restore/back-up-and-restore-of-sql-server-databases",
+          "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/"
+        ],
+        "quiz": [
+          "V17DATA03 · Que evidência comprova backup utilizável?",
+          [
+            "Restore em ambiente separado com validação de dados, permissões e tempo de recuperação.",
+            "O job de compressão retornou zero.",
+            "A utilização de disco baixou."
+          ],
+          0,
+          "Restore em ambiente separado com validação de dados, permissões e tempo de recuperação."
+        ],
+        "practice": "CL12"
+      },
+      {
+        "id": "V17DATA04",
+        "title": "SQS, SNS, EventBridge, Pub/Sub, Service Bus e Cloudflare Queues",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17DATA03"
+        ],
+        "intro": "SQS fornece fila de consumo; SNS distribui mensagens para assinantes; EventBridge roteia eventos por regras. Pub/Sub usa tópicos e assinaturas. Service Bus fornece filas e tópicos com opções de sessões e DLQ. Cloudflare Queues conecta produtores e consumidores no ecossistema Workers. Configure confirmação, visibilidade/lock, batching, retentativas, DLQ, retenção e controles de identidade.",
+        "code": "Evento importado → tópico/barramento → regras → filas por consumidor\nWorker: receber → deduplicar → gravar efeito → confirmar",
+        "pitfalls": "Ordenação e exatamente uma vez têm escopo e condições próprias. Aplique idempotência no efeito externo, trate duplicata após gravação e faça DLQ observável. Compare preço por operações, throughput, retenção, entrega, bytes, rede e consumidores.",
+        "exercise": "Modele processamento de nota, notificação e auditoria em dois provedores. Faça tabela por serviço com resultado esperado para consumidor offline, duplicata e lote parcialmente aceito.",
+        "evidence": "Produza diagrama do caminho mínimo e estimativa por volume de entrada e saídas. Explique quando fila simples substitui um barramento.",
+        "q": "Qual garantia é necessária no consumidor antes de confirmar a mensagem?",
+        "a": "Efeito durável e repetição segura caso a confirmação falhe.",
+        "hypothesis": "Qual garantia é necessária no consumidor antes de confirmar a mensagem?",
+        "hint": "Ordenação e exatamente uma vez têm escopo e condições próprias. Aplique idempotência no efeito externo, trate duplicata após gravação e faça DLQ observável. Compare preço por operações, throughput, retenção, entrega, bytes, rede e consumidores.",
+        "transfer": "Produza diagrama do caminho mínimo e estimativa por volume de entrada e saídas. Explique quando fila simples substitui um barramento.",
+        "ref": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/sns-or-sqs-or-eventbridge/sns-or-sqs-or-eventbridge.html",
+        "version": "Semântica de entrega e configuração segundo opção escolhida",
+        "sources": [
+          "https://docs.cloud.google.com/pubsub/docs/overview",
+          "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-messaging-overview",
+          "https://developers.cloudflare.com/queues/reference/how-queues-works/"
+        ],
+        "quiz": [
+          "V17DATA04 · Qual garantia é necessária no consumidor antes de confirmar a mensagem?",
+          [
+            "Efeito durável e repetição segura caso a confirmação falhe.",
+            "Forçar confirmação antes de qualquer efeito.",
+            "Usar a quantidade de réplicas como chave idempotente."
+          ],
+          0,
+          "Efeito durável e repetição segura caso a confirmação falhe."
+        ]
+      },
+      {
+        "id": "V17DATA05",
+        "title": "Kafka e RabbitMQ: retenção, partições e filas",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17DATA04"
+        ],
+        "intro": "Kafka mantém log particionado e o consumidor acompanha offsets. Defina chave de partição, retenção, grupo, replicação e política de commit. RabbitMQ roteia exchange → fila através de bindings. Defina durabilidade, acknowledgements, prefetch, publisher confirms e DLQ conforme contrato. A operação gerenciada transfere parte dos patches e disponibilidade; selecione integração, portas, TLS e autenticação.",
+        "code": "Kafka: tópico → partições → grupos / offsets\nRabbitMQ: exchange → binding → fila → consumidor / ack",
+        "pitfalls": "Ordenação global é uma exigência diferente de ordenação por chave. Um replay longo pode saturar dependências. Consumer lag, taxa de reentrega e fila crescendo exigem diagnóstico de produção, resposta e capacidade.",
+        "exercise": "Em Docker local use ambientes isolados e imagens com versão. Publique seis mensagens, derrube consumidor antes de confirmar, retome e meça duplicatas. Compare operação de Kafka e RabbitMQ para as mesmas garantias.",
+        "evidence": "Mostre evento reprocessado e tabela de impacto de duplicata, retenção, ordenação e custo.",
+        "q": "Qual recurso Kafka permite reler eventos ainda retidos?",
+        "a": "Posicionar o offset do consumidor dentro da retenção disponível.",
+        "hypothesis": "Qual recurso Kafka permite reler eventos ainda retidos?",
+        "hint": "Ordenação global é uma exigência diferente de ordenação por chave. Um replay longo pode saturar dependências. Consumer lag, taxa de reentrega e fila crescendo exigem diagnóstico de produção, resposta e capacidade.",
+        "transfer": "Mostre evento reprocessado e tabela de impacto de duplicata, retenção, ordenação e custo.",
+        "ref": "https://kafka.apache.org/documentation/",
+        "version": "Kafka 4.x KRaft e RabbitMQ 4.x",
+        "sources": [
+          "https://www.rabbitmq.com/docs/confirms"
+        ],
+        "quiz": [
+          "V17DATA05 · Qual recurso Kafka permite reler eventos ainda retidos?",
+          [
+            "Posicionar o offset do consumidor dentro da retenção disponível.",
+            "Criar novo registro MX.",
+            "Aumentar o prefetch do RabbitMQ no Kafka."
+          ],
+          0,
+          "Posicionar o offset do consumidor dentro da retenção disponível."
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Cloud Engineering 05 · Object Storage e mídia",
+    "desc": "Storage multiprovedor, URLs assinadas, multipart e custos.",
+    "school": "Infraestrutura / DevOps",
+    "area": 7,
+    "lessons": [
+      {
+        "id": "V17OBJ01",
+        "title": "R2, S3, Azure Blob e GCS: escolha e primeira configuração",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17DATA05"
+        ],
+        "intro": "Um objeto tem chave, bytes e metadados. O bucket ou container é fronteira de políticas. Crie espaço privado, defina região ou localização, criptografia, identidade de escrita e lifecycle. S3 recebe chamadas assinadas em endpoint AWS; R2 reusa parte da superfície S3 com endpoint de conta e região auto; Azure Blob usa containers, blobs e SAS quando adequado; GCS usa buckets, IAM e uploads retomáveis.",
+        "code": "S3 → IAM e bucket policy | R2 → token com escopo e API S3 | Azure → Entra ID e SAS | GCS → IAM e signed URL\nPadronize no domínio: criar intenção, enviar, verificar e publicar.",
+        "pitfalls": "APIs compatíveis não garantem os mesmos recursos de política, criptografia, endpoints, classes ou tags. Compare classes, acesso quente/frio, operações, replicação, retenção, requests de CDN e transferência. Cheque política de egress do R2 nos documentos oficiais, incluindo produtos acoplados.",
+        "exercise": "Configure bucket local privado. Em desenho cloud, compare operações Put/Get/Head/List nos quatro serviços. Faça caso de fatura para arquivos lidos muito e outro arquivado por longo prazo.",
+        "evidence": "Mostre criação/leitura com identidade limitada, tentativa negada e cálculo por unidade. Declare data da tabela de preços, moeda, região e hipóteses.",
+        "q": "Como verificar que trocar S3 por R2 é viável?",
+        "a": "Teste endpoint, assinatura, operações realmente usadas, autorização e cobrança; compatibilidade tem escopo.",
+        "hypothesis": "Como verificar que trocar S3 por R2 é viável?",
+        "hint": "APIs compatíveis não garantem os mesmos recursos de política, criptografia, endpoints, classes ou tags. Compare classes, acesso quente/frio, operações, replicação, retenção, requests de CDN e transferência. Cheque política de egress do R2 nos documentos oficiais, incluindo produtos acoplados.",
+        "transfer": "Mostre criação/leitura com identidade limitada, tentativa negada e cálculo por unidade. Declare data da tabela de preços, moeda, região e hipóteses.",
+        "ref": "https://developers.cloudflare.com/r2/objects/upload-objects/",
+        "version": "S3 API, R2 S3-compatible, Azure Blob block blobs e GCS resumable",
+        "sources": [
+          "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html",
+          "https://learn.microsoft.com/en-us/azure/storage/blobs/storage-blobs-introduction",
+          "https://docs.cloud.google.com/storage/docs/resumable-uploads",
+          "https://developers.cloudflare.com/r2/pricing/"
+        ],
+        "quiz": [
+          "V17OBJ01 · Como verificar que trocar S3 por R2 é viável?",
+          [
+            "Teste endpoint, assinatura, operações realmente usadas, autorização e cobrança; compatibilidade tem escopo.",
+            "Trocar o nome do bucket garante todas as features.",
+            "URLs assinadas são universais e independentes de endpoint."
+          ],
+          0,
+          "Teste endpoint, assinatura, operações realmente usadas, autorização e cobrança; compatibilidade tem escopo."
+        ],
+        "practice": "CL06"
+      },
+      {
+        "id": "V17OBJ02",
+        "title": "S3 com Node.js e NestJS: delegação segura de upload",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17OBJ01"
+        ],
+        "intro": "POST /uploads é autenticado e valida permissão, quota e tipo aceito. Gere chave aleatória sob namespace do tenant no servidor e grave uma intenção com expiração. O serviço NestJS usa S3Client com credenciais de ambiente ou identidade de workload e assina PutObjectCommand. Browser usa PUT direto. Em /complete, confira propriedade, tamanho real, classe de tipo e estado; objetos ficam em quarentena até validação.",
+        "code": "import { PutObjectCommand } from \"@aws-sdk/client-s3\";\nimport { getSignedUrl } from \"@aws-sdk/s3-request-presigner\";\n// key vem da intenção autorizada e persistida pelo servidor\nconst put = new PutObjectCommand({ Bucket, Key: key, ContentType: mime });\nconst url = await getSignedUrl(client, put, { expiresIn: 120 });",
+        "pitfalls": "CORS do bucket autoriza a origem da UI e headers necessários, mas não é autorização do objeto. A URL assinada é um bearer temporário. Não logue query string. Content-Type assinado não garante bytes válidos e tamanho declarado precisa ser confirmado. Trate reuso e substituição da mesma chave.",
+        "exercise": "Use o exercício local de PUT assinado. Depois adapte o código a um provider NestJS singleton, com controller de intenção, método de finalização e teste de isolamento de tenants.",
+        "evidence": "Anexe teste positivo e negativo (tipo, chave, expiração, permissão e tamanho). Use arquivo fictício e verifique que o corpo não passa pelo processo da API.",
+        "q": "O que autoriza a API a emitir uma URL para uma chave?",
+        "a": "Política de negócio com identidade e namespace verificados antes de assinar.",
+        "hypothesis": "O que autoriza a API a emitir uma URL para uma chave?",
+        "hint": "CORS do bucket autoriza a origem da UI e headers necessários, mas não é autorização do objeto. A URL assinada é um bearer temporário. Não logue query string. Content-Type assinado não garante bytes válidos e tamanho declarado precisa ser confirmado. Trate reuso e substituição da mesma chave.",
+        "transfer": "Anexe teste positivo e negativo (tipo, chave, expiração, permissão e tamanho). Use arquivo fictício e verifique que o corpo não passa pelo processo da API.",
+        "ref": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
+        "version": "AWS SDK JavaScript v3; NestJS 11 como recorte",
+        "sources": [],
+        "quiz": [
+          "V17OBJ02 · O que autoriza a API a emitir uma URL para uma chave?",
+          [
+            "Política de negócio com identidade e namespace verificados antes de assinar.",
+            "CORS sozinho.",
+            "O nome da chave enviado pelo navegador como cláusula de autorização."
+          ],
+          0,
+          "Política de negócio com identidade e namespace verificados antes de assinar."
+        ],
+        "practice": "CL07"
+      },
+      {
+        "id": "V17OBJ03",
+        "title": "Integração .NET com S3 e Cloudflare R2",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17OBJ02"
+        ],
+        "intro": "Encapsule S3 em adaptador que recebe região e endpoint por ambiente. Na AWS prefira a cadeia de credenciais da identidade de execução. Em R2 use credenciais S3 restritas e ServiceURL da conta, verificando caminho e região de assinatura na versão do SDK. Configure handles distintos por ambiente e mantenha API neutra a detalhes do provedor.",
+        "code": "var request = new GetPreSignedUrlRequest { BucketName = bucket, Key = key, Verb = HttpVerb.PUT, Expires = DateTime.UtcNow.AddMinutes(2), ContentType = mime };\nvar signed = await client.GetPreSignedURLAsync(request);\n// retornar apenas URL e headers obrigatórios ao cliente autenticado",
+        "pitfalls": "Client e navegador precisam concordar em método, host, caminho e headers assinados. URLs assinadas do R2 usam domínio da S3 API, não domínio customizado. S3 e R2 suportam PUT assinado, mas suporte a fluxos POST de formulário varia. Imponha validação após upload e configuração explícita de CORS.",
+        "exercise": "Crie operação .NET de intenção e finalização. Use o mesmo cenário de contrato do Node.js e compare as saídas com endpoint local; em contas autorizadas, faça smoke test nos dois provedores.",
+        "evidence": "Registre versão do NuGet, endpoints, política, status em cada operação e falha com header divergente. Não inclua secrets ou URLs temporárias completas.",
+        "q": "Por que não se troca o hostname de uma URL assinada depois de gerá-la?",
+        "a": "A assinatura cobre os elementos canônicos da requisição, incluindo o host conforme o esquema.",
+        "hypothesis": "Por que não se troca o hostname de uma URL assinada depois de gerá-la?",
+        "hint": "Client e navegador precisam concordar em método, host, caminho e headers assinados. URLs assinadas do R2 usam domínio da S3 API, não domínio customizado. S3 e R2 suportam PUT assinado, mas suporte a fluxos POST de formulário varia. Imponha validação após upload e configuração explícita de CORS.",
+        "transfer": "Registre versão do NuGet, endpoints, política, status em cada operação e falha com header divergente. Não inclua secrets ou URLs temporárias completas.",
+        "ref": "https://developers.cloudflare.com/r2/examples/aws/aws-sdk-net/",
+        "version": "AWS SDK for .NET v4; API S3 do R2",
+        "sources": [
+          "https://docs.aws.amazon.com/sdk-for-net/v4/developer-guide/s3-presigned-urls.html",
+          "https://developers.cloudflare.com/r2/api/s3/presigned-urls/"
+        ],
+        "quiz": [
+          "V17OBJ03 · Por que não se troca o hostname de uma URL assinada depois de gerá-la?",
+          [
+            "A assinatura cobre os elementos canônicos da requisição, incluindo o host conforme o esquema.",
+            "Porque DNS tiraria permissões do usuário.",
+            "Porque PUT depende do domínio do frontend."
+          ],
+          0,
+          "A assinatura cobre os elementos canônicos da requisição, incluindo o host conforme o esquema."
+        ],
+        "practice": "CL07"
+      },
+      {
+        "id": "V17OBJ04",
+        "title": "Multipart upload com retomada e controle de concorrência",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17OBJ03"
+        ],
+        "intro": "API inicia multipart e salva uploadId, dono e limites. Assine cada UploadPart por número, cliente envia partes diretamente e guarda ETags retornados. Finalize com lista ordenada de partes e confirmação de estado. Em erro temporário, reenvie a parte afetada. Limite concorrência, bytes e TTL; configure abort de uploads abandonados e expiração de quarentena.",
+        "code": "Iniciar → assinar N partes autorizadas → enviar com concorrência limitada → coletar ETags → validar → CompleteMultipartUpload\nFalha terminal → AbortMultipartUpload após encerrar partes em voo",
+        "pitfalls": "ETag é identificador de parte e não deve ser assumido como checksum geral. Limites de parte, cabeçalhos CORS e checksums variam. A API coordena metadados e autenticação; bytes ficam entre browser e armazenamento. Use formato de upload retomável do GCS ou blocos Azure para esses providers em vez de confundir APIs.",
+        "exercise": "Implemente desenho de envio de 4 partes com falha na parte 2, pause e retome. Registre uploadId no servidor e simule duplicata na finalização. Teste tamanho real, cleanup e erro parcial.",
+        "evidence": "Mostre consumo de memória estável na API gerenciadora, ETags corretos por parte e status final idempotente. Compare tráfego da API com proxy de upload.",
+        "q": "Que estado permite retomar sem enviar o arquivo inteiro?",
+        "a": "O uploadId e os números/ETags das partes já aceitas, recuperados de fonte confiável.",
+        "hypothesis": "Que estado permite retomar sem enviar o arquivo inteiro?",
+        "hint": "ETag é identificador de parte e não deve ser assumido como checksum geral. Limites de parte, cabeçalhos CORS e checksums variam. A API coordena metadados e autenticação; bytes ficam entre browser e armazenamento. Use formato de upload retomável do GCS ou blocos Azure para esses providers em vez de confundir APIs.",
+        "transfer": "Mostre consumo de memória estável na API gerenciadora, ETags corretos por parte e status final idempotente. Compare tráfego da API com proxy de upload.",
+        "ref": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html",
+        "version": "Amazon S3 Multipart Upload e R2 multipart compatível",
+        "sources": [],
+        "quiz": [
+          "V17OBJ04 · Que estado permite retomar sem enviar o arquivo inteiro?",
+          [
+            "O uploadId e os números/ETags das partes já aceitas, recuperados de fonte confiável.",
+            "Só a URL da primeira parte.",
+            "O Content-Type da requisição de início."
+          ],
+          0,
+          "O uploadId e os números/ETags das partes já aceitas, recuperados de fonte confiável."
+        ],
+        "practice": "CL07"
+      },
+      {
+        "id": "V17OBJ05",
+        "title": "CloudFront versus Cloudflare CDN: cache, origem e mídia",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17OBJ04"
+        ],
+        "intro": "CDN atende a requisição na borda quando política e chave permitem. Configure origem, cache por rota, invalidação seletiva, TLS e sinais HIT/MISS. CloudFront pode restringir acesso à origem S3 por OAC para origens elegíveis. Cloudflare faz proxy e aplica políticas de cache para domínios configurados; R2 com domínio público customizado é estratégia separada de URL assinada da API.",
+        "code": "Assets por hash: Cache-Control: public, max-age=31536000, immutable\nHTML: revalidar conforme estratégia de publicação\nÁrea autenticada: política explícita de bypass/privacidade",
+        "pitfalls": "Não publique documentos privados em origem pública apenas para usar CDN. Cabeçalhos, query, cookies ou tenant podem alterar a chave e causar vazamento se ignorados. Vídeos exigem verificação de Range, custo e player; buffering, armazenamento e rede variam.",
+        "exercise": "Monte quatro rotas: CSS, landing, vídeo e PDF privado. Compare duas CDNs por política, origem, autenticação e custo com volume e cache hit definidos.",
+        "evidence": "Prove que identidade A não recebe conteúdo de B. Capture headers e teste um asset novo após rollback.",
+        "q": "Quando não compartilhar cache por URL entre usuários?",
+        "a": "Quando autenticação, tenant ou permissão puder mudar os dados retornados pelo mesmo caminho.",
+        "hypothesis": "Quando não compartilhar cache por URL entre usuários?",
+        "hint": "Não publique documentos privados em origem pública apenas para usar CDN. Cabeçalhos, query, cookies ou tenant podem alterar a chave e causar vazamento se ignorados. Vídeos exigem verificação de Range, custo e player; buffering, armazenamento e rede variam.",
+        "transfer": "Prove que identidade A não recebe conteúdo de B. Capture headers e teste um asset novo após rollback.",
+        "ref": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html",
+        "version": "CloudFront OAC e Cloudflare Cache",
+        "sources": [
+          "https://developers.cloudflare.com/cache/"
+        ],
+        "quiz": [
+          "V17OBJ05 · Quando não compartilhar cache por URL entre usuários?",
+          [
+            "Quando autenticação, tenant ou permissão puder mudar os dados retornados pelo mesmo caminho.",
+            "Sempre que a extensão for .css.",
+            "Somente se o servidor estiver em outra região."
+          ],
+          0,
+          "Quando autenticação, tenant ou permissão puder mudar os dados retornados pelo mesmo caminho."
+        ]
+      },
+      {
+        "id": "V17OBJ06",
+        "title": "Lifecycle, criptografia e custo por arquivo",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17OBJ05"
+        ],
+        "intro": "Separe classes de dados. Rascunhos e multipart pendente expiram rapidamente. Documents publicados respeitam retenção, auditoria e backup. Criptografia em repouso e em trânsito precisa de política por ambiente; avalie chaves gerenciadas do serviço contra KMS quando houver justificativa. Restrinja leitura, escrita e listagem e audite alterações de política.",
+        "code": "Custo = GB-mês × tarifa + requests por classe × preço + transferência + recuperação + replicação + chaves\nCompare por cenário, região, data e arredondamento da fatura.",
+        "pitfalls": "Lifecycle pode causar deleção irrecuperável depois do prazo e classes frias podem cobrar recuperação ou permanência mínima. Multipart pendente consome armazenamento. Antes de ativar regra abrangente, teste em bucket de laboratório e revise prefixos.",
+        "exercise": "Crie política fictícia com upload pendente, imagens públicas e anexos sensíveis. Faça duas estimativas, upload alto e leitura alta, usando tabela oficial sem gravar preços no material.",
+        "evidence": "Mostre quais regras incidem sobre cada prefixo e indique como reconcilia objetos excluídos com o banco.",
+        "q": "Que custo não aparece ao comparar somente GB-mês?",
+        "a": "Operações, transferência, recuperação, replicação e requisitos de chaves podem alterar o total.",
+        "hypothesis": "Que custo não aparece ao comparar somente GB-mês?",
+        "hint": "Lifecycle pode causar deleção irrecuperável depois do prazo e classes frias podem cobrar recuperação ou permanência mínima. Multipart pendente consome armazenamento. Antes de ativar regra abrangente, teste em bucket de laboratório e revise prefixos.",
+        "transfer": "Mostre quais regras incidem sobre cada prefixo e indique como reconcilia objetos excluídos com o banco.",
+        "ref": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html",
+        "version": "S3 Lifecycle e políticas específicas por provedor",
+        "sources": [],
+        "quiz": [
+          "V17OBJ06 · Que custo não aparece ao comparar somente GB-mês?",
+          [
+            "Operações, transferência, recuperação, replicação e requisitos de chaves podem alterar o total.",
+            "Nenhum, requests são sem custo em qualquer serviço.",
+            "Somente DNS, sem relação com operações."
+          ],
+          0,
+          "Operações, transferência, recuperação, replicação e requisitos de chaves podem alterar o total."
+        ],
+        "practice": "CL15"
+      }
+    ]
+  },
+  {
+    "title": "Cloud Engineering 06 · Playbooks por provedor",
+    "desc": "Roteiros independentes para configurar e escolher o provedor.",
+    "school": "Infraestrutura / DevOps",
+    "area": 7,
+    "lessons": [
+      {
+        "id": "V17PRO01",
+        "title": "AWS: VPC, ECS/Fargate, RDS, S3, ACM e Route 53",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17OBJ06"
+        ],
+        "intro": "Escolha região, crie VPC, duas subnets públicas para o ALB e subnets privadas para tasks e banco. Produza imagem no ECR. Configure task definition com porta, execution role para pull/logs e task role para acesso da aplicação ao bucket. Configure RDS em rede privada e limitação de ingress ao grupo da API. No ALB associe ACM, HTTPS e redirecionamento de HTTP. Route 53 Alias aponta para ALB.",
+        "code": "Pré-deploy: zona hospedada + certificado ACM\nBuild: ECR digest + task definition + log group\nRun: service + ALB target type ip + RDS + bucket privado",
+        "pitfalls": "Faça estimativa com ALB, NAT/endpoint, tarefas, banco, storage, tráfego e logs. ECS/Fargate tem flexibilidade e componentes a operar; evite essa composição quando uma VM simples ou uma plataforma menor já atende. Teste rollback de revisão, backup e path privado.",
+        "exercise": "No console ou IaC em sandbox autorizada, planeje os recursos nessa ordem. Sem conta, use CL04 local e escreva parâmetros e comandos de inspeção ECS, RDS e DNS que usaria.",
+        "evidence": "Mostre ALB → tasks → RDS, prova de TLS, permissões do bucket e custo previsto. Documente como remover cada recurso no fim.",
+        "q": "Qual identidade concede à aplicação direito de PutObject?",
+        "a": "A task role associada ao código de runtime, com policy restrita ao recurso e ação.",
+        "hypothesis": "Qual identidade concede à aplicação direito de PutObject?",
+        "hint": "Faça estimativa com ALB, NAT/endpoint, tarefas, banco, storage, tráfego e logs. ECS/Fargate tem flexibilidade e componentes a operar; evite essa composição quando uma VM simples ou uma plataforma menor já atende. Teste rollback de revisão, backup e path privado.",
+        "transfer": "Mostre ALB → tasks → RDS, prova de TLS, permissões do bucket e custo previsto. Documente como remover cada recurso no fim.",
+        "ref": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/create-container-image.html",
+        "version": "AWS ECS/Fargate, RDS PostgreSQL e AWS CLI v2",
+        "sources": [
+          "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html"
+        ],
+        "quiz": [
+          "V17PRO01 · Qual identidade concede à aplicação direito de PutObject?",
+          [
+            "A task role associada ao código de runtime, com policy restrita ao recurso e ação.",
+            "O certificado ACM.",
+            "A execution role precisa concentrar todos os privilégios."
+          ],
+          0,
+          "A task role associada ao código de runtime, com policy restrita ao recurso e ação."
+        ],
+        "practice": "CL04"
+      },
+      {
+        "id": "V17PRO02",
+        "title": "Azure: Container Apps, PostgreSQL Flexible Server, Blob e Key Vault",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17PRO01"
+        ],
+        "intro": "Escolha região e resource group. Crie VNet e subnets compatíveis com o ambiente e com o PostgreSQL privado, configure zona DNS privada, publique a imagem no ACR e associe identidade gerenciada. Defina ingress, target port, certificado/domínio, revisão e política de mínimo/máximo. Autorize acesso específico ao Blob e configurações necessárias do Key Vault.",
+        "code": "Resource group → VNet/DNS → ACR/Container Apps → PostgreSQL privado/Blob → domínio e SSL\nVerificar: ingress, identidade gerenciada, resolução de banco e logs de revisão",
+        "pitfalls": "Quando o banco usa acesso privado, teste DNS do app de verdade. Revise limites de quotas, ingress e rede em cada modo. ACA é opção quando revisões e containers bastam; AKS ganha relevância quando a flexibilidade e a operação adicional justificam.",
+        "exercise": "Em conta autorizada, crie revision e smoke test em deploy gradual. Sem conta, preencha plano Azure equivalente ao laboratório da API, incluindo controle de custo e rollback.",
+        "evidence": "Mostre aplicação acessando somente o container de Storage permitido e DNS privado do banco.",
+        "q": "Para diagnosticar falha de conexão ao PostgreSQL privado, onde testar o nome?",
+        "a": "Dentro do ambiente da aplicação e da rede do runtime que fará a conexão.",
+        "hypothesis": "Para diagnosticar falha de conexão ao PostgreSQL privado, onde testar o nome?",
+        "hint": "Quando o banco usa acesso privado, teste DNS do app de verdade. Revise limites de quotas, ingress e rede em cada modo. ACA é opção quando revisões e containers bastam; AKS ganha relevância quando a flexibilidade e a operação adicional justificam.",
+        "transfer": "Mostre aplicação acessando somente o container de Storage permitido e DNS privado do banco.",
+        "ref": "https://learn.microsoft.com/en-us/azure/container-apps/overview",
+        "version": "Azure Container Apps e PostgreSQL Flexible Server",
+        "sources": [
+          "https://learn.microsoft.com/azure/postgresql/network/concepts-networking-private"
+        ],
+        "quiz": [
+          "V17PRO02 · Para diagnosticar falha de conexão ao PostgreSQL privado, onde testar o nome?",
+          [
+            "Dentro do ambiente da aplicação e da rede do runtime que fará a conexão.",
+            "Só no browser doméstico.",
+            "Somente na tela de certificado público."
+          ],
+          0,
+          "Dentro do ambiente da aplicação e da rede do runtime que fará a conexão."
+        ],
+        "practice": "CL04"
+      },
+      {
+        "id": "V17PRO03",
+        "title": "Google Cloud: Cloud Run, Cloud SQL, Cloud Storage e Pub/Sub",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17PRO02"
+        ],
+        "intro": "Escolha projeto, região e conta de serviço dedicada. Publique imagem no Artifact Registry e configure Cloud Run com porta, concorrência e máximo de instâncias. Para Cloud SQL, use o método de conexão autorizado e rede correspondente. GCS recebe uploads privados; Pub/Sub desacopla eventos. Revise DNS e certificado do ingresso escolhido.",
+        "code": "Artifact Registry → serviço Cloud Run → Cloud SQL / GCS\nPub/Sub → consumidor autenticado ou pull, conforme desenho\nRevisão nova → tráfego gradual → revisão anterior em rollback",
+        "pitfalls": "Limite réplicas considerando pool e conexões. Determine se precisa VPC, IP privado e custo de transferência. Se o workload exige persistência local ou conexões longas incompatíveis, avalie outra topologia.",
+        "exercise": "Planeje build, serviço e carga de teste em projeto autorizado. Use CL11 para achar teto de réplicas e escreva regra de alerta de saturação.",
+        "evidence": "Entregue mapa de conta de serviço, permissões, conexão SQL, revisão e sinal de operação.",
+        "q": "Por que a conta de serviço do runtime importa?",
+        "a": "Define as credenciais e operações às quais o código implantado pode acessar.",
+        "hypothesis": "Por que a conta de serviço do runtime importa?",
+        "hint": "Limite réplicas considerando pool e conexões. Determine se precisa VPC, IP privado e custo de transferência. Se o workload exige persistência local ou conexões longas incompatíveis, avalie outra topologia.",
+        "transfer": "Entregue mapa de conta de serviço, permissões, conexão SQL, revisão e sinal de operação.",
+        "ref": "https://docs.cloud.google.com/run/docs/container-contract",
+        "version": "Cloud Run e Cloud SQL para PostgreSQL",
+        "sources": [
+          "https://docs.cloud.google.com/sql/docs/postgres/connect-instance-cloud-run"
+        ],
+        "quiz": [
+          "V17PRO03 · Por que a conta de serviço do runtime importa?",
+          [
+            "Define as credenciais e operações às quais o código implantado pode acessar.",
+            "Faz parte do nome DNS da aplicação.",
+            "Substitui as permissões no PostgreSQL."
+          ],
+          0,
+          "Define as credenciais e operações às quais o código implantado pode acessar."
+        ],
+        "practice": "CL11"
+      },
+      {
+        "id": "V17PRO04",
+        "title": "Cloudflare: DNS, CDN, Workers, Pages, R2 e Queues",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17PRO03"
+        ],
+        "intro": "Adicione zona, copie registros e delegue nameservers. Decida proxy por hostname e configure Full (Strict) com origem TLS válida. Para frontend estático, configure build e saída em Pages ou runtime compatível. Workers atende operações adequadas ao runtime; R2 guarda objetos; Queues desacopla consumo. Modele segredos por ambiente e binding de bucket.",
+        "code": "Zona e domínio → edge TLS/CDN → Pages/Workers ou origem regional\nWorker → binding R2 e fila → consumidor; API S3 para PUT assinado",
+        "pitfalls": "Proxy publica outro caminho de tráfego do que DNS only. Worker não é VM Node universal. Minimize acesso direto à origem, avalie APIs de compatibilidade, CPU, duração e custos de funções, requests, storage e observabilidade.",
+        "exercise": "Prepare zona de teste e caminho de rollback de nameservers. Rode CL10 e CL07 antes de uma integração real. Documente limite de runtime e cenários que seguem em origem regional.",
+        "evidence": "Prove chain TLS em dois saltos e validade da URL assinada no endpoint apropriado, com manifests e passos reproduzíveis.",
+        "q": "Quando é razoável manter backend em origem regional?",
+        "a": "Quando runtime, rede privada, bibliotecas ou latência de escrita regional favorecem a origem e a borda não oferece vantagem medida.",
+        "hypothesis": "Quando é razoável manter backend em origem regional?",
+        "hint": "Proxy publica outro caminho de tráfego do que DNS only. Worker não é VM Node universal. Minimize acesso direto à origem, avalie APIs de compatibilidade, CPU, duração e custos de funções, requests, storage e observabilidade.",
+        "transfer": "Prove chain TLS em dois saltos e validade da URL assinada no endpoint apropriado, com manifests e passos reproduzíveis.",
+        "ref": "https://developers.cloudflare.com/workers/",
+        "version": "Cloudflare DNS/SSL, Workers runtime e R2",
+        "sources": [],
+        "quiz": [
+          "V17PRO04 · Quando é razoável manter backend em origem regional?",
+          [
+            "Quando runtime, rede privada, bibliotecas ou latência de escrita regional favorecem a origem e a borda não oferece vantagem medida.",
+            "Sempre que a zona tem um registro MX.",
+            "Quando o frontend usa TypeScript."
+          ],
+          0,
+          "Quando runtime, rede privada, bibliotecas ou latência de escrita regional favorecem a origem e a borda não oferece vantagem medida."
+        ],
+        "practice": "CL10"
+      },
+      {
+        "id": "V17PRO05",
+        "title": "Vercel: Next.js, domínio, previews e promoção",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17PRO04"
+        ],
+        "intro": "Importe o Git, identifique comando de build e root. Separe variáveis Preview e Production; confira o runtime por rota antes de publicar. Configure domínio com o destino indicado, espere verificação e emissão TLS; valide redirects e cookies. Promova deployment imutável depois dos testes.",
+        "code": "commit → preview isolado → teste de rotas → produção → domínio/TLS → monitorar cache e função",
+        "pitfalls": "Previews precisam restrição para dados privados. Avalie limites de duração, memória, transferência e requisitos da modalidade de uso. Para processo residente ou driver incompatível, escolha uma API gerenciada à parte ou um servidor próprio.",
+        "exercise": "Classifique quatro rotas de Next por tipo e conecte a um backend separado. Faça em projeto local ou, com autorização, use preview e promoção da conta definida.",
+        "evidence": "Mostre a diferença entre rota estática e função, as variáveis certas de preview e produção e um rollback para revisão conhecida.",
+        "q": "Qual configuração reduz vazamento de dados em Preview?",
+        "a": "Separar segredos e banco de preview e aplicar controles de acesso conforme a necessidade.",
+        "hypothesis": "Qual configuração reduz vazamento de dados em Preview?",
+        "hint": "Previews precisam restrição para dados privados. Avalie limites de duração, memória, transferência e requisitos da modalidade de uso. Para processo residente ou driver incompatível, escolha uma API gerenciada à parte ou um servidor próprio.",
+        "transfer": "Mostre a diferença entre rota estática e função, as variáveis certas de preview e produção e um rollback para revisão conhecida.",
+        "ref": "https://vercel.com/docs/frameworks/full-stack/nextjs",
+        "version": "Vercel Deployments, Next.js e Vercel Functions",
+        "sources": [],
+        "quiz": [
+          "V17PRO05 · Qual configuração reduz vazamento de dados em Preview?",
+          [
+            "Separar segredos e banco de preview e aplicar controles de acesso conforme a necessidade.",
+            "Usar as mesmas credenciais administrativas de produção.",
+            "Aumentar o TTL do domínio em produção."
+          ],
+          0,
+          "Separar segredos e banco de preview e aplicar controles de acesso conforme a necessidade."
+        ],
+        "practice": "CL03"
+      },
+      {
+        "id": "V17PRO06",
+        "title": "Neon: branches, armazenamento separado e pool",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17PRO05"
+        ],
+        "intro": "Escolha versão e região próximas da API. Separe branch de produção de branches de revisão e controle dados que seguem para cada uma. A arquitetura separa computação e armazenamento. Diferencie URL direta e pooled no driver e nas migrações. Configure TLS e usuário com acesso só ao esquema da aplicação.",
+        "code": "Criar projeto → banco e roles → branch de teste → conexão pooled para runtime → migrations via modo compatível",
+        "pitfalls": "Branch pode conter dados copiados do pai conforme o fluxo; use dados sintéticos para ambientes de revisão. Despertar compute, tempo de retenção e quotas variam. Compare custo e efeitos de pool antes de escolher para carga fixa ou sensível a latência.",
+        "exercise": "Prepare matriz runtime/migração e plano de pool para seis réplicas. Em conta autorizada, crie branch de teste e rode migração, teste e descarte.",
+        "evidence": "Prove que revisão não grava na produção e registre caminho de conexão e custos de computação e armazenamento.",
+        "q": "Qual evidência prova que preview não gravou em produção?",
+        "a": "Banco e role separados, identidade verificada e teste que consulta cada ambiente após a operação.",
+        "hypothesis": "Qual evidência prova que preview não gravou em produção?",
+        "hint": "Branch pode conter dados copiados do pai conforme o fluxo; use dados sintéticos para ambientes de revisão. Despertar compute, tempo de retenção e quotas variam. Compare custo e efeitos de pool antes de escolher para carga fixa ou sensível a latência.",
+        "transfer": "Prove que revisão não grava na produção e registre caminho de conexão e custos de computação e armazenamento.",
+        "ref": "https://neon.com/docs/introduction/architecture-overview",
+        "version": "Neon PostgreSQL e pooling compatível",
+        "sources": [],
+        "quiz": [
+          "V17PRO06 · Qual evidência prova que preview não gravou em produção?",
+          [
+            "Banco e role separados, identidade verificada e teste que consulta cada ambiente após a operação.",
+            "O nome da branch no pull request sozinho.",
+            "Usar pooled em ambos ambientes."
+          ],
+          0,
+          "Banco e role separados, identidade verificada e teste que consulta cada ambiente após a operação."
+        ],
+        "practice": "CL05"
+      },
+      {
+        "id": "V17PRO07",
+        "title": "Supabase: Auth, RLS, Storage e operação PostgreSQL",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17PRO06"
+        ],
+        "intro": "Planeje a superfície de exposição. Auth fornece identidade; RLS define acesso por linha com as políticas do banco. Para app com Supabase APIs, habilite políticas apropriadas, separe papéis e teste em contextos anônimo e autenticado. Storage tem políticas próprias por bucket/objeto. Use conexão direta ou pool conforme a necessidade.",
+        "code": "select unidade autorizada → enviar como tenant A → teste de recusa do tenant B\nSupabase CLI local: supabase start (requer Docker e CLI compatíveis)",
+        "pitfalls": "Chaves de papel privilegiado devem ficar no servidor. RLS não substitui revisão de views, funções e grants. Em backend dedicado, avalie se precisa de todos os serviços de plataforma e qual papel evita bypass de políticas.",
+        "exercise": "Crie política por tenant com dados fictícios, teste select e insert cruzados e verifique um upload privado. Compare com arquitetura de API própria usando PostgreSQL puro.",
+        "evidence": "Entregue teste de isolamento entre duas identidades e liste as operações que só o backend pode executar.",
+        "q": "Por que testar RLS com identidades reais do fluxo?",
+        "a": "Uma execução administrativa pode ter privilégios que contornam a política e dar falsa confiança.",
+        "hypothesis": "Por que testar RLS com identidades reais do fluxo?",
+        "hint": "Chaves de papel privilegiado devem ficar no servidor. RLS não substitui revisão de views, funções e grants. Em backend dedicado, avalie se precisa de todos os serviços de plataforma e qual papel evita bypass de políticas.",
+        "transfer": "Entregue teste de isolamento entre duas identidades e liste as operações que só o backend pode executar.",
+        "ref": "https://supabase.com/docs/guides/database/postgres/row-level-security",
+        "version": "Supabase PostgreSQL e Row Level Security",
+        "sources": [],
+        "quiz": [
+          "V17PRO07 · Por que testar RLS com identidades reais do fluxo?",
+          [
+            "Uma execução administrativa pode ter privilégios que contornam a política e dar falsa confiança.",
+            "Porque RLS só existe no navegador.",
+            "Porque TLS impede ver linhas de outro tenant."
+          ],
+          0,
+          "Uma execução administrativa pode ter privilégios que contornam a política e dar falsa confiança."
+        ],
+        "practice": "CL05"
+      },
+      {
+        "id": "V17PRO08",
+        "title": "VPS, hospedagem estática e PaaS: escolha proporcional",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17PRO07"
+        ],
+        "intro": "Uma landing ou SPA estática pode ser entregue por serviço de arquivos com CDN. Um app com servidor pode se beneficiar de PaaS como Render e alternativas, desde que runtime, disco, rede e custo se encaixem. Na VPS, instale proxy e use unidades de serviço ou containers, mantendo backups externos, patches, limites de acesso e monitoramento.",
+        "code": "Estático: artefato → DNS/TLS → CDN\nPaaS: imagem/runtime → serviço, health e revisão\nVPS: SO → SSH/firewall → proxy → serviços → backups externos",
+        "pitfalls": "GitHub Pages tem limites e escopo para site estático, não executa Node/.NET por requisição. VPS concentra risco de falha e mão de obra. PaaS pode ter limites e condições de suspensão ou cobrança. Confira condições oficiais antes de estimar.",
+        "exercise": "Compare três opções para landing, SPA autenticada e API com worker. Use mesma meta de disponibilidade e dados para comparar.",
+        "evidence": "Defenda opção inicial e gatilho de evolução. Inclua custo mensal, disponibilidade, suporte e tempo de manutenção.",
+        "q": "Que requisito descarta hospedagem exclusivamente estática para toda a arquitetura?",
+        "a": "Executar lógica autenticada e dependente de dados a cada requisição sem usar um backend em outro lugar.",
+        "hypothesis": "Que requisito descarta hospedagem exclusivamente estática para toda a arquitetura?",
+        "hint": "GitHub Pages tem limites e escopo para site estático, não executa Node/.NET por requisição. VPS concentra risco de falha e mão de obra. PaaS pode ter limites e condições de suspensão ou cobrança. Confira condições oficiais antes de estimar.",
+        "transfer": "Defenda opção inicial e gatilho de evolução. Inclua custo mensal, disponibilidade, suporte e tempo de manutenção.",
+        "ref": "https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages",
+        "version": "Ubuntu 24.04, GitHub Pages e PaaS de containers",
+        "sources": [],
+        "quiz": [
+          "V17PRO08 · Que requisito descarta hospedagem exclusivamente estática para toda a arquitetura?",
+          [
+            "Executar lógica autenticada e dependente de dados a cada requisição sem usar um backend em outro lugar.",
+            "Ter CSS responsivo.",
+            "Usar domínio próprio."
+          ],
+          0,
+          "Executar lógica autenticada e dependente de dados a cada requisição sem usar um backend em outro lugar."
+        ],
+        "practice": "CL15"
+      }
+    ]
+  },
+  {
+    "title": "Cloud Engineering 07 · Infrastructure Security",
+    "desc": "Identidades, rede, segredos e operação defensiva com evidências.",
+    "school": "Infraestrutura / DevOps",
+    "area": 7,
+    "lessons": [
+      {
+        "id": "V17SEC01",
+        "title": "Segmentação de rede e identidade por workload",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17PRO08"
+        ],
+        "intro": "Diferencie relações públicas, de serviço e administrativas. Modele ingress/egress, principal, ação e recurso. Restrinja banco e bucket a identidades do runtime com operações mínimas. Separe credencial humana, CI e aplicação. Faça recusa por padrão e valide sinais de acesso permitido ou recusado.",
+        "code": "Cliente 443 → proxy; proxy 8080 → app; app 5432 → banco; admin → canal restrito\nAPI: SELECT/INSERT nas tabelas necessárias, sem permissão de administrar backups",
+        "pitfalls": "Isolamento de subnet não verifica autorização de usuários finais. Controle egress limita dependências, mas pode quebrar DNS e observabilidade se mal desenhado. Registre todas as exceções com dono e expiração.",
+        "exercise": "Monte matriz de acesso de uma API, um worker e um job CI. Exercite dois acessos autorizados e dois negados usando dados fictícios e ambiente próprio.",
+        "evidence": "Entregue matriz, resultado de testes de isolamento e plano de revisão de acessos com datas.",
+        "q": "Que autorização deve continuar existindo quando tráfego vem da rede privada?",
+        "a": "A identidade e autorização adequadas ao serviço, ao recurso e ao usuário de negócio.",
+        "hypothesis": "Que autorização deve continuar existindo quando tráfego vem da rede privada?",
+        "hint": "Isolamento de subnet não verifica autorização de usuários finais. Controle egress limita dependências, mas pode quebrar DNS e observabilidade se mal desenhado. Registre todas as exceções com dono e expiração.",
+        "transfer": "Entregue matriz, resultado de testes de isolamento e plano de revisão de acessos com datas.",
+        "ref": "https://www.nist.gov/publications/zero-trust-architecture",
+        "version": "Linux, VPC/VNet e políticas de identidade",
+        "sources": [],
+        "quiz": [
+          "V17SEC01 · Que autorização deve continuar existindo quando tráfego vem da rede privada?",
+          [
+            "A identidade e autorização adequadas ao serviço, ao recurso e ao usuário de negócio.",
+            "Nenhuma, rede privada autoriza qualquer ação.",
+            "Apenas CORS na interface."
+          ],
+          0,
+          "A identidade e autorização adequadas ao serviço, ao recurso e ao usuário de negócio."
+        ]
+      },
+      {
+        "id": "V17SEC02",
+        "title": "Segredos, rotação, chaves e certificados em operação",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17SEC01"
+        ],
+        "intro": "Inventarie segredos e chaves, responsável, ambiente, validade e consumidores. Use identidade de curta duração quando possível e secret manager com políticas por identidade. Para rotação segura, se o serviço suportar, publique nova versão, faça consumidores usarem a nova, valide e revogue a anterior.",
+        "code": "Inventário → versão nova → rollout → confirmação por consumidor → revogação → auditoria\nTLS: alarme de vencimento; chave privada preferencialmente sem exportar",
+        "pitfalls": "Segredos em variáveis públicas do frontend entram no bundle. Logs de URLs assinadas expõem capacidade temporária. OIDC precisa limitar quem obtém a identidade pelo repositório, branch, workflow ou ambiente exigido pelo provedor.",
+        "exercise": "Simule rotação com dois valores fictícios, configure auditoria e um job de teste que recupera a versão correta. Refaça após remover o acesso antigo.",
+        "evidence": "Prove que versões antigas foram revogadas de modo controlado e que logs, artefatos e capturas não carregam material sensível.",
+        "q": "Por que separar publicação do segredo novo da revogação do anterior?",
+        "a": "Permite atualizar e verificar consumidores antes de remover acesso em fluxos que suportam coexistência.",
+        "hypothesis": "Por que separar publicação do segredo novo da revogação do anterior?",
+        "hint": "Segredos em variáveis públicas do frontend entram no bundle. Logs de URLs assinadas expõem capacidade temporária. OIDC precisa limitar quem obtém a identidade pelo repositório, branch, workflow ou ambiente exigido pelo provedor.",
+        "transfer": "Prove que versões antigas foram revogadas de modo controlado e que logs, artefatos e capturas não carregam material sensível.",
+        "ref": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html",
+        "version": "OWASP Secrets Management e federação OIDC",
+        "sources": [],
+        "quiz": [
+          "V17SEC02 · Por que separar publicação do segredo novo da revogação do anterior?",
+          [
+            "Permite atualizar e verificar consumidores antes de remover acesso em fluxos que suportam coexistência.",
+            "Para que ambos os segredos existam indefinidamente.",
+            "Porque segredos não podem ser versionados."
+          ],
+          0,
+          "Permite atualizar e verificar consumidores antes de remover acesso em fluxos que suportam coexistência."
+        ]
+      },
+      {
+        "id": "V17SEC03",
+        "title": "Hardening do host, pipeline e fronteira do navegador",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17SEC02"
+        ],
+        "intro": "Reduza serviços expostos no host, faça patch com rollback, limite permissões de runtime e use testes de autorização. Em GitHub Actions, separe build de deploy, mantenha permissões por job e revise dependências e ações. Em borda e navegador, use políticas TLS, CSP, cookies e headers revisados, com testes defensivos para dados fictícios.",
+        "code": "Build: somente leitura necessária → artefato verificado → deploy autenticado por job separado → smoke test e auditoria",
+        "pitfalls": "Processos de contribuição não confiáveis não devem receber segredos de deploy. Regras de branch e aprovação têm finalidade separada das permissões de infraestrutura. Bloqueie acesso a endpoints administrativos em produção. Não exponha conteúdo sensível em source maps públicos.",
+        "exercise": "Vasculhe um workflow próprio e um Dockerfile para permissões desnecessárias. Corrija configuração e prove que a aplicação continua funcional sem privilégios indevidos.",
+        "evidence": "Mostre diffs e testes positivos/negativos, critério de rollout e procedimento para reverter mudança de política.",
+        "q": "Qual cenário deve acionar revisão de pipeline?",
+        "a": "Quando uma execução com código não confiável pode obter credenciais, escrever produção ou alterar o artefato promovido.",
+        "hypothesis": "Qual cenário deve acionar revisão de pipeline?",
+        "hint": "Processos de contribuição não confiáveis não devem receber segredos de deploy. Regras de branch e aprovação têm finalidade separada das permissões de infraestrutura. Bloqueie acesso a endpoints administrativos em produção. Não exponha conteúdo sensível em source maps públicos.",
+        "transfer": "Mostre diffs e testes positivos/negativos, critério de rollout e procedimento para reverter mudança de política.",
+        "ref": "https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions",
+        "version": "GitHub Actions, Linux e controles defensivos",
+        "sources": [],
+        "quiz": [
+          "V17SEC03 · Qual cenário deve acionar revisão de pipeline?",
+          [
+            "Quando uma execução com código não confiável pode obter credenciais, escrever produção ou alterar o artefato promovido.",
+            "Somente quando o README aumenta.",
+            "Quando o workflow não usa a mesma role em todos os steps."
+          ],
+          0,
+          "Quando uma execução com código não confiável pode obter credenciais, escrever produção ou alterar o artefato promovido."
+        ],
+        "practice": "CL13"
+      },
+      {
+        "id": "V17SEC04",
+        "title": "Resposta defensiva a incidente de infraestrutura",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17SEC03"
+        ],
+        "intro": "Detecção vem de logs de acesso, exposição indevida ou alertas operacionais. Investigue alcance com identidade, recurso, janela e efeito. Contenha revogando acesso ou isolando a superfície específica, preserve evidências, restaure versão confiável e confirme integridade. Faça retrospectiva com mudanças mensuráveis.",
+        "code": "Detectar → delimitar → conter → preservar evidência → recuperar → validar → revisar",
+        "pitfalls": "Reinício imediato pode apagar sinais sem tratar a causa. Não copie segredos ou dados reais para ferramentas de triagem. Diferencie restaurar disponibilidade de declarar integridade recuperada. Simulações devem usar ambiente próprio e dados fictícios.",
+        "exercise": "Escolha incidente fictício de URL de upload publicada ou configuração de rede permissiva. Desenhe contenção, auditoria, revisão de CVE/dependência por fonte oficial e plano de revisão.",
+        "evidence": "Entregue linha do tempo anonimizada, evidência de alcance, testes após correção e melhorias no runbook.",
+        "q": "Qual evidência precisamos antes de declarar dados recuperados?",
+        "a": "Validação dos registros e acessos depois da contenção e recuperação, além da disponibilidade do serviço.",
+        "hypothesis": "Qual evidência precisamos antes de declarar dados recuperados?",
+        "hint": "Reinício imediato pode apagar sinais sem tratar a causa. Não copie segredos ou dados reais para ferramentas de triagem. Diferencie restaurar disponibilidade de declarar integridade recuperada. Simulações devem usar ambiente próprio e dados fictícios.",
+        "transfer": "Entregue linha do tempo anonimizada, evidência de alcance, testes após correção e melhorias no runbook.",
+        "ref": "https://www.nist.gov/cyberframework",
+        "version": "NIST CSF 2.0 e runbook local",
+        "sources": [],
+        "quiz": [
+          "V17SEC04 · Qual evidência precisamos antes de declarar dados recuperados?",
+          [
+            "Validação dos registros e acessos depois da contenção e recuperação, além da disponibilidade do serviço.",
+            "A existência de um deploy novo.",
+            "Um erro 401 sem contexto."
+          ],
+          0,
+          "Validação dos registros e acessos depois da contenção e recuperação, além da disponibilidade do serviço."
+        ],
+        "practice": "CL14"
+      }
+    ]
+  },
+  {
+    "title": "Cloud Engineering 08 · Escala, segurança e produção",
+    "desc": "Métricas, tolerância a falha, recuperação, CI/CD e FinOps.",
+    "school": "Infraestrutura / DevOps",
+    "area": 7,
+    "lessons": [
+      {
+        "id": "V17REL01",
+        "title": "Escala horizontal, vertical e diagonal com diagnóstico",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17SEC04"
+        ],
+        "intro": "Comece pela requisição crítica: p95, erros, taxa de entrada e saturação. Vertical aumenta recursos da unidade; horizontal aumenta unidades; diagonal combina os dois conforme o componente. Trace tempo em fila, rede, API e banco. Só aumente réplicas depois de testar se existe capacidade de banco, fila e upstream.",
+        "code": "baseline: p95, erro, utilização e fila\nprograma: reproduzir → variar um único recurso → medir novamente → decidir\nRPS × segundos médios em operação ≈ concorrência média estável",
+        "pitfalls": "CPU baixa com fila alta pode indicar pool, I/O ou downstream. Média de latência ignora cauda. Little se refere a média em regime estável. Defina limites de autoscaling, warm-up, cooldown e orçamento. Separe sessões de instâncias descartáveis.",
+        "exercise": "Use o simulador de escala com demanda e pool. Compare 3, 6 e 12 réplicas, mede fila e proponha reduzir consultas antes de elevar recursos.",
+        "evidence": "Entregue comparação antes/depois, gargalo real e cenário em que vertical, horizontal, ambos ou nenhuma mudança sejam corretos.",
+        "q": "Onde investigar se a espera do pool cresce e a CPU da API está baixa?",
+        "a": "No orçamento de conexões, uso do pool, tempo de query e concorrência enviada ao banco.",
+        "hypothesis": "Onde investigar se a espera do pool cresce e a CPU da API está baixa?",
+        "hint": "CPU baixa com fila alta pode indicar pool, I/O ou downstream. Média de latência ignora cauda. Little se refere a média em regime estável. Defina limites de autoscaling, warm-up, cooldown e orçamento. Separe sessões de instâncias descartáveis.",
+        "transfer": "Entregue comparação antes/depois, gargalo real e cenário em que vertical, horizontal, ambos ou nenhuma mudança sejam corretos.",
+        "ref": "https://cloud.google.com/architecture/framework/performance-optimization",
+        "version": "SLO, p95, CPU, pool e testes de carga",
+        "sources": [],
+        "quiz": [
+          "V17REL01 · Onde investigar se a espera do pool cresce e a CPU da API está baixa?",
+          [
+            "No orçamento de conexões, uso do pool, tempo de query e concorrência enviada ao banco.",
+            "Somente no tamanho do bundle.",
+            "Aumentar réplicas até a fila sumir, sem outras métricas."
+          ],
+          0,
+          "No orçamento de conexões, uso do pool, tempo de query e concorrência enviada ao banco."
+        ],
+        "practice": "CL11"
+      },
+      {
+        "id": "V17REL02",
+        "title": "Load balancing, stateless, stateful e pools",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17REL01"
+        ],
+        "intro": "Balanceadores encaminham apenas para destinos prontos e respeitam regras de renovação e drenagem. App stateless guarda estado fora da instância quando a próxima requisição pode cair em outra réplica. Componentes stateful exigem identidade e durabilidade. Reserve conexões para administração, workers e réplicas temporárias durante deploy.",
+        "code": "máximo de réplicas simultâneas = floor((limite do banco − reserva − outros clientes) / pool por réplica)",
+        "pitfalls": "Sessão aderente não resolve perda da máquina. Aumentar pool pode aumentar carga e ela não se resolve só com réplicas de leitura. Particionamento subdivide dados/tabelas dentro de uma topologia; sharding distribui partes entre nós e complica consultas/transações.",
+        "exercise": "Rode duas réplicas locais, retorne identificação da instância e derrube uma durante o fluxo. Faça conta de pool para a configuração normal e rolling deploy; proponha teste de backpressure.",
+        "evidence": "Mostre continuidade com saúde, identificação da instância e estado externo. Indique efeito em custo e latência ao adicionar réplicas.",
+        "q": "Por que contar réplicas da versão anterior no rolling deploy?",
+        "a": "Porque as duas versões podem coexistir e disputar concomitantemente o limite de conexões.",
+        "hypothesis": "Por que contar réplicas da versão anterior no rolling deploy?",
+        "hint": "Sessão aderente não resolve perda da máquina. Aumentar pool pode aumentar carga e ela não se resolve só com réplicas de leitura. Particionamento subdivide dados/tabelas dentro de uma topologia; sharding distribui partes entre nós e complica consultas/transações.",
+        "transfer": "Mostre continuidade com saúde, identificação da instância e estado externo. Indique efeito em custo e latência ao adicionar réplicas.",
+        "ref": "https://www.postgresql.org/docs/16/runtime-config-connection.html",
+        "version": "Health checks, rolling deploy e PostgreSQL 16",
+        "sources": [],
+        "quiz": [
+          "V17REL02 · Por que contar réplicas da versão anterior no rolling deploy?",
+          [
+            "Porque as duas versões podem coexistir e disputar concomitantemente o limite de conexões.",
+            "A versão anterior sempre encerra antes da nova.",
+            "O pool é global automaticamente."
+          ],
+          0,
+          "Porque as duas versões podem coexistir e disputar concomitantemente o limite de conexões."
+        ],
+        "practice": "CL11"
+      },
+      {
+        "id": "V17REL03",
+        "title": "Regiões, zonas, failover, RPO e RTO",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17REL02"
+        ],
+        "intro": "Zona é domínio de falha dentro de região. Alta disponibilidade reduz interrupção de falhas previstas. DR trata perda maior e exige ambiente alternativo. RPO é quanto de dados pode ser perdido; RTO é tempo máximo de recuperação. Classifique dados críticos, defina backup e retenção e ensaie restauração com acessos mínimos.",
+        "code": "10:00 backup consistente → 10:10 última gravação confirmada → 10:15 falha → 10:30 serviço restaurado\nMedir perda real dos dados e tempo real de recuperação.",
+        "pitfalls": "Replicar erro lógico replica estrago. Compare restore, pilot light, warm standby e ativo-ativo com custo e inconsistência. DNS e conexões de clientes podem atrasar failover. Simule uma falha por vez em ambiente descartável, com critério de retorno.",
+        "exercise": "Execute o exercício local de restore e estime RPO e RTO observados. Para desenho multizona e multirregião, identifique pontos de falha e plano de failback.",
+        "evidence": "Restaure sem sobrescrever a origem. Compare contagens e dados de negócio, teste credenciais e registre tempo.",
+        "q": "O que define o RPO?",
+        "a": "A janela máxima tolerável de perda de dados, medida em tempo.",
+        "hypothesis": "O que define o RPO?",
+        "hint": "Replicar erro lógico replica estrago. Compare restore, pilot light, warm standby e ativo-ativo com custo e inconsistência. DNS e conexões de clientes podem atrasar failover. Simule uma falha por vez em ambiente descartável, com critério de retorno.",
+        "transfer": "Restaure sem sobrescrever a origem. Compare contagens e dados de negócio, teste credenciais e registre tempo.",
+        "ref": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html",
+        "version": "Recuperação de desastre para PostgreSQL 16",
+        "sources": [],
+        "quiz": [
+          "V17REL03 · O que define o RPO?",
+          [
+            "A janela máxima tolerável de perda de dados, medida em tempo.",
+            "O tempo máximo para o sistema voltar.",
+            "O número de zonas que a arquitetura usa."
+          ],
+          0,
+          "A janela máxima tolerável de perda de dados, medida em tempo."
+        ],
+        "practice": "CL12"
+      },
+      {
+        "id": "V17REL04",
+        "title": "Infrastructure Security: identidades, segmentação e backups",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17REL03"
+        ],
+        "intro": "Separe ambientes e identidades de execução, migração e entrega. Prefira credenciais de curta duração via federação quando suportado. Restrinja tráfego de entrada e saída por necessidade. Use segredo gerenciado, rotação, logs de acesso e revisão de privilégios. Conteúdo enviado por usuários merece isolamento. Estabeleça verificação de imagem, atualização de dependências e retenção segura de backup.",
+        "code": "Público: DNS, CDN e ingresso 443\nPrivado: API, worker, banco e buckets\nCI: federação OIDC com repo, branch e ambiente restritos\nBackup: permissão independente de produção e teste de restore",
+        "pitfalls": "Separar rede sem segregar identidade deixa movimentos indesejados no mesmo plano. Não publique segredos como variável de frontend. Break-glass exige auditoria e expiração. Patch deve ter plano de teste e rollback. Um WAF não substitui autorização por tenant.",
+        "exercise": "Desenhe uma matriz de identidades × operações permitidas e um diagrama de fluxos. Aplique dois testes negativos defensivos: API sem direito de alterar backup e usuário de tenant A sem leitura do tenant B.",
+        "evidence": "Entregue tabela de controles, evidências de recusa, rotação, proprietário e procedimento de recuperação sem expor credenciais.",
+        "q": "Qual identidade deve conseguir apagar os backups históricos?",
+        "a": "Somente uma identidade de administração estritamente autorizada e auditada, separada do runtime da API.",
+        "hypothesis": "Qual identidade deve conseguir apagar os backups históricos?",
+        "hint": "Separar rede sem segregar identidade deixa movimentos indesejados no mesmo plano. Não publique segredos como variável de frontend. Break-glass exige auditoria e expiração. Patch deve ter plano de teste e rollback. Um WAF não substitui autorização por tenant.",
+        "transfer": "Entregue tabela de controles, evidências de recusa, rotação, proprietário e procedimento de recuperação sem expor credenciais.",
+        "ref": "https://docs.github.com/en/actions/concepts/security/openid-connect",
+        "version": "IAM, OIDC, TLS e segurança da cadeia de entrega",
+        "sources": [],
+        "quiz": [
+          "V17REL04 · Qual identidade deve conseguir apagar os backups históricos?",
+          [
+            "Somente uma identidade de administração estritamente autorizada e auditada, separada do runtime da API.",
+            "A mesma role da API.",
+            "Qualquer job que execute o build frontend."
+          ],
+          0,
+          "Somente uma identidade de administração estritamente autorizada e auditada, separada do runtime da API."
+        ],
+        "practice": "CL13"
+      },
+      {
+        "id": "V17REL05",
+        "title": "CI/CD, deploy seguro e rollback comprovado",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17REL04"
+        ],
+        "intro": "Pipeline valida código, gera artefato uma vez e promove a mesma versão. Proteja ambiente, identidades e segredos. Faça smoke test de rota de negócio e rollout gradual onde útil. Migrações devem aceitar a aplicação anterior durante rollback quando possível; faça expansão de schema compatível antes da troca e remoção posterior.",
+        "code": "commit → lint/test → build por hash → staging → smoke test → deploy → validar SLO\nrollback: promover digest estável → verificar leitura/escrita e fila",
+        "pitfalls": "Rollback de aplicação não desfaz efeitos já produzidos no banco. Registrar um artefato sem testar a versão anterior não comprova retorno. Não compartilhe token permanente e amplo com todo job.",
+        "exercise": "Use o laboratório local de duas versões. Proponha workflow com artefato, aprovações condicionais e critério reversível. Simule versão que falha readiness e mostre que a estável segue disponível.",
+        "evidence": "Anexe saída do pipeline, versão antes/depois, caso que dispara rollback, teste de compatibilidade de schema e evidência final.",
+        "q": "Qual unidade deve ser promovida entre staging e produção?",
+        "a": "O mesmo artefato imutável já verificado, identificado por digest ou hash.",
+        "hypothesis": "Qual unidade deve ser promovida entre staging e produção?",
+        "hint": "Rollback de aplicação não desfaz efeitos já produzidos no banco. Registrar um artefato sem testar a versão anterior não comprova retorno. Não compartilhe token permanente e amplo com todo job.",
+        "transfer": "Anexe saída do pipeline, versão antes/depois, caso que dispara rollback, teste de compatibilidade de schema e evidência final.",
+        "ref": "https://docs.github.com/en/actions/use-cases-and-examples/deploying/deploying-with-github-actions",
+        "version": "GitHub Actions, imagens por digest e migração expand/contract",
+        "sources": [],
+        "quiz": [
+          "V17REL05 · Qual unidade deve ser promovida entre staging e produção?",
+          [
+            "O mesmo artefato imutável já verificado, identificado por digest ou hash.",
+            "Aplicação reconstruída com dependências diferentes.",
+            "Uma tag latest atualizada durante o deploy."
+          ],
+          0,
+          "O mesmo artefato imutável já verificado, identificado por digest ou hash."
+        ],
+        "practice": "CL13"
+      },
+      {
+        "id": "V17REL06",
+        "title": "Observabilidade e investigação de incidentes",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17REL05"
+        ],
+        "intro": "Defina SLO a partir da jornada. Use métricas para identificar erro e latência, traces para seguir uma requisição e logs com contexto controlado para explicar falhas. Correlacione deploy, fila, banco e frontend. Durante incidente, produza uma linha do tempo e compare hipóteses com evidências. Depois descreva causa raiz e ação de prevenção.",
+        "code": "cliente → trace do ingresso → span API → pool → query\nmonitore duração, taxa de erro, saturação e correlação por versão",
+        "pitfalls": "Evite tokens e objetos pessoais nos logs. Um identificador de requisição não é tag sensata para métricas de alta cardinalidade. Latência na API pode ser efeito de pool, CDN, DNS ou representação de payload. Diferencie a saída observada da hipótese.",
+        "exercise": "Escolha falha TLS ou saturação de pool. Faça injeção em laboratório, aplique três observações em ordem e identifique a causa. Formule updates para a equipe com evidência já verificada.",
+        "evidence": "Anexe sintomas, medida inicial, causa demonstrada, correção, nova medida e política de sinais.",
+        "q": "Qual sinal ajuda a distinguir tempo na API de tempo no banco?",
+        "a": "Trace com spans por etapa e medidas independentes de fila de conexão e consulta.",
+        "hypothesis": "Qual sinal ajuda a distinguir tempo na API de tempo no banco?",
+        "hint": "Evite tokens e objetos pessoais nos logs. Um identificador de requisição não é tag sensata para métricas de alta cardinalidade. Latência na API pode ser efeito de pool, CDN, DNS ou representação de payload. Diferencie a saída observada da hipótese.",
+        "transfer": "Anexe sintomas, medida inicial, causa demonstrada, correção, nova medida e política de sinais.",
+        "ref": "https://opentelemetry.io/docs/concepts/signals/",
+        "version": "OpenTelemetry: métricas, logs e traces",
+        "sources": [],
+        "quiz": [
+          "V17REL06 · Qual sinal ajuda a distinguir tempo na API de tempo no banco?",
+          [
+            "Trace com spans por etapa e medidas independentes de fila de conexão e consulta.",
+            "Contagem total de commits no mês.",
+            "O tamanho bruto de disco da VM."
+          ],
+          0,
+          "Trace com spans por etapa e medidas independentes de fila de conexão e consulta."
+        ],
+        "practice": "CL14"
+      },
+      {
+        "id": "V17REL07",
+        "title": "FinOps: compare arquiteturas com o mesmo tráfego",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17REL06"
+        ],
+        "intro": "Fixe região, moeda, período, tráfego de entrada e saída, requests, CPU-h/memória, cache hit, armazenamento, backups, logs e nível de disponibilidade. Construa cenários baixo, esperado e pico. Some itens fixos e variáveis, mínimos de cobrança, replicação, retenção e tempo de operação humana. Custos de tráfego e NAT podem superar compute em alguns cenários.",
+        "code": "Custo mensal = custos fixos + volume × tarifa por unidade + observabilidade + backups + operação estimada\nCompare custo por cliente ativo ou por operação de negócio.",
+        "pitfalls": "Free tier não é compromisso de custo futuro. Preços podem variar por região, plano, descontos e datas. Um cenário por provedor sem mesma disponibilidade e retenção não é comparação equivalente. Registre limites de alerta e gatilhos para mudar.",
+        "exercise": "Compare VPS, serviços gerenciados e edge com banco compatível. Use o simulador com entradas próprias e disponibilize o link das tabelas usadas. Calcule sensibilidade a tráfego e cache.",
+        "evidence": "Defenda a alternativa inicial, a segunda melhor e qual aumento de tráfego justificaria reavaliar. Guarde data, região e moeda da estimativa.",
+        "q": "Qual escolha serve como referência justa para comparar custos?",
+        "a": "Mesma carga, disponibilidade, retenção, região de referência e necessidades operacionais.",
+        "hypothesis": "Qual escolha serve como referência justa para comparar custos?",
+        "hint": "Free tier não é compromisso de custo futuro. Preços podem variar por região, plano, descontos e datas. Um cenário por provedor sem mesma disponibilidade e retenção não é comparação equivalente. Registre limites de alerta e gatilhos para mudar.",
+        "transfer": "Defenda a alternativa inicial, a segunda melhor e qual aumento de tráfego justificaria reavaliar. Guarde data, região e moeda da estimativa.",
+        "ref": "https://www.finops.org/framework/",
+        "version": "Preços oficiais na data da análise; valores fornecidos pelo estudante",
+        "sources": [],
+        "quiz": [
+          "V17REL07 · Qual escolha serve como referência justa para comparar custos?",
+          [
+            "Mesma carga, disponibilidade, retenção, região de referência e necessidades operacionais.",
+            "Sempre os serviços que têm o mesmo nome.",
+            "Somente a tarifa de CPU anunciada."
+          ],
+          0,
+          "Mesma carga, disponibilidade, retenção, região de referência e necessidades operacionais."
+        ],
+        "practice": "CL15"
+      },
+      {
+        "id": "V17REL08",
+        "title": "Projeto final: publique e defenda um SaaS completo",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V17REL07"
+        ],
+        "intro": "Implemente um SaaS de ordens com landing pública, interface Angular ou React, API NestJS ou .NET, PostgreSQL, bucket privado e login. Use domínio, HTTPS, autorização por tenant, observabilidade e HA coerente com o orçamento. Faça build, migração compatível, publicação e recuperação. Prove segurança com testes de contrato e cenários fictícios.",
+        "code": "1. ADR e orçamento → 2. ambiente local → 3. DNS/TLS → 4. publicação → 5. operação → 6. restauração e defesa",
+        "pitfalls": "O capstone exige evidências práticas e justificativa de tecnologias descartadas. Para comprovar publicação real, use conta e domínio autorizados e limites de custo conhecidos. O exercício local demonstra integração e pode ser apresentado como tal.",
+        "exercise": "Use os 15 laboratórios como critérios intermediários. Faça demo com criação de ordem, upload direto, acesso negado entre tenants, certificado, falha da réplica, rollback e restore. Documente tarefas em commits pequenos.",
+        "evidence": "Entregue diagrama, ADR, manifesto de versões, reteste após 7 dias com nova falha, tabela de custos, RPO/RTO, métricas e vídeo/registro de defesa.",
+        "q": "Qual evidência demonstra aptidão para operar a arquitetura além de publicar o SaaS?",
+        "a": "Testes de incidente, autorização, rollback e restore com medições e decisões justificadas.",
+        "hypothesis": "Qual evidência demonstra aptidão para operar a arquitetura além de publicar o SaaS?",
+        "hint": "O capstone exige evidências práticas e justificativa de tecnologias descartadas. Para comprovar publicação real, use conta e domínio autorizados e limites de custo conhecidos. O exercício local demonstra integração e pode ser apresentado como tal.",
+        "transfer": "Entregue diagrama, ADR, manifesto de versões, reteste após 7 dias com nova falha, tabela de custos, RPO/RTO, métricas e vídeo/registro de defesa.",
+        "ref": "https://12factor.net/",
+        "version": "Projeto guiado, primeiro local e depois cloud se autorizado",
+        "sources": [],
+        "quiz": [
+          "V17REL08 · Qual evidência demonstra aptidão para operar a arquitetura além de publicar o SaaS?",
+          [
+            "Testes de incidente, autorização, rollback e restore com medições e decisões justificadas.",
+            "Uma captura da homepage com cadeado HTTPS.",
+            "A contagem de tecnologias do diagrama."
+          ],
+          0,
+          "Testes de incidente, autorização, rollback e restore com medições e decisões justificadas."
+        ],
+        "practice": "CL15"
+      }
+    ]
+  }
+]

@@ -1,0 +1,363 @@
+{
+  "labs": [
+    {
+      "id": "CL01",
+      "title": "Landing page com domínio e HTTPS",
+      "kind": "Local testado + publicação opcional com conta/domínio",
+      "lesson": "V17RUN02",
+      "steps": [
+        "Rode o fluxo Linux local de TLS. Acesse HTTP, siga o Location e confira resposta HTTPS e cabeçalho de cache.",
+        "No desenho cloud, crie o projeto estático no provedor, publique o build, adicione o domínio, confirme o TXT/CNAME fornecido e aguarde emissão do certificado. Separe www e ápice.",
+        "Em domínio autorizado, teste IPv4/IPv6 conforme a configuração, cadeia do certificado, URL canônica e uma rota com erro."
+      ],
+      "commands": "node --test test/cloud-local.test.mjs\ncurl -I http://localhost:8080/\ncurl --cacert ca.pem -I https://localhost:8443/",
+      "evidence": "Status 308 no HTTP, certificado e cadeia válidos para o nome, status 200 no HTTPS e procedimento de retorno ao artefato anterior.",
+      "failure": "Se houver status 404, confira origem e artefato. Se a conexão falhar antes do HTTP, investigue DNS e TLS primeiro.",
+      "sim": "route"
+    },
+    {
+      "id": "CL02",
+      "title": "Publicação de React ou Angular",
+      "kind": "Fallback estático testado com fixture + build do framework proposto",
+      "lesson": "V17RUN02",
+      "steps": [
+        "Crie app com /orders/42 e asset com hash. Gere o build com npm ci e comando da versão do projeto. Inspecione outputPath e base URL.",
+        "Sirva o diretório gerado. Redirecione para index.html somente navegação da SPA. Em provedor autorizado, selecione diretório e teste fallback na regra nativa.",
+        "Faça deploy de próxima versão, teste aba antiga e restaure versão original quando um asset estiver faltando."
+      ],
+      "commands": "npm ci\nnpm run build\nnode --test test/cloud-local.test.mjs\n# nginx: location / { try_files $uri $uri/ /index.html; }",
+      "evidence": "Rota profunda funciona após reload, asset inexistente dá 404 e HTML pode revalidar após deploy.",
+      "failure": "Se CSS receber text/html, a regra do fallback capturou um asset. Compare Request URL e Content-Type na aba Network."
+    },
+    {
+      "id": "CL03",
+      "title": "Next.js com servidor",
+      "kind": "Receita local de integração; execute com projeto Next versionado",
+      "lesson": "V17RUN03",
+      "steps": [
+        "Use projeto Next com /marketing estática, /orders autenticada e /catalog com revalidação explícita. Registre versões de Node e Next.",
+        "Rode next build e next start. Use cookies distintos para dois perfis. Compare nova resposta após mutação e revalidação da rota pública.",
+        "Para hospedagem, configure build, runtime Node, porta, health e variáveis no provedor autorizado. Valide estratégia de cache com duas réplicas quando o cenário usar duas."
+      ],
+      "commands": "npm ci\nnpm run build\nnpm run start -- --hostname 127.0.0.1\ncurl -i http://127.0.0.1:3000/marketing",
+      "evidence": "Rotas mostram estratégias compatíveis com seus dados, nenhuma resposta privada cruza sessão e a publicação não depende de static export.",
+      "failure": "Se conteúdo ISR alternar entre versões, verifique cache por réplica e invalidação."
+    },
+    {
+      "id": "CL04",
+      "title": "API NestJS ou ASP.NET Core e worker",
+      "kind": "Fixture de health/roteamento testada + integração com framework proposta",
+      "lesson": "V17RUN05",
+      "steps": [
+        "Gere uma API com /health/live, /health/ready e POST /jobs rastreável. Configure Node LTS ou .NET do seu projeto e rode sem root em container.",
+        "Separe conexão do worker e da API. Use fila e deduplicação por chave do trabalho. Derrube a dependência e confira readiness e retry.",
+        "Em plataforma autorizada, use imagem por digest, identidade para secrets, exposição apenas no ingresso e rollback de revisão."
+      ],
+      "commands": "# NestJS: npm ci && npm run build && node dist/main.js\n# .NET: dotnet publish -c Release\nnode --test test/cloud-local.test.mjs",
+      "evidence": "Uma chamada real cria o job; retry duplicado não realiza efeito duplo. Liveness e readiness têm sentidos distintos.",
+      "failure": "Se o ingresso responde 502, confira porta/processo no container e readiness antes de rever DNS."
+    },
+    {
+      "id": "CL05",
+      "title": "PostgreSQL gerenciado: provisionamento e conexões",
+      "kind": "Receita com conta cloud; roteiro local equivalente",
+      "lesson": "V17DATA02",
+      "steps": [
+        "Escolha Neon, Supabase, RDS ou Cloud SQL. Revise preço, região, prazo e opções de rede. Crie projeto/banco apenas após autorização para despesas.",
+        "Separe migrador de app, configure conexão com verificação TLS de acordo com a CA e hostname do provedor e guarde segredo fora do código.",
+        "Conecte com psql, aplique schema, teste privilégios negativos e estabeleça pool. Documente restore e descarte de ambiente de laboratório."
+      ],
+      "commands": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -c 'select current_user, current_database()'\npsql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -c 'select count(*) from pg_stat_activity'",
+      "evidence": "TLS, identidade e política de rede verificados; app não executa migração administrativa. Pool limitado e teste de conexão durante pico.",
+      "failure": "Erro de DNS, TCP, TLS, credencial e limite de conexões dão evidências diferentes. Remova segredos de logs."
+    },
+    {
+      "id": "CL06",
+      "title": "Integração S3 e R2",
+      "kind": "Assinatura SDK testada localmente; envio real requer conta autorizada",
+      "lesson": "V17OBJ01",
+      "steps": [
+        "Configure dois adaptadores com AWS SDK. S3 usa endpoint padrão da região e identidade AWS. R2 usa endpoint de conta, region auto e token escopado.",
+        "Prepare buckets privados, lifecycle e CORS. Compare Put, Head e Get em objeto de teste com chave aleatória, sem reusar objeto existente.",
+        "Rode o teste do SDK offline. Para integração real, defina o ambiente e use CLI documentada em labs/cloud/README.md. Exclua recursos de teste conforme seu plano."
+      ],
+      "commands": "node --test test/cloud-storage.test.mjs\nnode labs/cloud/signed-put.mjs --help",
+      "evidence": "Método, host, headers e expiração conferidos. Qualquer upload real precisa ser rotulado com serviço, região, data e resultado.",
+      "failure": "SignatureDoesNotMatch pode ser método, endpoint, header, credencial ou relógio. Compare sem publicar a URL inteira."
+    },
+    {
+      "id": "CL07",
+      "title": "Upload direto, retomada e finalização",
+      "kind": "Assinatura PUT testada; multipart é projeto guiado",
+      "lesson": "V17OBJ02",
+      "steps": [
+        "Implemente intenção com tenant, chave gerada, TTL e quota. API assina; navegador envia diretamente ao armazenamento com os mesmos headers.",
+        "Finalize pelo servidor conferindo objeto real. Deixe privado até verificar tipo/tamanho. Para grande arquivo, implemente multipart individual por parte e registre ETags.",
+        "Simule link expirado, falha na parte 2 e duas finalizações. Limite concorrência e aborte multipart vencido."
+      ],
+      "commands": "node --test test/cloud-storage.test.mjs\n# Cloud sob autorização: veja labs/cloud/README.md para PUT experimental.",
+      "evidence": "A API só recebe metadados, bytes vão direto ao bucket, parte falha é retomada e finalização é única por uploadId.",
+      "failure": "Preflight bloqueado é diferente de uma assinatura inválida. Observe opções e resposta de PUT no Network."
+    },
+    {
+      "id": "CL08",
+      "title": "DNS, subdomínios e diagnóstico de rede",
+      "kind": "Simulação interativa + comandos opcionais para zona autorizada",
+      "lesson": "V17NET03",
+      "steps": [
+        "Preencha o mapa de registros para ápice, www, api e email. Defina qual nó atende DNS e qual termina TLS.",
+        "Simule propagação com TTL anterior e perda de consistência DNSSEC após troca de nameserver.",
+        "Em zona autorizada sem uso crítico, confira autoridade, TXT/CNAME e resposta com dig/nslookup. Mantenha rollback de NS e de DS coerente."
+      ],
+      "commands": "dig +short NS example.test\ndig @AUTORITATIVO api.example.test A\nnslookup -type=TXT _dmarc.example.test",
+      "evidence": "Segue cadeia autoridade → recursivo → IP → proxy. Indica camada de erro antes de alterar registros.",
+      "failure": "SERVFAIL não é NXDOMAIN. Compare validação e delegação antes de apagar registros.",
+      "sim": "route"
+    },
+    {
+      "id": "CL09",
+      "title": "TLS, ACME e troca de certificado",
+      "kind": "Certificados locais testados + ACME guiado com ambiente autorizado",
+      "lesson": "V17TLS01",
+      "steps": [
+        "Execute o teste local que gera CA e dois certificados localhost em diretório temporário. Rode openssl s_client e confira SAN, emissor e verificação.",
+        "Troque o contexto TLS sem depender de certificado público e comprove mudança de serial. Para um domínio controlado, escolha ACME staging, HTTP-01 ou DNS-01 e programe renovação.",
+        "Verifique saúde, alarme de expiração e política de recarga e rollback."
+      ],
+      "commands": "node --test test/cloud-local.test.mjs\nopenssl s_client -connect localhost:8443 -servername localhost -verify_hostname localhost </dev/null\n# VPS elegível após configurar Certbot: certbot renew --dry-run",
+      "evidence": "TLS 1.3 validado localmente, troca observada pelo cliente e procedimento ACME documentado.",
+      "failure": "Certificado novo no disco não garante servidor usando o contexto novo.",
+      "sim": "route"
+    },
+    {
+      "id": "CL10",
+      "title": "Diagnostique certificado inválido e loop HTTPS",
+      "kind": "Falha local testada + simulação de borda",
+      "lesson": "V17TLS03",
+      "steps": [
+        "Reproduza nome incorreto e falta de confiança na CA local no teste. Identifique a diferença entre falha de handshake e status HTTP.",
+        "No simulador altere DNS, certificado e configuração de origem. Explique por que modo Flexible com redirect na origem gera loop.",
+        "Em origem autorizada, compare curl -I/-L, s_client, DNS e cadeias de redirects no DevTools. Corrija uma camada por vez."
+      ],
+      "commands": "node --test test/cloud-local.test.mjs\ncurl -IL --max-redirs 5 https://app.example.test/\nopenssl s_client -connect localhost:8443 -servername localhost -showcerts </dev/null",
+      "evidence": "Causa comprovada com estágio, hipótese descartada e solução que mantém validação TLS.",
+      "failure": "Um status 502 sugere já ter recebido HTTP de um intermediário; confirme a origem e o salto que falhou.",
+      "sim": "route"
+    },
+    {
+      "id": "CL11",
+      "title": "Escala horizontal com balanceamento",
+      "kind": "Proxy e réplicas locais testados + simulador de orçamento",
+      "lesson": "V17REL01",
+      "steps": [
+        "Inicie duas instâncias e um proxy local. Observe alternância e retire uma indisponível por readiness. Não use sessão em memória para um estado que precisa sobreviver.",
+        "No simulador configure reserva, outros pools, réplicas e temporárias de deploy. Verifique o limite mesmo com folga de CPU.",
+        "Compare carga antes/depois com taxa e p95. Registre adesão a orçamento e o gatilho para aplicar backpressure."
+      ],
+      "commands": "node --test test/cloud-local.test.mjs",
+      "evidence": "Balanceamento observado, réplicas sem readiness retiradas, orçamento de pools e hipótese de gargalo documentados.",
+      "failure": "Se DB aguarda conexões, mais réplicas podem agravar o problema.",
+      "sim": "scale"
+    },
+    {
+      "id": "CL12",
+      "title": "Backup e restauração isolada",
+      "kind": "Exercício local com Docker Compose/PostgreSQL não executado nesta entrega",
+      "lesson": "V17REL03",
+      "steps": [
+        "Inicie o PostgreSQL de laboratório em Docker Compose, grabe massa fictícia e documente o horário.",
+        "Faça dump custom, crie base de recuperação com nome distinto e rode pg_restore. Confira registros, FK, dono, versões e tempo.",
+        "Simule perda conhecida de dados entre dump e incidente. Calcule RPO e RTO observados antes de decidir frequência."
+      ],
+      "commands": "sh labs/cloud/postgres-drill.sh",
+      "evidence": "Restore em base separada, integridade conferida por consulta e janela de perda estimada.",
+      "failure": "Dump bem-sucedido sem restore e smoke test de aplicação deixa lacunas de acesso e integridade."
+    },
+    {
+      "id": "CL13",
+      "title": "CI/CD com publicação e rollback",
+      "kind": "Rollback local testado; publicação cloud exige ambiente autorizado",
+      "lesson": "V17REL05",
+      "steps": [
+        "Associe cada candidato a uma revisão imutável. Rode CI, teste health real e rota de negócio. Use o workflow da Academy como referência de build e artefato.",
+        "Simule revisão com falha e confirme que a anterior recebe tráfego. Faça rollback da revisão saudável para a anterior explicitamente.",
+        "Para nuvem, ajuste permissões mínimas, federação, armazenamento de logs e regras de migração compatível."
+      ],
+      "commands": "node --test test/cloud-local.test.mjs\n# validar em staging antes de promover um digest",
+      "evidence": "Artefato identificado, versão rejeitada, versão ativa anterior comprovada e teste de schema/rollback planejado.",
+      "failure": "Se o schema novo já removeu coluna necessária, rollback só do binário não recupera o serviço.",
+      "sim": "scale"
+    },
+    {
+      "id": "CL14",
+      "title": "Monitoramento e investigação de incidentes",
+      "kind": "Incidente local guiado e simulador por camada",
+      "lesson": "V17REL06",
+      "steps": [
+        "Selecione falha de origem, TLS ou saturação de conexões. Registre ponto de partida e hipótese.",
+        "Correlacione ID de requisição, sintomas e revisão. Prove qual camada falhou com pelo menos dois sinais, como status do proxy e health da origem.",
+        "Restaure a condição saudável e escreva linha do tempo, impacto, causa e ação verificável."
+      ],
+      "commands": "node --test test/cloud-local.test.mjs\ncurl -sv https://app.example.test/\n# use logs/trace do próprio ambiente de laboratório",
+      "evidence": "Causa com evidências, retorno de serviço, medida antes/depois e reteste sem consultar passos.",
+      "failure": "Uma queda de UI não é automaticamente erro de backend, rede ou framework.",
+      "sim": "route"
+    },
+    {
+      "id": "CL15",
+      "title": "Comparação de arquiteturas e FinOps",
+      "kind": "Simulação interativa com tarifas inseridas pelo estudante",
+      "lesson": "V17REL07",
+      "steps": [
+        "Fixe carga, região, moeda, disponibilidade e retenção. Obtenha tarifas em fontes oficiais e salve data/links em sua planilha.",
+        "Calcule VPS, containers gerenciados e edge com banco, storage, rede, logs, backups e operação. Inclua chamadas ao object storage.",
+        "Varie cache hit, tráfego e concorrência. Decida o menor desenho que atende o requisito e o ponto de reavaliação."
+      ],
+      "commands": "Custo total = fixo + volume × tarifa variável + componentes omitidos no modelo simplificado.",
+      "evidence": "Três cenários equivalentes, preços rastreáveis, intervalo de incerteza e escolha justificada.",
+      "failure": "O modelo do simulador é simplificado. Inclua mínimos de cobrança, roteamento, jobs e custo humano separadamente.",
+      "sim": "cost"
+    }
+  ],
+  "paths": [
+    {
+      "id": "frontend",
+      "title": "Especialização Frontend",
+      "description": "Comece por JavaScript e plataforma Web. Depois evolua TypeScript, React, Angular/RxJS e Next.js e defenda decisões de arquitetura com evidências.",
+      "modules": [
+        {
+          "title": "JavaScript: linguagem e runtime",
+          "pinned": [
+            "JS01",
+            "JS07",
+            "JS08",
+            "JS09"
+          ],
+          "prefix": "V17JS",
+          "exit": "Explique ordem da fila, igualdade, reatividade, ciclo de vida e cancelamento. Reproduza um bug sem framework."
+        },
+        {
+          "title": "Plataforma Web",
+          "pinned": [
+            "WEB05"
+          ],
+          "prefix": "V17WEB",
+          "exit": "Construa interface acessível, encontre falha de rede e diferencie renderização, cache e persistência."
+        },
+        {
+          "title": "TypeScript de produção",
+          "pinned": [
+            "V16TS01",
+            "V16TS02",
+            "C11A08"
+          ],
+          "prefix": "V17TS",
+          "exit": "Compile strict, valide entradas externas e prove estados, inferência e compatibilidade de tipos."
+        },
+        {
+          "title": "React",
+          "pinned": [
+            "RM01",
+            "RM02",
+            "RH01",
+            "RH09",
+            "RH13",
+            "RA01",
+            "RS01",
+            "RQ09"
+          ],
+          "prefix": "V17RE",
+          "exit": "Migre um fluxo legado, explique render/commit, teste concorrência e diagnostique renderizações."
+        },
+        {
+          "title": "Angular e RxJS",
+          "pinned": [
+            "AG01",
+            "AC01",
+            "AS01",
+            "AF01",
+            "RXM01",
+            "RXC02",
+            "RXP01",
+            "V16NG01",
+            "V16NG02"
+          ],
+          "prefix": "V17NG",
+          "exit": "Migre um fluxo Angular 13 para o recorte Angular 21, preserve deltas e faça perfil do painel de 10 mil cards."
+        },
+        {
+          "title": "Next.js",
+          "pinned": [
+            "N8A01",
+            "N8C01",
+            "N8D01",
+            "N8E01",
+            "N8G01"
+          ],
+          "prefix": "V17NX",
+          "exit": "Defenda renderização e cache por rota. Prove autoria de sessão e isolamento com dois usuários."
+        },
+        {
+          "title": "Qualidade, performance e liderança técnica",
+          "pinned": [
+            "P9A01",
+            "P9E01",
+            "D10A01",
+            "V16AG01",
+            "V16MCP01",
+            "V16AI01"
+          ],
+          "prefix": "V17FQ",
+          "exit": "Apresente três projetos com decisão, trace, incidente, teste de acessibilidade e reteste após sete dias."
+        }
+      ]
+    },
+    {
+      "id": "cloud",
+      "title": "Especialização Cloud Engineering",
+      "description": "Siga do Linux à publicação, segurança e operação. Conecte o projeto de frontend ao SaaS publicado.",
+      "modules": [
+        {
+          "title": "Linux, rede, domínio e DNS",
+          "prefix": "V17NET",
+          "exit": "Comprove autoridade, resolução, rota, porta e identidade. Monte zona com subdomínios e email."
+        },
+        {
+          "title": "HTTPS e Infrastructure Security",
+          "prefix": "V17TLS",
+          "exit": "Configure redirect, confiança e renovação. Diagnostique um erro de certificado e um loop."
+        },
+        {
+          "title": "Hosting, containers e serverless",
+          "prefix": "V17RUN",
+          "exit": "Publique uma SPA e uma API em recorte local. Compare VM, plataforma gerenciada e Kubernetes."
+        },
+        {
+          "title": "Banco, cache e mensageria",
+          "prefix": "V17DATA",
+          "exit": "Explique contratos de entrega e reconexão, restrinja rede e configure orçamento de pool."
+        },
+        {
+          "title": "Object Storage, uploads e CDN",
+          "prefix": "V17OBJ",
+          "exit": "Prove envio direto, isolamento, expiração de URL, retenção e custo em cenários comparáveis."
+        },
+        {
+          "title": "Playbooks AWS, Azure, GCP, Cloudflare, Vercel, Neon, Supabase e VPS",
+          "prefix": "V17PRO",
+          "exit": "Compare topologias e configure um plano de publicação por provedor com verificação e limite de custo."
+        },
+        {
+          "title": "Infrastructure Security",
+          "prefix": "V17SEC",
+          "exit": "Comprove menor privilégio, rotação de segredos, controles do pipeline e contenção do incidente fictício."
+        },
+        {
+          "title": "Escala, segurança, confiabilidade e SaaS",
+          "prefix": "V17REL",
+          "exit": "Demonstre gargalo, alta disponibilidade, rollback, restore, custos e defenda o menor desenho."
+        }
+      ]
+    }
+  ]
+}

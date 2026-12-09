@@ -1,5 +1,12 @@
 # Changelog
 
+## V17
+
+- Duas trilhas ordenadas e revisões filtradas. Frontend é o percurso principal, com 72 aulas selecionadas entre material anterior e novo. Cloud Engineering tem 49 aulas de rede, DNS, TLS, hosting, dados, storage, segurança, confiabilidade e operação.
+- 85 aulas novas, 85 perguntas abertas e 85 questões objetivas. Cada aula nova inclui fonte oficial, recorte de versão, hipótese, exercício, evidência e sequência de defesa.
+- 15 roteiros de Cloud, três simulações e laboratórios em Node/OpenSSL e PostgreSQL. Assinatura S3/R2 pelo SDK oficial e opção de integração externa autorizada.
+- Projeto final com etapas, critérios de passagem, justificativa de escopo e reteste após intervalo.
+
 ## V16
 
 - Nova página inicial, catálogo com busca sem acentos e sinônimos, filtros, leitura focada, índice por aula e diagnóstico rápido em cinco percursos.

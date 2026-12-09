@@ -1,0 +1,95 @@
+function moduleLessons(module) {
+  return [...new Set([
+    ...(module.pinned ?? []),
+    ...lessons.filter(({ id }) => id.startsWith(module.prefix) && /^\d+$/.test(id.slice(module.prefix.length))).map(({ id }) => id),
+  ])].map((id) => byId[id]);
+}
+
+function renderPath(id) {
+  const path = ACADEMY_PRACTICE.paths.find((item) => item.id === id);
+  const units = path.modules.map(moduleLessons);
+  const curriculum = units.flat();
+  const next = curriculum.find((lesson) => !state.done[lesson.id]) ?? curriculum.at(-1);
+  const done = curriculum.filter((lesson) => state.done[lesson.id]).length;
+  const total = curriculum.length;
+  const pending = curriculum.filter((lesson) => (state.done[lesson.id] || state.review[lesson.id]) && due(lesson)).length;
+  $('#main').innerHTML = `<section class="study-hero">
+    <h1>${esc(path.title)}</h1><p>${esc(path.description)}</p>
+    <div class="row">
+      <button class="primary" data-lesson="${esc(next.id)}">Próxima aula sugerida</button>
+      <button data-page="${id}review">Revisões do percurso (${pending})</button>
+      ${id === 'cloud' ? '<button data-page="cloudlabs">Praticar com os laboratórios</button>' : ''}
+    </div>
+    <p>${esc(next.title)}</p><p>${done} de ${total} aulas marcadas como concluídas</p>
+  </section><section class="study-section">
+    <h2>Ordem de estudo e critérios de passagem</h2>
+    <ol class="path-units">${path.modules.map((module, index) => {
+      const courses = units[index];
+      return `<li><details class="catalog-track" ${courses.includes(next) ? 'open' : ''}>
+        <summary><strong>${esc(module.title)}</strong> <small>${courses.length} aulas</small></summary>
+        <p>${esc(module.exit)}</p><ul>${courses.map((lesson) => `
+          <li><button data-lesson="${esc(lesson.id)}">${state.done[lesson.id] ? '✓ ' : ''}${esc(lesson.title)}</button></li>
+        `).join('')}</ul>
+      </details></li>`;
+    }).join('')}</ol>
+    <h2>Como demonstrar domínio</h2>
+    <p>Antes de ler, escreva sua hipótese. Em seguida, execute o exemplo, mude uma condição e reproduza uma falha. Registre código, resultados e explicação no caderno. Volte para as revisões pendentes e defenda uma variação inédita após sete dias.</p>
+    ${studyLinks([['exam15','Prova por área'],['interview','Entrevista por trilha'],['mastery15','Central de evidências']])}
+  </section>`;
+}
+
+function renderPathReview(id) {
+  const path = ACADEMY_PRACTICE.paths.find((item) => item.id === id);
+  reviewPage(path.modules.flatMap(moduleLessons));
+}
+
+function renderCloudLabs() {
+  $('#main').innerHTML = `<section class="study-hero"><h1>Laboratórios de Cloud Engineering</h1>
+    <p>O modo de execução de cada atividade está junto ao roteiro. Os comandos dos exercícios locais acompanham o repositório e o artefato de laboratório.</p>
+    <div class="row"><button data-page="cloudpath">Abrir a trilha</button><button data-lesson="V17REL08">Projeto final SaaS</button></div>
+  </section><ol class="path-units">${ACADEMY_PRACTICE.labs.map(({ id, title, kind }) => `
+    <li><button data-cloud-lab="${esc(id)}"><strong>${esc(title)}</strong><small>${esc(kind)}</small></button></li>
+  `).join('')}</ol>`;
+}
+
+function renderCloudLab(lab) {
+  $('#cloudLabDetail')?.remove();
+  $('#main').insertAdjacentHTML('beforeend', `<section class="section" id="cloudLabDetail" tabindex="-1">
+    <h2>${esc(lab.title)}</h2><p class="muted">${esc(lab.kind)}</p>
+    <ol>${lab.steps.map((step) => `<li>${esc(step)}</li>`).join('')}</ol>
+    <pre><code>${esc(lab.commands)}</code></pre>
+    <p><strong>Evidência esperada</strong> ${esc(lab.evidence)}</p>
+    <p><strong>Se falhar</strong> ${esc(lab.failure)}</p>
+    <button data-lesson="${esc(lab.lesson)}">Abrir aula relacionada</button>
+    <div id="cloudSimulator"></div>
+  </section>`);
+  const detail = $('#cloudLabDetail');
+  if (lab.sim) mountCloudSimulator(lab.sim, $('#cloudSimulator'));
+  detail.focus();
+  detail.scrollIntoView({ block: 'start' });
+}
+
+function pathLessonDetails(lesson) {
+  if (!lesson.version) return '';
+  const lab = ACADEMY_PRACTICE.labs.find(({ id }) => id === lesson.practice);
+  const furtherReading = (lesson.sources ?? []).map((url) => `<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(new URL(url).hostname)}</a></li>`).join('');
+  return section('Versão, prática e defesa', `
+    <p><strong>Recorte</strong> ${esc(lesson.version)}</p>
+    <p><strong>Evidência para demonstrar</strong> ${esc(lesson.evidence)}</p>
+    <ol>
+      <li><strong>Explique</strong> ${esc(lesson.q)}</li>
+      <li><strong>Diagnostique</strong> Reproduza uma falha deste exercício e identifique o primeiro sinal que localiza o problema.</li>
+      <li><strong>Defenda</strong> Apresente duas alternativas, o requisito que determinou a escolha e um gatilho para mudá-la.</li>
+    </ol>
+    ${lab ? `<p><button data-cloud-lab="${esc(lab.id)}">Praticar: ${esc(lab.title)}</button></p><p class="muted">${esc(lab.kind)}</p>` : ''}
+    ${furtherReading ? `<ul>${furtherReading}</ul>` : ''}`);
+}
+
+document.addEventListener('click', (event) => {
+  const id = event.target.closest('[data-cloud-lab]')?.dataset.cloudLab;
+  if (!id) return;
+  const lab = ACADEMY_PRACTICE.labs.find((item) => item.id === id);
+  if (!lab) return;
+  if (active !== 'cloudlabs') navigate('cloudlabs');
+  renderCloudLab(lab);
+});

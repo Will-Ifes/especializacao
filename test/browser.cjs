@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 
 const root = path.join(__dirname, '..');
 const original = pathToFileURL(path.join(root, 'baseline/Software_Engineering_Academy_V15.html')).href;
-const release = pathToFileURL(path.join(root, 'dist/Software_Engineering_Academy_V16.html')).href;
+const release = pathToFileURL(path.join(root, 'dist/Software_Engineering_Academy_V17.html')).href;
 const screenshots = path.join(root, 'dist', 'screenshots');
 
 async function noOverflow(page) {
@@ -52,7 +52,7 @@ async function run() {
     await page.locator('.topnav [data-page=home]').click();
     await page.getByRole('heading', { name: 'Engenharia de software do código à produção' }).waitFor();
     await page.locator('#toast').waitFor({ state: 'hidden' });
-    await page.screenshot({ path: path.join(screenshots, 'V16_desktop.png') });
+    await page.screenshot({ path: path.join(screenshots, 'V17_desktop.png') });
     const audits = {};
     async function audit(name) {
       await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
@@ -64,6 +64,43 @@ async function run() {
       })));
     }
     await audit('inicio-dark');
+    await page.locator('#main [data-page=frontendpath]').click();
+    await page.getByRole('heading', { name: 'Especialização Frontend', exact: true }).waitFor();
+    const unitTitles = await page.locator('.path-units summary strong').allTextContents();
+    assert.equal(unitTitles[0], 'JavaScript: linguagem e runtime');
+    assert.ok(unitTitles.includes('Angular e RxJS'));
+    assert.ok(unitTitles.includes('Next.js'));
+    await page.locator('.path-units [data-lesson=V17JS01]').click();
+    await page.getByRole('heading', { name: 'Versão, prática e defesa' }).waitFor();
+    await page.locator('.topnav [data-page=home]').click();
+    await page.locator('#main [data-page=cloudpath]').click();
+    await page.getByRole('heading', { name: 'Especialização Cloud Engineering', exact: true }).waitFor();
+    await page.locator('#main [data-page=cloudreview]').click();
+    await page.getByRole('heading', { name: 'Revisão espaçada', exact: true }).waitFor();
+    await page.locator('.topnav [data-page=home]').click();
+    await page.locator('#main [data-page=cloudlabs]').click();
+    assert.equal(await page.locator('.path-units [data-cloud-lab]').count(), 15);
+    await page.locator('[data-cloud-lab=CL10]').click();
+    await page.locator('#cloudSimulator [name=mode]').selectOption('flexible');
+    await page.locator('#cloudSimulator button[type=submit]').click();
+    await page.locator('#cloudSimulator [role=status]').getByText(/Loop/).waitFor();
+    await page.locator('#cloudSimulator [name=mode]').selectOption('strict');
+    await page.locator('#cloudSimulator [name=tls]').uncheck();
+    await page.locator('#cloudSimulator button[type=submit]').click();
+    await page.locator('#cloudSimulator [role=status]').getByText(/Certificado/).waitFor();
+    await audit('lab-cloud');
+    await page.screenshot({ path: path.join(screenshots, 'V17_cloud_lab.png') });
+    await page.locator('[data-cloud-lab=CL11]').click();
+    await page.locator('#cloudSimulator [role=status]').getByText(/Excede/).waitFor();
+    await page.locator('#cloudSimulator [name=replicas]').fill('5');
+    await page.locator('#cloudSimulator button[type=submit]').click();
+    await page.locator('#cloudSimulator [role=status]').getByText(/Cabe/).waitFor();
+    await page.locator('[data-cloud-lab=CL15]').click();
+    await page.locator('#cloudSimulator [name=fixed]').fill('10');
+    await page.locator('#cloudSimulator button[type=submit]').click();
+    await page.locator('#cloudSimulator [role=status]').getByText(/Total simplificado: 10/).waitFor();
+    await page.locator('.topnav [data-page=home]').click();
+
     await page.locator('#main [data-page=diagnostic]').click();
     await page.locator('#diagnosticPath').selectOption('1');
     await page.locator('#diagnosticForm input[value="1"]').check();
@@ -78,7 +115,7 @@ async function run() {
       await page.setViewportSize({ width, height: 900 });
       await page.locator('.topnav [data-page=home]').click();
       await noOverflow(page);
-      if (width === 390) await page.screenshot({ path: path.join(screenshots, 'V16_mobile.png') });
+      if (width === 390) await page.screenshot({ path: path.join(screenshots, 'V17_mobile.png') });
       await page.locator('.topnav [data-page=catalog]').click();
       await page.locator('#catalogSearch').fill('observabilidade angular');
       await page.getByRole('button', { name: 'Entrevista Angular: observabilidade do erro ao diagnóstico', exact: true }).last().waitFor();
@@ -90,7 +127,7 @@ async function run() {
       await noOverflow(page);
     }
     await audit('aula-dark');
-    await page.screenshot({ path: path.join(screenshots, 'V16_aula_desktop.png') });
+    await page.screenshot({ path: path.join(screenshots, 'V17_aula_desktop.png') });
     await page.locator('#themeBtn').click();
     await audit('aula-light');
     await page.locator('#themeBtn').click();
@@ -133,9 +170,9 @@ async function run() {
       return { samples: results.length, p50Ms: results[Math.ceil(results.length * 0.5) - 1],
         p95Ms: results[Math.ceil(results.length * 0.95) - 1] };
     });
-    await writeFile(path.join(root, 'dist', 'Busca_V16.json'), JSON.stringify(searchMetrics, null, 2) + '\n');
+    await writeFile(path.join(root, 'dist', 'Busca_V17.json'), JSON.stringify(searchMetrics, null, 2) + '\n');
     assert.deepEqual(uncaught, []);
-    await writeFile(path.join(root, 'dist', 'Axe_V16.json'), JSON.stringify(audits, null, 2) + '\n');
+    await writeFile(path.join(root, 'dist', 'Axe_V17.json'), JSON.stringify(audits, null, 2) + '\n');
     assert.deepEqual(Object.values(audits).flat(), [], JSON.stringify(audits));
     console.log('Chromium offline: 5 larguras, busca, filtros, backup exportado pela V15, estudo, teclado e laboratório.');
   } finally {
