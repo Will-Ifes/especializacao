@@ -1,0 +1,35 @@
+# Software Engineering Academy
+
+Academia offline em português brasileiro para aprofundar desenvolvimento de software, praticar diagnóstico e documentar evidências de engenharia.
+
+## Estudar
+
+Abra `dist/Software_Engineering_Academy_V16.html` no navegador. A edição pronta não depende de servidor, instalação, conta ou acesso à internet. Links de referência exigem internet. No GitHub, baixe o HTML nos artefatos de uma execução concluída do workflow Academy CI ou gere o arquivo com o build abaixo. Os pacotes de laboratório ficam em `labs/`.
+
+Use **Explorar** para buscar por assunto, escola ou nível. Em **Início**, escolha um percurso ou faça o diagnóstico rápido. Em **Revisão**, retome as perguntas com data de estudo vencida. Use **Dados** para backup e referências.
+
+Para levar progresso da V15 à V16, exporte o JSON em **Referências e progresso** da V15 e importe em **Dados** da V16. O navegador pode vincular o armazenamento a cada caminho de arquivo. Confira uma anotação após importar e guarde a cópia exportada. Consulte [Recuperação](docs/RECOVERY.md).
+
+## Desenvolver
+
+Pré-requisitos do projeto: Node 22 ou posterior, Python 3.10 ou posterior e npm. O build HTML usa apenas Python e Node.
+
+```sh
+npm ci
+npm run build
+npm test
+npx playwright install chromium
+npm run test:browser
+```
+
+O build produz o HTML, a auditoria JSON e o inventário CSV em `dist/`. Os testes de navegador também geram capturas e relatórios no mesmo diretório. Se usar outro binário Chromium, defina `ACADEMY_CHROMIUM` com o caminho dele. O laboratório MCP local roda com `node labs/mcp/client.mjs V16MCP01`.
+
+O repositório mantém o HTML V15 byte a byte em `baseline/`, os pacotes V6 a V15 em `labs/`, o conteúdo V16 em `content/` e os estilos e a experiência novos em `src/`.
+
+- [Arquitetura](ARCHITECTURE.md)
+- [Matriz e auditoria curricular](docs/CURRICULUM_MATRIX.md)
+- [Relatório de QA](docs/QA_REPORT.md)
+- [Fontes](docs/SOURCE_REGISTER.md)
+- [Padrão editorial](docs/CONTENT_STANDARD.md)
+- [Changelog](CHANGELOG.md)
+- [Roadmap](ROADMAP.md)

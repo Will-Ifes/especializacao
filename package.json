@@ -1,0 +1,18 @@
+{
+  "name": "software-engineering-academy",
+  "private": true,
+  "version": "16.0.0",
+  "scripts": {
+    "build": "python3 tools/build.py",
+    "test": "node --test test/*.test.mjs labs/v15/core.test.mjs",
+    "test:browser": "node test/browser.cjs"
+  },
+  "engines": { "node": ">=22" },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "axe-core": "4.14.1",
+    "playwright": "1.62.1",
+    "rxjs": "7.8.2",
+    "typescript": "5.9.3"
+  }
+}

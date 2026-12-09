@@ -1,0 +1,411 @@
+[
+  {
+    "title": "TypeScript Mastery · Contratos de entrada",
+    "school": "Frontend",
+    "area": 0,
+    "desc": "Validação em execução, tipos de domínio e estados impossíveis.",
+    "lessons": [
+      {
+        "id": "V16TS01",
+        "title": "Da resposta HTTP ao tipo de domínio",
+        "level": "intermediate",
+        "lang": "ts",
+        "requires": [
+          "JS01",
+          "C11A08"
+        ],
+        "intro": "Uma API de oficina devolve o identificador e o total de uma ordem. A resposta pode vir de uma versão anterior do servidor. Trate o JSON como unknown. Use testes do JavaScript para provar a estrutura em execução e faça o TypeScript estreitar o tipo a partir dessas verificações. Valide inteiros seguros em centavos e rejeite identificadores vazios antes de entregar o objeto ao domínio.",
+        "code": "type Ordem = { id: string; totalCentavos: number };\n\nfunction lerOrdem(raw: unknown): Ordem {\n  if (typeof raw !== 'object' || raw === null ||\n      !('id' in raw) || !('totalCentavos' in raw)) {\n    throw new TypeError('Resposta da ordem inválida');\n  }\n  const { id, totalCentavos } = raw;\n  if (typeof id !== 'string' || id.trim() === '' ||\n      typeof totalCentavos !== 'number' ||\n      !Number.isSafeInteger(totalCentavos) || totalCentavos < 0) {\n    throw new TypeError('Campos da ordem inválidos');\n  }\n  return { id, totalCentavos };\n}",
+        "pitfalls": "Uma asserção as Ordem desaparece na compilação. Number('') resulta em zero, então converter cedo pode mascarar um campo ausente. O exemplo valida uma forma estrutural, mas uma relação entre campos, como ordem cancelada e saldo a estornar, pertence às regras de domínio.",
+        "exercise": "Sem IA, escreva testes para um objeto válido com total zero, null, string numérica, total fracionário, negativo e acima de MAX_SAFE_INTEGER. Em seguida adapte a função para receber uma lista e indique o índice inválido ao operador. Explique se a atualização deveria aceitar registros válidos de um lote parcialmente inválido.",
+        "q": "O backend passou a devolver totalCentavos como string. Por que o build continua passando com as Ordem, e onde a falha deve aparecer?",
+        "a": "A asserção orienta o compilador, sem inspecionar a resposta em execução. O parser na fronteira deve rejeitar a string antes de criar a entidade. Um teste de contrato com payload realista cobre essa regressão.",
+        "hypothesis": "Preveja o resultado para 0, '0', null e 2 ** 53 antes de rodar os testes.",
+        "hint": "Prove separadamente presença do campo, tipo primitivo e restrição de valor.",
+        "transfer": "Um endpoint novo envia dinheiro em decimal textual. Defina um parser que preserve o valor e documente a política para mais de duas casas decimais.",
+        "ref": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html",
+        "quiz": [
+          "Qual entrada o parser aceita?",
+          [
+            "{ id: 'os-1', totalCentavos: 0 }",
+            "{ id: 'os-1', totalCentavos: '0' }",
+            "{ id: '', totalCentavos: 0 }",
+            "{ id: 'os-1', totalCentavos: 1.5 }"
+          ],
+          0,
+          "Zero é um inteiro seguro e o identificador contém texto. A string, o identificador vazio e a fração falham em verificações distintas."
+        ]
+      },
+      {
+        "id": "V16TS02",
+        "title": "Uniões discriminadas e estados de tela exaustivos",
+        "level": "advanced",
+        "lang": "ts",
+        "requires": [
+          "V16TS01"
+        ],
+        "intro": "Uma busca de ordens começa ociosa, entra em carregamento e termina com resultados ou falha. Modele essas alternativas como uma união discriminada. O campo status identifica a variante e o TypeScript passa a saber quais dados existem em cada ramo. Quando a equipe adicionar uma variante, a atribuição a never sinaliza que a apresentação ainda precisa de uma decisão.",
+        "code": "type Busca<T> =\n  | { status: 'ociosa' }\n  | { status: 'carregando' }\n  | { status: 'pronta'; dados: readonly T[] }\n  | { status: 'falhou'; mensagem: string };\n\nfunction rotulo<T>(estado: Busca<T>): string {\n  switch (estado.status) {\n    case 'ociosa': return 'Busque uma ordem';\n    case 'carregando': return 'Buscando ordens…';\n    case 'pronta': return estado.dados.length ? 'Ordens encontradas' : 'Sem resultados';\n    case 'falhou': return estado.mensagem;\n    default: {\n      const inesperado: never = estado;\n      throw new TypeError('Estado desconhecido: ' + JSON.stringify(inesperado));\n    }\n  }\n}",
+        "pitfalls": "A união impede combinações inválidas em código tipado, como sucesso simultâneo com falha. Ela não controla ordem de requisições remotas. Uma resposta antiga ainda pode sobrescrever o filtro novo. Cancele quando possível e confira o identificador vigente antes de aplicar o retorno.",
+        "exercise": "Adicione a variante atualizando com dados anteriores, corrija a falha da compilação e escreva um teste que prove que uma resposta obsoleta não atualiza o estado. Compare as mensagens de vazio, falha inicial e falha durante atualização.",
+        "q": "Depois de adicionar status atualizando sem um novo case, por que a atribuição a never falha?",
+        "a": "Após os cases existentes, a variante atualizando ainda é possível. O tipo residual deixou de ser never. A falha força uma decisão sobre a apresentação e pode revelar testes de estado ausentes.",
+        "hypothesis": "Imagine que o caso pronta seja removido. Qual campo o compilador ainda sabe que existe no ramo default?",
+        "hint": "Liste as variantes restantes depois que cada case retorna.",
+        "transfer": "Modele a tela de envio de formulário com erros por campo e falha geral, preservando dados digitados para uma nova tentativa.",
+        "ref": "https://www.typescriptlang.org/docs/handbook/unions-and-intersections.html",
+        "quiz": [
+          "O que o caso never verifica?",
+          [
+            "A exaustividade das variantes tipadas",
+            "A validade de todo JSON recebido",
+            "A ordem das respostas HTTP",
+            "Que todo array de resultados tem pelo menos um item"
+          ],
+          0,
+          "O tipo residual precisa ficar vazio depois dos ramos. Payloads, concorrência e vazio exigem verificações próprias."
+        ]
+      }
+    ]
+  },
+  {
+    "title": "MCP Mastery · Sessões e ferramentas",
+    "school": "IA Engineering",
+    "area": 8,
+    "desc": "Acompanhe a negociação do protocolo e teste uma ferramenta local de leitura.",
+    "lessons": [
+      {
+        "id": "V16MCP01",
+        "title": "Host, cliente e servidor no ciclo de vida MCP",
+        "level": "intermediate",
+        "lang": "json",
+        "requires": [
+          "AI04",
+          "M15AI02"
+        ],
+        "intro": "Em um assistente de estudos, o editor é o host. Ele cria um cliente para a conexão com o servidor que permite consultar aulas e acompanha as permissões. O cliente inicia a sessão com initialize, trocando versão e capacidades. Após a resposta compatível e a notificação notifications/initialized, pode usar recursos negociados como tools/list. Este capítulo usa o recorte 2025-11-25 da especificação.",
+        "code": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"initialize\",\n  \"params\": {\n    \"protocolVersion\": \"2025-11-25\",\n    \"capabilities\": {},\n    \"clientInfo\": { \"name\": \"academy\", \"version\": \"1.0.0\" }\n  }\n}",
+        "pitfalls": "O id correlaciona a resposta à requisição. Uma notificação não leva id e não deve receber resposta JSON-RPC. Com stdio, stdout transporta mensagens do protocolo e diagnósticos vão em stderr. Uma versão incompatível deve encerrar a tentativa no cliente em vez de continuar presumindo compatibilidade.",
+        "exercise": "No repositório, execute node --test test/mcp.test.mjs e acompanhe initialize, notifications/initialized, tools/list e tools/call. Sem IA, acrescente um teste com duas requisições e IDs diferentes, relacionando a resposta ao ID e verificando que a notificação não gera uma resposta. O laboratório funciona por stdio com dados fictícios.",
+        "q": "Por que uma aplicação com dois servidores precisa rastrear capacidades e sessão por conexão?",
+        "a": "O host cria um cliente por servidor. A versão negociada, as capacidades e as requisições pendentes pertencem a cada conexão. Anunciar tools em uma sessão não autoriza ferramentas em outra.",
+        "hypothesis": "Anote quais mensagens da primeira sessão terão id e resposta e qual apenas sinaliza prontidão.",
+        "hint": "Separe pedido com resposta, notificação e capacidade declarada.",
+        "transfer": "Proponha o comportamento do host quando um servidor de recursos muda de versão e outro servidor de ferramentas continua disponível.",
+        "ref": "https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle",
+        "quiz": [
+          "Qual mensagem confirma prontidão após a resposta de initialize?",
+          [
+            "notifications/initialized",
+            "tools/call",
+            "resources/read",
+            "initialize com o mesmo id"
+          ],
+          0,
+          "A confirmação é uma notificação do cliente. A operação normal usa as capacidades negociadas depois da inicialização."
+        ]
+      },
+      {
+        "id": "V16MCP02",
+        "title": "Descoberta e chamada de uma ferramenta de leitura",
+        "level": "advanced",
+        "lang": "json",
+        "requires": [
+          "V16MCP01"
+        ],
+        "intro": "O catálogo fictício registra três aulas. O cliente descobre procurar_aula por tools/list e usa o schema de entrada para montar a chamada. O servidor valida os argumentos e aplica a política de leitura. Um recurso representa dados endereçáveis, um prompt fornece um modelo de interação e uma ferramenta oferece uma operação. Uma UI determinística pode chamar a ferramenta sem usar um LLM.",
+        "code": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 3,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"procurar_aula\",\n    \"arguments\": { \"id\": \"V16MCP01\" }\n  }\n}",
+        "pitfalls": "Descrição e schema ajudam na interoperabilidade. A aplicação ainda valida entrada e autorização no servidor. O laboratório usa um catálogo fixo sem contas nem acesso externo. Em Streamable HTTP há requisitos adicionais de transporte e, conforme o cenário, autenticação e autorização. Uma implementação stdio não comprova suporte remoto.",
+        "exercise": "Execute node labs/mcp/client.mjs V16MCP01. Repita com uma aula inexistente e com um ID fora do formato. Capture o caso encontrado, a falha da operação e o erro de parâmetros. Desenhe a UI que mostra ao usuário qual ferramenta foi chamada.",
+        "q": "Qual é a diferença entre descobrir uma ferramenta e ter permissão de executá-la?",
+        "a": "tools/list descreve capacidades disponíveis. Cada execução ainda passa pela validação de argumentos e pelas regras de autorização do servidor. O host também aplica sua política de interação e consentimento.",
+        "hypothesis": "Antes de executar, preveja qual caso gera resultado com isError e qual falha com erro JSON-RPC.",
+        "hint": "Separe formato inválido da situação em que a busca válida não encontra a aula.",
+        "transfer": "Projete uma integração apenas de leitura para alunos e tutores. Escreva critérios de autorização para conteúdo privado e público antes de escolher o transporte.",
+        "ref": "https://modelcontextprotocol.io/specification/2025-11-25/server/tools",
+        "quiz": [
+          "Onde validar os argumentos da ferramenta?",
+          [
+            "No servidor, mesmo com validação também no cliente",
+            "Somente no prompt do modelo",
+            "Somente na descrição de tools/list",
+            "Somente quando o modelo informa baixa confiança"
+          ],
+          0,
+          "A chamada chega como entrada externa. O servidor deve validar seu contrato mesmo se cliente e host já aplicam suas próprias verificações."
+        ]
+      },
+      {
+        "id": "V16AI01",
+        "title": "Avalie um LLM antes de trocar o modelo ou o prompt",
+        "level": "advanced",
+        "lang": "js",
+        "requires": [
+          "V16MCP02",
+          "AI07"
+        ],
+        "intro": "Um assistente resume ordens de serviço e precisa preservar valor, prazo e referência. Modele um conjunto fixo de entradas reais anonimizadas ou fictícias representativas, uma resposta esperada para cada requisito verificável e um conjunto de retenção que a equipe não use para ajustar o prompt. Compare versões nas mesmas entradas e meça qualidade, custo, latência e taxa de recusa por categoria.",
+        "code": "const casos = [\n  { categoria: \"completa\", passou: true, critico: false },\n  { categoria: \"sem prazo\", passou: true, critico: false },\n  { categoria: \"valor ambíguo\", passou: false, critico: true }\n];\nconst aprovacao = casos.length > 0 &&\n  casos.every(caso => !caso.critico || caso.passou);\nconsole.log(aprovacao); // false",
+        "pitfalls": "Uma média alta pode esconder invenção de moeda ou prazo. Valide campos de forma determinística quando o contrato permitir. Se usar LLM como juiz de clareza, calibre com avaliação humana e registre divergências. Rode várias amostras para resultados sensíveis à geração. Mantenha casos de regressão além do conjunto de avaliação final.",
+        "exercise": "Crie 12 casos fictícios, incluindo dados ausentes, divergência entre valor e itens e referência inexistente. Defina pelo menos um bloqueador exato e um critério humano. Compare duas respostas candidatas manualmente, por categoria, sem chamar nenhuma API.",
+        "q": "Uma nova versão melhora a clareza e passa 97% dos casos, mas inventa um valor cobrado em um caso. Como decidir?",
+        "a": "Se integridade do valor foi definida como bloqueadora, rejeite a versão mesmo com ganho médio. Registre a categoria, investigue o erro, mantenha o caso na regressão e compare novamente com outro conjunto de retenção.",
+        "hypothesis": "Preveja o veredito para um caso crítico quebrado e cem casos simples corretos.",
+        "hint": "Separe o que bloqueia a entrega do que apenas melhora a qualidade.",
+        "transfer": "Adicione recuperação por RAG e especifique como separar falha de recuperação, citação incorreta e erro de geração.",
+        "ref": "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
+        "quiz": [
+          "Qual evidência avalia melhor uma troca de modelo?",
+          [
+            "Mesmas entradas, critérios por categoria e bloqueadores explícitos",
+            "Uma demonstração escolhida após revisar os resultados",
+            "Somente a nota média de outro modelo",
+            "Somente contagem de tokens"
+          ],
+          0,
+          "O mesmo conjunto permite comparação. As categorias mostram onde o resultado muda e os bloqueadores evitam esconder falhas críticas."
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Cloud · Do domínio à capacidade",
+    "school": "Infraestrutura / DevOps",
+    "area": 7,
+    "desc": "Investigue DNS, TLS e proxy, depois dimensione API e banco.",
+    "lessons": [
+      {
+        "id": "V16CLD01",
+        "title": "Diagnóstico entre DNS, TLS, proxy e API",
+        "level": "intermediate",
+        "lang": "bash",
+        "requires": [
+          "IN01",
+          "OPS01"
+        ],
+        "intro": "Um usuário abre o domínio de uma API. O DNS resolve o endereço, o cliente negocia TLS para o nome do serviço e o proxy encaminha a requisição à porta da aplicação. Em um 502 emitido pelo proxy, já houve resposta HTTP de uma camada pública. Inspecione o upstream antes de alterar DNS. Use example.test apenas como nome reservado de um cenário local que você controla.",
+        "code": "# Com serviço e certificado de laboratório já configurados:\ngetent ahosts example.test\ncurl -sv https://example.test/health\ncurl -sv --resolve example.test:443:127.0.0.1 https://example.test/health\n# Dentro do ambiente do proxy, se a origem de teste escutar localmente:\ncurl -sv http://127.0.0.1:8080/health",
+        "pitfalls": "Trocar o nome pelo IP na URL muda o nome usado na validação TLS e pode selecionar outro virtual host. O --resolve fixa o endereço mantendo o nome da URL. Um container tem sua própria visão de localhost. Teste o caminho do proxy para a origem a partir da rede do próprio proxy.",
+        "exercise": "Use apenas um ambiente local autorizado. Faça uma tabela com três falhas simuladas no desenho da infraestrutura: resolução inexistente, certificado de outro nome e upstream desligado. Para cada uma, escreva o primeiro sinal observável, a camada responsável e um teste que confirme a hipótese. Descreva a verificação de uma rota real além de /health.",
+        "q": "Como distinguir uma origem fora do ar de um erro causado pelo nome do certificado?",
+        "a": "Valide TLS usando o domínio configurado. Um problema de nome impede o fluxo antes de HTTP. Com TLS válido e resposta 502 do proxy, confira logs do proxy e conectividade do proxy até o upstream.",
+        "hypothesis": "Em qual falha você consegue observar um código HTTP retornado pelo proxy?",
+        "hint": "Ordene resolução, conexão, TLS e HTTP antes de escolher o teste.",
+        "transfer": "Escreva um plano de mudança de domínio com redução de TTL antecipada, verificação de certificado, endpoint de saúde e critério de rollback.",
+        "ref": "https://curl.se/docs/manpage.html#--resolve",
+        "quiz": [
+          "Qual comando preserva o nome da URL ao testar outro IP?",
+          [
+            "curl --resolve nome:443:IP https://nome/health",
+            "curl https://IP/health",
+            "ping nome",
+            "getent ahosts nome"
+          ],
+          0,
+          "O --resolve controla o endereço para o par nome e porta. A URL ainda determina o nome do serviço para TLS e HTTP."
+        ]
+      },
+      {
+        "id": "V16CLD02",
+        "title": "Escala horizontal com orçamento de conexões",
+        "level": "advanced",
+        "lang": "js",
+        "requires": [
+          "V16CLD01",
+          "OPS01"
+        ],
+        "intro": "Uma API tem pool de 12 conexões por réplica. O banco aceita 120 conexões. Reserve 20 para administração e migrações e 16 para workers. Sobram 84 para a API, o que deixa no máximo sete réplicas sob este envelope. Aumentar a RAM do banco é escala vertical. Aumentar réplicas da API é escala horizontal. Escolha com medidas de CPU, fila, latência e saturação.",
+        "code": "const limite = 120;\nconst reserva = 20;\nconst workers = 2 * 8;\nconst poolPorReplica = 12;\nconst maximo = Math.floor((limite - reserva - workers) / poolPorReplica);\nconst replicasOperacionais = Math.max(0, maximo);\nconsole.log(replicasOperacionais); // 7",
+        "pitfalls": "O cálculo é um limite de conexões, não uma previsão de throughput. Durante deploy rolling, conte réplicas de duas versões coexistindo. Poolers, conexões de manutenção e pools por processo mudam a conta. Meça p95, espera pelo pool, query lenta e saturação antes de aumentar o limite do autoscaling.",
+        "exercise": "Calcule o limite para um deploy que pode subir duas réplicas extras. Depois compare reduzir o pool, usar fila para nivelar carga e elevar a capacidade do banco. Especifique um teste de carga com p95, tempo de espera pelo pool e taxa de erros.",
+        "q": "Se o limite de sete réplicas já está ocupado, qual máximo permanente deixa espaço para duas réplicas temporárias?",
+        "a": "Cinco réplicas em operação permanente deixam espaço para mais duas. O total simultâneo atinge sete. Ainda é preciso conferir se esse dimensionamento atende o SLO e acomoda outros consumidores do banco.",
+        "hypothesis": "Recalcule sem a reserva administrativa e explique por que a conta parece permissiva demais.",
+        "hint": "Subtraia pools que coexistem no pico, inclusive temporários.",
+        "transfer": "Uma segunda aplicação usa o mesmo banco e começou a esperar pelo pool. Distribua o orçamento entre aplicações e descreva quando aplicar backpressure.",
+        "ref": "https://www.postgresql.org/docs/15/runtime-config-connection.html",
+        "quiz": [
+          "Qual medida identifica espera antes de a query chegar ao banco?",
+          [
+            "Tempo para adquirir conexão no pool",
+            "Tamanho do bundle JavaScript",
+            "Contagem total de registros",
+            "TTL do domínio"
+          ],
+          0,
+          "O tempo de aquisição mostra fila no pool. Compare com a latência da query, CPU e volume de requisições para localizar a saturação."
+        ]
+      },
+      {
+        "id": "V16CLD03",
+        "title": "AWS e Azure: caminho privado até o PostgreSQL",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V16CLD02"
+        ],
+        "intro": "Desenhe o caminho de uma API em container com entrada pública e banco privado. Na AWS, um Application Load Balancer recebe HTTPS, distribui tráfego para tasks do ECS em Fargate e a API acessa o RDS PostgreSQL pela rede autorizada. No Azure, configure o ingress do Container Apps para a exposição desejada e conecte o PostgreSQL Flexible Server à rede privada adequada. Em ambos, a API recebe uma identidade de execução própria para acessar apenas os recursos que precisa.",
+        "code": "AWS: domínio → ALB → ECS/Fargate → RDS PostgreSQL\nAzure: domínio → ingress → Container Apps → PostgreSQL Flexible Server\nVerificação: caminho público → health check → transação pela rede privada",
+        "pitfalls": "Ingress público da API e acesso público ao banco são decisões independentes. Verifique regras de rede e resolução DNS a partir do container. Em AWS, trate credenciais de execução de tasks e permissões da aplicação conforme a responsabilidade de cada papel. No Azure, confira a diferença entre integração do banco à VNet e configuração com private endpoint.",
+        "exercise": "Modele os dois desenhos para uma carga fictícia. Para cada caminho, liste o dono do certificado, a identidade da aplicação, a origem autorizada no banco, backups, custo de ociosidade e o teste de restauração. Simule o fluxo localmente com redes de containers ou entregue um diagrama verificável, sem provisionar.",
+        "q": "A API responde ao health check, mas não acessa o banco privado. Quais verificações vêm primeiro?",
+        "a": "Compare resolução DNS do host do banco dentro do container, conectividade na porta do banco, identidade e credenciais de execução. Um health check da aplicação prova apenas o que ele realmente verifica.",
+        "hypothesis": "Proponha dois sintomas distintos para falha de rota e falha de autenticação no banco.",
+        "hint": "Inspecione a origem que faz a conexão e o erro retornado antes de abrir permissões.",
+        "transfer": "Acrescente um worker e atualize regras de identidade, orçamento de conexões e plano de rollback.",
+        "ref": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-load-balancing.html",
+        "quiz": [
+          "Onde provar que o DNS privado do banco resolve?",
+          [
+            "Dentro do ambiente da aplicação",
+            "No navegador do cliente final",
+            "Somente no console público",
+            "No domínio do balanceador"
+          ],
+          0,
+          "A resolução depende da rede e de seus resolvedores. Rode a verificação na mesma origem do processo que abrirá a conexão."
+        ]
+      },
+      {
+        "id": "V16CLD04",
+        "title": "GCP e Cloudflare: origem regional e execução na borda",
+        "level": "advanced",
+        "lang": "text",
+        "requires": [
+          "V16CLD03"
+        ],
+        "intro": "Considere um SaaS com frontend estático, API e PostgreSQL. Uma opção é hospedar a API em Cloud Run perto do Cloud SQL e usar a borda para estáticos e cache público. Outra é executar rotas compatíveis em Cloudflare Workers e conectar um PostgreSQL existente via Hyperdrive. As opções trocam responsabilidades de runtime, conexões, cache e operação. Escolha por rota e meça a partir das regiões relevantes.",
+        "code": "GET /assets/app.hash.js → cache público com versão\nGET /conta → identidade e política de cache privada\nPOST /ordens → escrita idempotente na origem\nMedições → p95 por região, latência do banco, custo por operação",
+        "pitfalls": "O banco existente segue responsável pelo estado durável. Pooling reduz custo de abrir conexões, mas não transforma escrita regional em transação local em toda a rede. Chaves de cache e autenticação precisam refletir a fronteira de usuários e tenants. Valide compatibilidade do driver no runtime escolhido.",
+        "exercise": "Escolha uma opção para um produto com 90% de acessos em uma região e 10% espalhados. Defina limites de instâncias e pool, classificação das rotas e uma metodologia que separe tempo de borda, origem e banco. Liste condições objetivas para rever a decisão.",
+        "q": "Se o frontend está no CDN, por que uma operação de escrita ainda pode ter latência regional?",
+        "a": "O caminho crítico passa pela origem que coordena a escrita e pelo banco durável. O cache de ativos melhora o carregamento do cliente, mas não reduz sozinho a distância até a transação.",
+        "hypothesis": "Pressuponha a UI rápida no exterior e a confirmação de ordem lenta. Qual trecho do fluxo mediria em seguida?",
+        "hint": "Separe carregamento de ativos da confirmação de gravação.",
+        "transfer": "Escreva critérios para manter o backend regional e mover apenas uma rota de leitura pública para a borda.",
+        "ref": "https://developers.cloudflare.com/hyperdrive/",
+        "quiz": [
+          "O Hyperdrive se conecta a quê no cenário proposto?",
+          [
+            "Ao PostgreSQL existente da aplicação",
+            "Ao HTML estático do frontend",
+            "Ao balanceador de uma VPS como banco",
+            "Ao localStorage de cada usuário"
+          ],
+          0,
+          "A integração usa o banco existente. O tipo de dado, política de autorização e durabilidade ainda pertencem à arquitetura da aplicação."
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Angular · Painel em tempo real e diagnóstico",
+    "school": "Frontend",
+    "area": 2,
+    "desc": "Prove a integridade de deltas e explique incidentes com evidências.",
+    "lessons": [
+      {
+        "id": "V16NG01",
+        "title": "10 mil cards: aplique cada delta antes de limitar a UI",
+        "level": "advanced",
+        "lang": "ts",
+        "requires": [
+          "CL01",
+          "CL05",
+          "RXC02"
+        ],
+        "intro": "O WebSocket envia mudanças independentes para cards diferentes. Se auditTime vier antes da redução, apenas o último delta da janela chega ao redutor. Reduza todos os deltas na camada de estado e publique uma projeção quando a janela fechar. Separe eventos recebidos, eventos aplicados e publicações da interface. Defina política de deduplicação, sequência e ressincronização de acordo com o contrato real.",
+        "code": "import { auditTime, map, scan } from 'rxjs';\n\n// applyDelta atualiza o estado por ID. snapshotVisible copia a janela visível.\nconst visible$ = deltas$.pipe(\n  scan(applyDelta, initialState),\n  auditTime(300),\n  map(snapshotVisible)\n);",
+        "pitfalls": "Uma mesma referência mutável não serve como sinal de que a projeção mudou. Se o redutor reutiliza um índice interno, o snapshot publicado precisa de identidade apropriada. Virtual scroll limita o DOM. OnPush limita checagens. track preserva identidade. Largura e altura intrínsecas em NgOptimizedImage ajudam a reservar proporção sem fixar a largura visual.",
+        "exercise": "Rode node --test test/deltas.test.mjs test/rxjs.test.mjs. Os testes usam 10 mil cards com deltas distribuídos e verificam tanto o modelo determinístico quanto o operador auditTime real de RxJS com relógio virtual. Mostre o caso em que limitar antes do redutor perde dados. Em um projeto Angular real, use CDK Virtual Scroll, OnPush, track e NgOptimizedImage e compare DOM, long tasks, latência de atualização e contagem aplicada em condições reproduzíveis.",
+        "q": "Por que virtualizar os cards não corrige a perda de deltas?",
+        "a": "A virtualização controla quantos elementos são renderizados. A perda acontece no fluxo de eventos antes da atualização do estado. A correção deve preservar todos os deltas aceitos pelo contrato antes da amostragem da apresentação.",
+        "hypothesis": "Dois IDs mudam durante uma janela de 300 ms. Preveja o estado final e o número de snapshots publicados nos dois arranjos de operadores.",
+        "hint": "Desenhe dois trilhos: atualização de negócio e atualização visual.",
+        "transfer": "Modele um reconnect com lacuna de sequência. Indique quando aplicar reenvio parcial, quando pedir snapshot e quando exibir informação desatualizada.",
+        "ref": "https://rxjs.dev/api/operators/auditTime",
+        "quiz": [
+          "Qual ordem preserva deltas independentes no estado?",
+          [
+            "scan → auditTime → projeção",
+            "auditTime → scan → projeção",
+            "auditTime → debounceTime → scan",
+            "virtual scroll → auditTime → scan"
+          ],
+          0,
+          "scan recebe cada evento e forma o estado. auditTime reduz publicações para a UI após a redução. A sequência também precisa da política de integridade do protocolo."
+        ]
+      },
+      {
+        "id": "V16NG02",
+        "title": "Entrevista Angular: observabilidade do erro ao diagnóstico",
+        "level": "intermediate",
+        "lang": "js",
+        "requires": [
+          "OB01",
+          "AP07",
+          "C11E06"
+        ],
+        "intro": "Um operador informa que a tela não acompanha as mudanças após reconectar. Em três minutos, explique como descobrir se o gargalo está no recebimento, no redutor ou na renderização. Observable é uma abstração de fluxo. Observabilidade usa sinais emitidos para investigar o comportamento do sistema, inclusive falhas que você ainda não antecipou.",
+        "code": "// Contrato ilustrativo de telemetria agregada de uma janela\nconst windowMetrics = {\n  received: 120, applied: 118, duplicates: 2,\n  stale: 0, rejected: 0, published: 8\n};\nconst accounted = windowMetrics.applied + windowMetrics.duplicates +\n  windowMetrics.stale + windowMetrics.rejected;\nconsole.assert(windowMetrics.received === accounted);",
+        "pitfalls": "Um ErrorHandler ajuda a coletar exceções tratadas pelo Angular, mas o painel pode falhar sem exceção. Contagem de recebidos deve considerar a etapa e o tipo de evento. Não adicione identificador por card como dimensão de métrica, pois a cardinalidade cresce com a base. Documente amostragem e o que não pode ir à telemetria.",
+        "exercise": "Grave uma resposta sem IA de 90 segundos. Em seguida escreva uma hipótese para cada cenário: recebidos caem, aplicados caem, publicados caem e p95 de interação sobe. Defenda que evidência descartaria cada hipótese e quais dados podem ser agregados sem enviar payload.",
+        "q": "A métrica de publicações visuais caiu 90%, mas a de eventos aplicados permaneceu estável. Qual próxima evidência você pede?",
+        "a": "Peça latência entre aplicação e apresentação, orçamento de atualização e amostras para verificar se a janela visível está correta. A queda de publicações pode ser intencional. Verifique se os operadores continuam vendo dados frescos o suficiente.",
+        "hypothesis": "Identifique o primeiro sinal capaz de separar perda de eventos de baixo ritmo de renderização.",
+        "hint": "Uma métrica por etapa localiza a quebra. Uma medida de atraso avalia a experiência.",
+        "transfer": "Escreva a linha do tempo de um incidente fictício e o critério para encerrar o diagnóstico após a correção.",
+        "ref": "https://angular.dev/api/core/ErrorHandler",
+        "quiz": [
+          "Qual sinal permite verificar se a atualização de domínio foi preservada?",
+          [
+            "Eventos aplicados, descartados com motivo e lacunas de sequência",
+            "Apenas erros capturados por ErrorHandler",
+            "Apenas quantidade de nós DOM",
+            "Apenas número de publicações da UI"
+          ],
+          0,
+          "Contabilizar cada categoria detecta perdas de domínio. Nó DOM, exceção e cadência visual são sinais de etapas diferentes."
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Agilidade · Scrum e entrega",
+    "school": "Análise de Software / Arquitetura",
+    "area": 11,
+    "desc": "Pratique planejamento adaptativo e compromissos de qualidade.",
+    "lessons": [
+      {
+        "id": "V16AG01",
+        "title": "Scrum: renegocie escopo sem perder o objetivo da Sprint",
+        "level": "intermediate",
+        "lang": "text",
+        "requires": [
+          "TL01"
+        ],
+        "intro": "O objetivo da Sprint é permitir que o cliente acompanhe a etapa atual de uma ordem com dados confiáveis. Durante o trabalho, a equipe descobre que a origem histórica precisa de reconciliação. Developers e Product Owner renegociam o escopo preservando o objetivo. A Definition of Done define a qualidade que o incremento precisa alcançar. Na Review, equipe e interessados inspecionam resultado e próximos passos.",
+        "code": "Objetivo: cliente consegue acompanhar a etapa atual\nEscopo negociável: filtros adicionais e visão histórica\nQualidade do incremento: autorização por ordem, estados de erro e testes de consistência\nEvidência na Review: caso representativo com dados fictícios",
+        "pitfalls": "Story points e Planning Poker são práticas opcionais. O Daily Scrum serve para inspecionar progresso em direção ao objetivo e adaptar o plano. Se um item não atende à Definition of Done, não integra o incremento. Na retrospectiva, a equipe discute como elevar qualidade e eficácia da forma de trabalhar.",
+        "exercise": "Simule uma negociação com Product Owner e Developers. Proponha uma redução verificável de escopo, escreva um exemplo de Definition of Done e mostre que o objetivo permanece útil. Explique o que você apresentaria na Review e o que discutiria na retrospectiva.",
+        "q": "A equipe precisa escolher entre um filtro opcional e o teste que garante autorização por ordem. O que pode ser renegociado?",
+        "a": "O filtro pode sair da Sprint após negociação de escopo se o objetivo continuar viável. A política de autorização e o nível de qualidade exigido para o incremento precisam ser atendidos.",
+        "hypothesis": "Defina um item flexível e um critério de qualidade inegociável para esse caso.",
+        "hint": "Pergunte qual resultado o usuário precisa alcançar e quais condições tornam esse resultado confiável.",
+        "transfer": "Adapte o raciocínio a um fluxo Kanban sem cadência fixa e defina como limitar trabalho em andamento.",
+        "ref": "https://scrumguides.org/scrum-guide",
+        "quiz": [
+          "Qual compromisso acompanha o Sprint Backlog?",
+          [
+            "Sprint Goal",
+            "Product Goal",
+            "Story points",
+            "Definition of Done"
+          ],
+          0,
+          "Sprint Goal acompanha o Sprint Backlog. Product Goal acompanha o Product Backlog e Definition of Done acompanha o Incremento."
+        ]
+      }
+    ]
+  }
+]

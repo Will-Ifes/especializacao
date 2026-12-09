@@ -1,0 +1,145 @@
+const assert = require('node:assert/strict');
+const { mkdir, writeFile } = require('node:fs/promises');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require('playwright');
+
+const root = path.join(__dirname, '..');
+const original = pathToFileURL(path.join(root, 'baseline/Software_Engineering_Academy_V15.html')).href;
+const release = pathToFileURL(path.join(root, 'dist/Software_Engineering_Academy_V16.html')).href;
+const screenshots = path.join(root, 'dist', 'screenshots');
+
+async function noOverflow(page) {
+  const fits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
+  assert.equal(fits, true, 'viewport must have no horizontal scroll');
+}
+
+async function run() {
+  await mkdir(screenshots, { recursive: true });
+  const browser = await chromium.launch({
+    executablePath: process.env.ACADEMY_CHROMIUM || undefined,
+    args: ['--no-sandbox'],
+  });
+  try {
+    const context = await browser.newContext({ offline: true, reducedMotion: 'reduce', acceptDownloads: true });
+    const page = await context.newPage();
+    const uncaught = [];
+    page.on('pageerror', (error) => uncaught.push(error.message));
+    page.on('dialog', (dialog) => dialog.accept());
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto(original);
+    await page.evaluate(() => localStorage.setItem('frontend-pro-v1', JSON.stringify({
+      done: { OB01: 123 }, review: { OB01: { due: 124, streak: 2, last: 3 } },
+      notes: { OB01: 'Anotação de progresso V15' }, scores: [],
+      last: 'OB01', theme: 'dark',
+    })));
+    await page.reload();
+    await page.screenshot({ path: path.join(screenshots, 'V15_desktop.png') });
+    await page.locator('.topnav [data-page=resources]').click();
+    const [download] = await Promise.all([
+      page.waitForEvent('download'), page.locator('#export').click(),
+    ]);
+    const file = await download.path();
+
+    await page.goto(release);
+    await page.locator('.topnav [data-page=resources]').click();
+    await page.locator('#import').setInputFiles(file);
+    await page.getByText('Progresso importado', { exact: true }).waitFor();
+    assert.deepEqual(await page.evaluate(() => {
+      const { done, notes, review } = JSON.parse(localStorage.getItem('frontend-pro-v1'));
+      return [done.OB01, notes.OB01, review.OB01.streak];
+    }), [123, 'Anotação de progresso V15', 2]);
+    await page.locator('.topnav [data-page=home]').click();
+    await page.getByRole('heading', { name: 'Engenharia de software do código à produção' }).waitFor();
+    await page.locator('#toast').waitFor({ state: 'hidden' });
+    await page.screenshot({ path: path.join(screenshots, 'V16_desktop.png') });
+    const audits = {};
+    async function audit(name) {
+      await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+      audits[name] = await page.evaluate(async () => (await axe.run({
+        runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'],
+      })).violations.map((violation) => ({
+        id: violation.id, impact: violation.impact,
+        targets: violation.nodes.map((node) => node.target),
+      })));
+    }
+    await audit('inicio-dark');
+    await page.locator('#main [data-page=diagnostic]').click();
+    await page.locator('#diagnosticPath').selectOption('1');
+    await page.locator('#diagnosticForm input[value="1"]').check();
+    await page.locator('#diagnosticForm [type=submit]').click();
+    await page.locator('#diagnosticResult [data-lesson=V16MCP01]').waitFor();
+    await page.locator('#diagnosticForm input[value="0"]').check();
+    await page.locator('#diagnosticForm [type=submit]').click();
+    await page.locator('#diagnosticResult [data-lesson=V16MCP02]').waitFor();
+    await audit('diagnostico-dark');
+
+    for (const width of [360, 390, 768, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.locator('.topnav [data-page=home]').click();
+      await noOverflow(page);
+      if (width === 390) await page.screenshot({ path: path.join(screenshots, 'V16_mobile.png') });
+      await page.locator('.topnav [data-page=catalog]').click();
+      await page.locator('#catalogSearch').fill('observabilidade angular');
+      await page.getByRole('button', { name: 'Entrevista Angular: observabilidade do erro ao diagnóstico', exact: true }).last().waitFor();
+      await noOverflow(page);
+      await page.locator('#catalogSchool').selectOption('Frontend');
+      await page.locator('#catalogLevel').selectOption('intermediate');
+      await page.locator('#catalogResults [data-lesson=V16NG02]').click();
+      await page.getByRole('heading', { name: 'Entrevista Angular: observabilidade do erro ao diagnóstico', exact: true }).waitFor();
+      await noOverflow(page);
+    }
+    await audit('aula-dark');
+    await page.screenshot({ path: path.join(screenshots, 'V16_aula_desktop.png') });
+    await page.locator('#themeBtn').click();
+    await audit('aula-light');
+    await page.locator('#themeBtn').click();
+    await page.locator('#compareRecall').click();
+    await page.getByText('Escreva uma hipótese ou escolha consultar sem responder.', { exact: true }).waitFor();
+    assert.equal(await page.locator('#firstRecall').evaluate((element) => document.activeElement === element), true);
+    await page.locator('#firstRecall').fill('Medir atraso de ponta a ponta');
+    await page.locator('#compareRecall').click();
+    await page.locator('#recallStatus').getByText(/Peça latência/).waitFor();
+    await page.locator('#readingMode').click();
+    assert.equal(await page.locator('#readingMode').getAttribute('aria-pressed'), 'true');
+    await page.locator('.lesson-index summary').press('Enter');
+    await page.locator('.lesson-index').getByRole('link', { name: 'Pratique antes de consultar' }).press('Enter');
+    assert.match(await page.evaluate(() => document.activeElement.textContent), /Pratique antes/);
+    await page.locator('.topnav [data-page=home]').click();
+    await page.locator('#main [data-page=labs]').click();
+    await page.locator('#main [data-lab=operators]').click();
+    await page.locator('#labPageHost').waitFor();
+    await noOverflow(page);
+    await page.setViewportSize({ width: 390, height: 840 });
+    await page.locator('#menuBtn').press('Enter');
+    assert.equal(await page.locator('#menuBtn').getAttribute('aria-expanded'), 'true');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#menuBtn').getAttribute('aria-expanded'), 'false');
+    assert.equal(await page.locator('#menuBtn').evaluate((element) => document.activeElement === element), true);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.locator('.topnav [data-page=catalog]').click();
+    const searchMetrics = await page.locator('#catalogSearch').evaluate((field) => {
+      const queries = ['mcp', 'scrum', 'angular', 'cache', 'postgresql', 'observabilidade angular'];
+      const results = [];
+      for (let round = 0; round < 3; round++) {
+        for (const query of queries) {
+          const start = performance.now();
+          field.value = query;
+          field.dispatchEvent(new Event('input', { bubbles: true }));
+          results.push(performance.now() - start);
+        }
+      }
+      results.sort((a, b) => a - b);
+      return { samples: results.length, p50Ms: results[Math.ceil(results.length * 0.5) - 1],
+        p95Ms: results[Math.ceil(results.length * 0.95) - 1] };
+    });
+    await writeFile(path.join(root, 'dist', 'Busca_V16.json'), JSON.stringify(searchMetrics, null, 2) + '\n');
+    assert.deepEqual(uncaught, []);
+    await writeFile(path.join(root, 'dist', 'Axe_V16.json'), JSON.stringify(audits, null, 2) + '\n');
+    assert.deepEqual(Object.values(audits).flat(), [], JSON.stringify(audits));
+    console.log('Chromium offline: 5 larguras, busca, filtros, backup exportado pela V15, estudo, teclado e laboratório.');
+  } finally {
+    await browser.close();
+  }
+}
+run().catch((error) => { console.error(error); process.exitCode = 1; });
