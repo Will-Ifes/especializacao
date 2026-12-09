@@ -19,8 +19,10 @@ function lessonStudyGuide(lesson) {
 }
 
 function transferCards(id) {
-  if (id) return studyFor(id)?.reviews ?? [];
-  return ACADEMY_STUDY.flatMap((step) => step.reviews);
+  const legacy = ACADEMY_STUDY.flatMap((step) => step.reviews);
+  const studio = ACADEMY_STUDIO.labs.map((step) => step.review);
+  const cards = [...legacy,...studio];
+  return id ? cards.filter((card) => cardLesson(card) === id) : cards;
 }
 
 function findTransferCard(id) {
@@ -28,12 +30,16 @@ function findTransferCard(id) {
 }
 
 function cardLesson(card) {
-  return card.id.slice(0,card.id.lastIndexOf('-'));
+  return card.id.split('-')[0];
+}
+
+function transferNumber(card) {
+  return transferCards(cardLesson(card)).indexOf(card) + 1;
 }
 
 function isTransferScheduled(card) {
   const id = cardLesson(card);
-  return Boolean(state.done[id] || state.review[id] || state.practiceResults?.[id]?.passed || state.practiceResults?.[id]?.evidence);
+  return Boolean(state.done[id] || state.review[id] || state.studioResults[id] || state.practiceResults?.[id]?.passed || state.practiceResults?.[id]?.evidence);
 }
 
 function availableTransfers(now = Date.now()) {
@@ -51,16 +57,16 @@ function renderTransferReview(cardId) {
   $('#main').innerHTML = `<section class="study-hero">
     <h1>Revisão com casos novos</h1>
     <p>Aplique o que estudou em outro cenário. Os cartões entram na fila depois da prática ou conclusão da aula.</p>
-    <div class="row"><button data-page="review">Ver revisões das outras aulas</button><button data-page="prioritypath">Ver percurso prioritário</button></div>
+    <div class="row"><button data-page="review">Ver revisões das outras aulas</button><button data-page="prioritypath">Ver percurso prioritário</button><button data-page="studio">Ver laboratórios interativos</button></div>
   </section><section class="section"><h2>${cards.length} casos pendentes</h2>
-    ${cards.length ? `<ul>${cards.map((item) => `<li><button data-transfer="${esc(item.id)}">${esc(byId[cardLesson(item)].title)}</button> · caso ${esc(item.id.at(-1))}</li>`).join('')}</ul>`
+    ${cards.length ? `<ul>${cards.map((item) => `<li><button data-transfer="${esc(item.id)}">${esc(byId[cardLesson(item)].title)}</button> · caso ${esc(transferNumber(item))}</li>`).join('')}</ul>`
     : '<p>As revisões aparecem na data programada. Se você acabou de concluir uma aula, também pode abrir seus casos diretamente nela.</p>'}
   </section>`;
 }
 
 function renderTransferCard(card) {
   const id = cardLesson(card);
-  $('#main').innerHTML = `<section class="study-hero"><h1>Caso de revisão ${esc(card.id.at(-1))}</h1>
+  $('#main').innerHTML = `<section class="study-hero"><h1>Caso de revisão ${esc(transferNumber(card))}</h1>
     <p>${esc(byId[id].title)}</p><div class="row"><button data-page="transferreview">Voltar às revisões</button>
     <button data-lesson="${esc(id)}">Consultar aula</button></div></section>
     <section class="section"><h2>Resolva em outro contexto</h2><p>${esc(card.prompt)}</p>

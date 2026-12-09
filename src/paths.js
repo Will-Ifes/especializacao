@@ -41,14 +41,18 @@ function restorePracticeState(raw, target) {
     if (Number.isFinite(saved.at) && saved.at > 0) result.at = saved.at;
     target.practiceResults[entry.id] = result;
   }
-  for (const id of ['free',...ACADEMY_LAB.map((entry) => entry.id)]) {
+  for (const id of ['free',...ACADEMY_LAB.map((entry) => entry.id),...ACADEMY_STUDIO.labs.map((entry) => 'studio-' + entry.id)]) {
     const saved = raw.benchDrafts?.[id];
     if (!saved || typeof saved !== 'object') continue;
     const draft = {};
-    for (const name of ['js','html','css','evidence']) {
-      if (typeof saved[name] === 'string') draft[name] = saved[name].slice(0,name === 'evidence' ? 4000 : 16000);
+    for (const name of ['js','html','css','evidence','input','prediction']) {
+      if (typeof saved[name] === 'string') draft[name] = saved[name].slice(0,['evidence','prediction'].includes(name) ? 4000 : 16000);
     }
     if (Object.keys(draft).length) target.benchDrafts[id] = draft;
+  }
+  for (const lab of ACADEMY_STUDIO.labs) {
+    const at = raw.studioResults?.[lab.id];
+    if (Number.isFinite(at) && at > 0) target.studioResults[lab.id] = at;
   }
   for (const card of transferCards()) {
     const saved = raw.transferReview?.[card.id];

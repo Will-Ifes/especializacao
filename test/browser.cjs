@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 
 const root = path.join(__dirname, '..');
 const original = pathToFileURL(path.join(root, 'baseline/Software_Engineering_Academy_V15.html')).href;
-const release = pathToFileURL(path.join(root, 'dist/Software_Engineering_Academy_V20.html')).href;
+const release = pathToFileURL(path.join(root, 'dist/Software_Engineering_Academy_V21.html')).href;
 const screenshots = path.join(root, 'dist', 'screenshots');
 
 async function noOverflow(page) {
@@ -52,7 +52,7 @@ async function run() {
     await page.locator('.topnav [data-page=home]').click();
     await page.getByRole('heading', { name: 'Engenharia de software do código à produção' }).waitFor();
     await page.locator('#toast').waitFor({ state: 'hidden' });
-    await page.screenshot({ path: path.join(screenshots, 'V20_desktop.png') });
+    await page.screenshot({ path: path.join(screenshots, 'V21_desktop.png') });
     const audits = {};
     async function audit(name) {
       await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
@@ -64,6 +64,79 @@ async function run() {
       })));
     }
     await audit('inicio-dark');
+    await page.locator('#main [data-page=studyplan]').click();
+    await page.getByRole('heading',{name:'Mapa de estudos',exact:true}).waitFor();
+    assert.equal(await page.locator('.studio-grid a').count(),9);
+    await page.getByRole('link',{name:/Banco de dados e BI/}).click();
+    await page.getByRole('heading',{name:'BI e reconciliação',exact:true}).waitFor();
+    await page.locator('a[href="#/studio/M15DATA01"]').click();
+    await page.getByRole('heading',{name:/prove a granularidade/}).waitFor();
+    await page.locator('#studioCompare').click();
+    await page.locator('#studioStatus').getByText(/Compare os campos/).waitFor();
+    assert.deepEqual(await page.locator('#studioOutputs dd').allTextContents(),['2','60','1','30']);
+    await page.locator('#studioStatus').getByText(/Campos diferentes: vendas, receita/).waitFor();
+    await page.locator('#studioTest').click();
+    await page.locator('#studioCases').getByText(/Falhou.*Duas etiquetas/).waitFor();
+    const answer = await page.locator('#main details pre code').textContent();
+    await page.locator('#studioCode').fill(answer);
+    await page.locator('#studioTest').click();
+    await page.locator('#studioStatus').getByText(/Todos os testes passaram/).waitFor();
+    await audit('laboratorio-interativo');
+    const studioURL = page.url();
+    await page.reload();
+    assert.equal(page.url(),studioURL);
+    assert.equal(await page.locator('#studioCode').inputValue(),answer);
+    await page.getByRole('button',{name:'Responder ao caso de revisão'}).click();
+    await page.getByRole('heading',{name:'Caso de revisão 1'}).waitFor();
+    await page.locator('#transferAnswer').fill('Preservar a identidade de cada venda.');
+    await page.locator('#transferReveal').click();
+    await page.getByRole('button',{name:'Resolvi sozinho',exact:true}).click();
+    await page.getByRole('heading',{name:'Revisão com casos novos'}).waitFor();
+    await page.locator('.topnav [data-page=resources]').click();
+    const [studioBackup] = await Promise.all([
+      page.waitForEvent('download'), page.locator('#export').click(),
+    ]);
+    const migrate = await browser.newContext({ offline: true });
+    try {
+      const imported = await migrate.newPage();
+      imported.on('dialog',(dialog) => dialog.accept());
+      await imported.goto(release + '#/resources');
+      await imported.locator('#import').setInputFiles(await studioBackup.path());
+      await imported.getByText('Progresso importado',{exact:true}).waitFor();
+      assert.deepEqual(await imported.evaluate(() => {
+        const parsed = JSON.parse(localStorage.getItem('frontend-pro-v1'));
+        return [parsed.done.OB01, Boolean(parsed.studioResults.M15DATA01),
+          parsed.transferReview['M15DATA01-1'].answer];
+      }),[123,true,'Preservar a identidade de cada venda.']);
+      await imported.goto(release + '#/studio/M15DATA01');
+      assert.equal(await imported.locator('#studioCode').inputValue(),answer);
+    } finally { await migrate.close(); }
+
+
+    await page.goto(release + '#/studio/V18TS01');
+    await page.locator('#studioTest').click();
+    await page.locator('#studioDiagnostics').getByText(/Linha 5, coluna.*TS18046/).first().waitFor();
+    const types = await page.locator('#main details pre code').textContent();
+    await page.locator('#studioCode').fill(types);
+    await page.locator('#studioTest').click();
+    await page.locator('#studioStatus').getByText(/Todos os testes passaram/).waitFor();
+    assert.equal(await page.locator('#studioCases li').count(),3);
+
+    await page.goto(release + '#/studio/V18API01');
+    await page.locator('#studioCompare').click();
+    await page.locator('#studioStatus').getByText(/Compare os campos/).waitFor();
+    const preview = page.locator('.studio-react-preview').last();
+    const order = preview.getByRole('button',{name:'Revisão de freios',exact:true});
+    await order.click();
+    const close = preview.getByRole('button',{name:'Fechar detalhes',exact:true});
+    assert.equal(await close.evaluate((element) => document.activeElement === element),true);
+    await close.press('Escape');
+    assert.equal(await order.evaluate((element) => document.activeElement === element),true);
+    await page.setViewportSize({width:360,height:780});
+    await noOverflow(page);
+    await page.setViewportSize({width:1440,height:1000});
+    await page.locator('.topnav [data-page=home]').click();
+
     const novice = await browser.newContext({ offline: true, viewport: { width: 360, height: 780 } });
     try {
       const fresh = await novice.newPage();
@@ -79,7 +152,7 @@ async function run() {
       for (const heading of ['O que é','De onde surgiu','Por que importa','O que faz e para que serve','Exemplo de uso']) {
         await dialog.getByText(heading,{exact:true}).waitFor();
       }
-      await fresh.screenshot({ path: path.join(screenshots, 'V20_glossario_mobile.png') });
+      await fresh.screenshot({ path: path.join(screenshots, 'V21_glossario_mobile.png') });
       await fresh.keyboard.press('Escape');
       await dialog.waitFor({ state: 'hidden' });
       assert.equal(await term.evaluate((button) => document.activeElement === button), true);
@@ -231,7 +304,7 @@ async function run() {
     await page.locator('#cloudSimulator button[type=submit]').click();
     await page.locator('#cloudSimulator [role=status]').getByText(/Certificado/).waitFor();
     await audit('lab-cloud');
-    await page.screenshot({ path: path.join(screenshots, 'V20_cloud_lab.png') });
+    await page.screenshot({ path: path.join(screenshots, 'V21_cloud_lab.png') });
     await page.locator('[data-cloud-lab=CL11]').click();
     await page.locator('#cloudSimulator [role=status]').getByText(/Excede/).waitFor();
     await page.locator('#cloudSimulator [name=replicas]').fill('5');
@@ -257,7 +330,7 @@ async function run() {
       await page.setViewportSize({ width, height: 900 });
       await page.locator('.topnav [data-page=home]').click();
       await noOverflow(page);
-      if (width === 390) await page.screenshot({ path: path.join(screenshots, 'V20_mobile.png') });
+      if (width === 390) await page.screenshot({ path: path.join(screenshots, 'V21_mobile.png') });
       await page.locator('.topnav [data-page=catalog]').click();
       await page.locator('#catalogSearch').fill('observabilidade angular');
       await page.getByRole('button', { name: 'Prática técnica Angular: observabilidade do erro ao diagnóstico', exact: true }).last().waitFor();
@@ -269,7 +342,7 @@ async function run() {
       await noOverflow(page);
     }
     await audit('aula-dark');
-    await page.screenshot({ path: path.join(screenshots, 'V20_aula_desktop.png') });
+    await page.screenshot({ path: path.join(screenshots, 'V21_aula_desktop.png') });
     await page.locator('#themeBtn').click();
     await audit('aula-light');
     await page.locator('#themeBtn').click();
@@ -312,9 +385,9 @@ async function run() {
       return { samples: results.length, p50Ms: results[Math.ceil(results.length * 0.5) - 1],
         p95Ms: results[Math.ceil(results.length * 0.95) - 1] };
     });
-    await writeFile(path.join(root, 'dist', 'Busca_V20.json'), JSON.stringify(searchMetrics, null, 2) + '\n');
+    await writeFile(path.join(root, 'dist', 'Busca_V21.json'), JSON.stringify(searchMetrics, null, 2) + '\n');
     assert.deepEqual(uncaught, []);
-    await writeFile(path.join(root, 'dist', 'Axe_V20.json'), JSON.stringify(audits, null, 2) + '\n');
+    await writeFile(path.join(root, 'dist', 'Axe_V21.json'), JSON.stringify(audits, null, 2) + '\n');
     assert.deepEqual(Object.values(audits).flat(), [], JSON.stringify(audits));
     console.log('Chromium offline: 5 larguras, busca, filtros, backup exportado pela V15, estudo, teclado e laboratório.');
   } finally {

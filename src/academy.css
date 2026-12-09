@@ -106,3 +106,26 @@ body.light { --study-accent: #794100; --study-panel: #fff8ef; --study-ink: #222c
 .bench-preview { max-width: 100%; overflow-x: auto; margin-top: .7rem; border: 1px solid var(--study-line); border-radius: .65rem; }
 .bench-preview iframe { display: block; border: 0; height: 24rem; background: white; }
 #labConsole { min-height: 4rem; overflow: auto; white-space: pre-wrap; }
+
+.studio-grid { margin-top: 1rem; }
+.studio-card {
+  display: grid;
+  gap: .5rem;
+  align-content: start;
+  padding: 1rem;
+  border: 1px solid currentColor;
+  border-radius: .7rem;
+  min-width: 0;
+}
+.studio-card strong, .studio-card span { overflow-wrap: anywhere; }
+#studioOutputs section { min-width: 0; }
+#studioOutputs dl {
+  display: grid;
+  grid-template-columns: minmax(6rem, .75fr) minmax(0, 1.25fr);
+  gap: .45rem;
+  margin: 0 0 1rem;
+}
+#studioOutputs dt { font-weight: 700; overflow-wrap: anywhere; }
+#studioOutputs dd { margin: 0; overflow-wrap: anywhere; }
+.studio-react-preview { border: 1px solid currentColor; padding: .75rem; margin: 0 0 1rem; border-radius: .5rem; }
+.studio-react-preview h4 { margin-top: 0; }

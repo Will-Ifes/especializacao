@@ -1,5 +1,12 @@
 # Changelog
 
+## V21
+
+- Mapa de nove percursos com etapas, próximas leituras e critérios de competência.
+- Dezesseis laboratórios interativos com entrada editável, testes, rastreamento, comparação com referência e novos casos de revisão.
+- Compilador TypeScript 5.9.3 offline em modo estrito e prévia React interativa da prática de busca assíncrona.
+- Novas fichas de glossário para mensageria, dados, operação e fluxo de entrega.
+
 ## V20
 
 - As oito aulas prioritárias têm roteiro reproduzível, resultado esperado, diagnóstico, exemplo resolvido e desafio individual.

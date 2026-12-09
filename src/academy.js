@@ -47,6 +47,11 @@ function renderStudyHome() {
       </div>
       <p class="study-next">Etapa ${step} de ${guidedSequence('priority').length} · ${esc(next.title)}</p>
     </section>
+    <section class="study-section" aria-labelledby="whole-formation">
+      <h2 id="whole-formation">Formação completa</h2>
+      <div class="row"><button data-page="studyplan">Mapa de estudos</button>
+      <button data-page="studio">Laboratórios interativos</button></div>
+    </section>
     <section class="study-section" aria-labelledby="schools-heading">
       <h2 id="schools-heading">Escolas</h2>
       <div class="school-grid">${[...new Set(tracks.map(({ school }) => school))].map((school) => {

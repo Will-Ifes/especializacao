@@ -1,7 +1,7 @@
 let saveDraftTimer;
 
 function validDraftId(id) {
-  return id === 'free' || Boolean(practiceFor(id));
+  return id === 'free' || Boolean(practiceFor(id)) || (id.startsWith('studio-') && Boolean(studioFor(id.slice(7))));
 }
 
 function readDraft(id, name, fallback) {
@@ -18,7 +18,7 @@ function flushDrafts() {
 function rememberDraft(id, name, value) {
   if (!validDraftId(id)) return;
   const draft = state.benchDrafts[id] ?? (state.benchDrafts[id] = {});
-  draft[name] = value.slice(0,name === 'evidence' ? 4000 : 16000);
+  draft[name] = value.slice(0,['evidence','prediction'].includes(name) ? 4000 : 16000);
   clearTimeout(saveDraftTimer);
   $('#draftStatus').textContent = 'Salvando rascunho…';
   saveDraftTimer = setTimeout(() => {

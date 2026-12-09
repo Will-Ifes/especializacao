@@ -1,0 +1,1600 @@
+{
+  "paths": [
+    {
+      "id": "web",
+      "title": "Frontend e plataforma web",
+      "goal": "Construa uma interface confiável e explique como o navegador, a linguagem e os frameworks participam.",
+      "existing": [
+        [
+          "prioritypath",
+          "Percurso prioritário React e TypeScript"
+        ],
+        [
+          "frontendpath",
+          "Especialização Frontend completa"
+        ]
+      ],
+      "steps": [
+        [
+          "JavaScript e navegador",
+          [
+            "V17JS01",
+            "V17JS02",
+            "V17JS04",
+            "V17WEB01",
+            "V17WEB02",
+            "V17WEB03"
+          ],
+          "Preveja o efeito de uma mudança de estado e mostre o resultado no navegador com teclado e rede."
+        ],
+        [
+          "TypeScript, React e integração",
+          [
+            "V18START",
+            "V18TS01",
+            "V18RE01",
+            "V18API01",
+            "V18TEST01",
+            "V18WEB01",
+            "V18PERF01",
+            "V18DONE"
+          ],
+          "Mostre a validação de um dado realista, uma regressão reproduzida e um teste que falha antes da correção."
+        ],
+        [
+          "Angular, Next.js e prova de especialização",
+          [
+            "V17NG01",
+            "V17NG02",
+            "V17NG03",
+            "V17NG04",
+            "V17NX01",
+            "V17NX02",
+            "V17NX03",
+            "V17FQ02"
+          ],
+          "Produza uma comparação com evidência entre atualização reativa no Angular e renderização ou cache por rota no Next.js."
+        ]
+      ]
+    },
+    {
+      "id": "backend",
+      "title": "Backend e mensageria",
+      "goal": "Evolua de uma API com contrato claro a processamento assíncrono com reentregas previsíveis.",
+      "steps": [
+        [
+          "Contratos e estados HTTP",
+          [
+            "V16TS01",
+            "BE03",
+            "NS05"
+          ],
+          "Apresente o contrato de entrada e prove reentrega antes e depois do commit."
+        ],
+        [
+          "Dados e saída para produção",
+          [
+            "B13PR02",
+            "B13DIST03",
+            "V17RUN04"
+          ],
+          "Explique como a transação, o ACK e a fila interagem e registre o comportamento de retry."
+        ]
+      ]
+    },
+    {
+      "id": "dados",
+      "title": "Banco de dados e BI",
+      "goal": "Prove integridade antes de otimizar consultas e valide a atualização de leituras e relatórios.",
+      "steps": [
+        [
+          "Modelo e leitura estável",
+          [
+            "DB01",
+            "DB02",
+            "B13DB05"
+          ],
+          "Mostre a consulta estável em empates e compare o custo da leitura com um índice apropriado."
+        ],
+        [
+          "BI e reconciliação",
+          [
+            "V5DB01",
+            "M15DATA01"
+          ],
+          "Reconcilie contagem e soma após um JOIN e justifique o grão da medida."
+        ],
+        [
+          "Operação e recuperação",
+          [
+            "B13DB03",
+            "B13DB04",
+            "V17DATA03",
+            "V17REL03"
+          ],
+          "Restaure e confira uma contagem de referência antes de liberar o serviço."
+        ]
+      ]
+    },
+    {
+      "id": "cloud",
+      "title": "Cloud, redes e hospedagem",
+      "goal": "Leve a aplicação do domínio à produção e demonstre upload, operação e recuperação.",
+      "existing": [
+        [
+          "cloudpath",
+          "Especialização Cloud Engineering completa"
+        ],
+        [
+          "cloudlabs",
+          "Laboratórios Cloud"
+        ]
+      ],
+      "steps": [
+        [
+          "Domínio, rede e HTTPS",
+          [
+            "V17NET01",
+            "V17NET02",
+            "V17NET03",
+            "V17TLS01",
+            "V17RUN02"
+          ],
+          "Mostre o domínio resolvendo para a origem e a validade do HTTPS."
+        ],
+        [
+          "Compute, banco e arquivos",
+          [
+            "V17RUN04",
+            "V17DATA01",
+            "V17DATA02",
+            "V17OBJ01",
+            "V17OBJ02",
+            "V17OBJ04"
+          ],
+          "Mostre o caminho dos bytes no upload e um orçamento explícito de buffers."
+        ],
+        [
+          "Escala e recuperação",
+          [
+            "V17REL01",
+            "V17REL02",
+            "V17REL03",
+            "V17REL08"
+          ],
+          "Apresente o resultado de uma restauração, tempo observado e decisão de arquitetura."
+        ]
+      ]
+    },
+    {
+      "id": "seguranca",
+      "title": "Segurança de aplicações e infraestrutura",
+      "goal": "Aplique controles defensivos desde o acesso à ordem até a operação de infraestrutura.",
+      "steps": [
+        [
+          "Identidade e escopo",
+          [
+            "V17SEC01",
+            "V17SEC02",
+            "S12P03"
+          ],
+          "Prove que uma identidade de um tenant recebe a resposta esperada para dados de outro tenant."
+        ],
+        [
+          "Operação e resposta",
+          [
+            "V17SEC03",
+            "V17SEC04",
+            "V17REL04"
+          ],
+          "Documente acesso mínimo, revisão de segredos e roteiro de investigação defensiva."
+        ]
+      ]
+    },
+    {
+      "id": "operacao",
+      "title": "Testes, desempenho e observabilidade",
+      "goal": "Localize o problema por evidência e mantenha a correção protegida.",
+      "steps": [
+        [
+          "Do sintoma ao teste",
+          [
+            "V17FQ01",
+            "V17FQ02",
+            "OB01"
+          ],
+          "Identifique o trace correto, reproduza o problema e escreva o teste da regressão."
+        ],
+        [
+          "Da medição à operação",
+          [
+            "V16NG02",
+            "V17REL01",
+            "V17REL03"
+          ],
+          "Associe a métrica ao impacto na aplicação e justifique a primeira correção."
+        ]
+      ]
+    },
+    {
+      "id": "ia",
+      "title": "Inteligência artificial e MCP",
+      "goal": "Avalie uma integração por resultados e limite o que uma ferramenta pode executar.",
+      "steps": [
+        [
+          "Integração e avaliação",
+          [
+            "V16AI01",
+            "V16MCP01",
+            "V16MCP02"
+          ],
+          "Compare uma candidata com a referência e prove que uma falha crítica bloqueia a promoção."
+        ],
+        [
+          "Limites operacionais",
+          [
+            "S12P22",
+            "V17SEC01"
+          ],
+          "Trace identidade, escopo e aprovação de uma ação no host e no servidor."
+        ]
+      ]
+    },
+    {
+      "id": "mobile",
+      "title": "Mobile e tempo real",
+      "goal": "Observe reconexão, sincronização e conflito sem perder o dado que o usuário digitou.",
+      "steps": [
+        [
+          "Eventos e reconexão",
+          [
+            "MOB01",
+            "MOB02",
+            "MOB09",
+            "RT02",
+            "RT03"
+          ],
+          "Reproduza uma edição concorrente e mostre as versões antes de decidir como tratar o conflito."
+        ],
+        [
+          "Integração e operação",
+          [
+            "OB01",
+            "V17REL02"
+          ],
+          "Compare reconexão e replay, registre latência e prove que a tela converge."
+        ]
+      ]
+    },
+    {
+      "id": "entrega",
+      "title": "Arquitetura, entrega e liderança técnica",
+      "goal": "Tome decisões de escopo, registre alternativas e comprove que a entrega funciona no produto.",
+      "steps": [
+        [
+          "Fluxo e colaboração",
+          [
+            "F14P301",
+            "C11G01",
+            "V16AG01",
+            "OB01"
+          ],
+          "Use dados de bloqueio e idade de trabalho para justificar a próxima decisão de equipe."
+        ],
+        [
+          "Revisão e entrega integrada",
+          [
+            "F14DEV01",
+            "V18DONE",
+            "V17REL08"
+          ],
+          "Apresente a decisão, evidência de qualidade, plano de reversão e gatilho para mudar de arquitetura."
+        ]
+      ]
+    }
+  ],
+  "labs": [
+    {
+      "id": "V18API01",
+      "title": "Busca assíncrona: a resposta antiga chegou por último",
+      "mode": "Painel de resultados",
+      "source": "https://react.dev/learn/you-might-not-need-an-effect#fetching-data",
+      "version": "React 19.3.1 no painel local",
+      "context": "O usuário pesquisou “filtro” e depois “freio”. A busca de freios responde primeiro. O painel termina exibindo filtros.",
+      "mechanism": "Cada busca recebe um identificador que avança no momento do envio. A camada que aplica respostas precisa conferir esse identificador. Cancelar a requisição antiga é uma otimização, mas uma resposta já resolvida ainda pode chegar ao código que atualiza o estado.",
+      "steps": [
+        "Execute o caso “Resposta fora de ordem” com o código inicial. Leia os campos termo e itens no quadro.",
+        "Use Comparar com referência. Na linha do tempo, localize resposta aplicada e resposta descartada.",
+        "Implemente a conferência no seu código. Rode os testes, depois troque o status da segunda resposta para 503 na entrada editável."
+      ],
+      "debug": "Quando um dado antigo aparece, confira o ID registrado na emissão e o ID no momento da aplicação. Se ambos estão corretos, procure outra escrita no mesmo estado, como um bloco finally.",
+      "limit": "A prévia React recebe a saída do redutor editável. Você pode abrir uma ordem, fechar com Esc e conferir o foco. Para editar a árvore de componentes e testar o ciclo de vida, use o painel local do repositório.",
+      "challenge": "Inclua uma terceira solicitação que falha e prove que apenas a resposta da busca atual decide o estado de erro.",
+      "review": {
+        "id": "V18API01-3",
+        "prompt": "Num autocomplete de clientes, a requisição A foi cancelada depois que a promessa resolveu. Como testar que A não sobrescreve B?",
+        "answer": "Resolva B antes de A numa API simulada, associe IDs na emissão e verifique a tela depois que as duas promessas completarem. A asserção deve conferir texto exibido e estado de carregamento de B."
+      },
+      "starter": "function resolve({ atual, respostas }) {\n  const ultima = respostas.at(-1);\n  trace(\"última resposta recebida\", ultima?.id);\n  return { termo: atual.termo, estado: \"pronto\", itens: ultima?.itens ?? [] };\n}",
+      "solution": "function resolve({ atual, respostas }) {\n  const resposta = respostas.findLast(({ id }) => {\n    trace(id === atual.id ? \"resposta aplicada\" : \"resposta descartada\", id);\n    return id === atual.id;\n  });\n  if (!resposta) return { termo: atual.termo, estado: \"carregando\", itens: [] };\n  return { termo: atual.termo, estado: resposta.status === 200 ? \"pronto\" : \"erro\",\n    itens: resposta.status === 200 ? resposta.itens : [] };\n}",
+      "cases": [
+        {
+          "title": "Resposta fora de ordem",
+          "call": [
+            {
+              "atual": {
+                "id": 2,
+                "termo": "freio"
+              },
+              "respostas": [
+                {
+                  "id": 2,
+                  "status": 200,
+                  "itens": [
+                    "Revisão de freios"
+                  ]
+                },
+                {
+                  "id": 1,
+                  "status": 200,
+                  "itens": [
+                    "Troca de filtro"
+                  ]
+                }
+              ]
+            }
+          ],
+          "expected": {
+            "termo": "freio",
+            "estado": "pronto",
+            "itens": [
+              "Revisão de freios"
+            ]
+          }
+        },
+        {
+          "title": "Falha vigente",
+          "call": [
+            {
+              "atual": {
+                "id": 3,
+                "termo": "óleo"
+              },
+              "respostas": [
+                {
+                  "id": 3,
+                  "status": 503,
+                  "itens": []
+                }
+              ]
+            }
+          ],
+          "expected": {
+            "termo": "óleo",
+            "estado": "erro",
+            "itens": []
+          }
+        },
+        {
+          "title": "Aguardando a busca atual",
+          "call": [
+            {
+              "atual": {
+                "id": 2,
+                "termo": "freio"
+              },
+              "respostas": [
+                {
+                  "id": 1,
+                  "status": 200,
+                  "itens": []
+                }
+              ]
+            }
+          ],
+          "expected": {
+            "termo": "freio",
+            "estado": "carregando",
+            "itens": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "V18TS01",
+      "title": "Fronteira da API: validação do JSON recebido",
+      "mode": "Contrato de API",
+      "source": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html",
+      "version": "TypeScript 5.9.3 no exemplo da aula e no painel local",
+      "context": "Um endpoint passou a enviar total como texto. O código exibe o valor como se fosse um número e combina transações incorretamente.",
+      "mechanism": "O tipo estático desaparece do arquivo JavaScript executado. Na leitura da API, comece com unknown, verifique a estrutura, depois converta para o tipo de domínio. Centavos inteiros seguros preservam operações exatas até o limite da representação numérica.",
+      "steps": [
+        "Preveja a resposta para total 0, \"0\" e 1.5. Rode o cenário e confira o diagnóstico de compilação e a linha.",
+        "Use unknown para a resposta. Antes de acessar os campos, prove que recebeu um objeto com id e cents e valide seus tipos.",
+        "Rode os testes e compare a rejeição de texto numérico com a referência. Uma asserção de tipo por si só não inspeciona dados em execução."
+      ],
+      "debug": "Se o compilador disser que raw é unknown, refine a estrutura primeiro. Se \"0\" passar nos testes, procure coerção antes da inspeção do tipo. Zero numérico deve passar.",
+      "limit": "O editor usa TypeScript 5.9.3 em modo estrito para um arquivo. O JavaScript emitido roda na bancada offline. O painel React local oferece a compilação de um projeto com múltiplos arquivos.",
+      "challenge": "Adicione à entrada manual um ID composto somente de espaços e depois um valor maior que Number.MAX_SAFE_INTEGER. Explique os dois motivos de rejeição.",
+      "review": {
+        "id": "V18TS01-3",
+        "prompt": "Um contrato de folha envia \"12.35\" como texto. Como adaptar o parser mantendo centavos exatos?",
+        "answer": "Valide o formato e o número de casas permitido, separe parte inteira e fração, componha centavos com aritmética de inteiros e cheque o limite antes de retornar. Declare o tratamento de negativos e mais de duas casas."
+      },
+      "starter": "type Resultado = { valido: boolean; cents: number | null };\n\nfunction resolve(raw: unknown): Resultado {\n  // Acesse os campos somente depois de validar a estrutura da entrada.\n  return { valido: Boolean(raw.id), cents: Number(raw.cents ?? 0) };\n}",
+      "solution": "type Resultado = { valido: boolean; cents: number | null };\n\nfunction resolve(raw: unknown): Resultado {\n  if (typeof raw !== \"object\" || raw === null || !(\"id\" in raw) || !(\"cents\" in raw)) {\n    trace(\"estrutura inválida\");\n    return { valido: false, cents: null };\n  }\n  const { id, cents } = raw;\n  trace(\"tipo de cents\", typeof cents);\n  if (typeof id !== \"string\" || id.trim() === \"\" ||\n      typeof cents !== \"number\" || !Number.isSafeInteger(cents) || cents < 0) {\n    return { valido: false, cents: null };\n  }\n  return { valido: true, cents };\n}",
+      "cases": [
+        {
+          "title": "Texto rejeitado",
+          "call": [
+            {
+              "id": "os-14",
+              "cents": "125"
+            }
+          ],
+          "expected": {
+            "valido": false,
+            "cents": null
+          }
+        },
+        {
+          "title": "Zero válido",
+          "call": [
+            {
+              "id": "os-16",
+              "cents": 0
+            }
+          ],
+          "expected": {
+            "valido": true,
+            "cents": 0
+          }
+        },
+        {
+          "title": "Fração rejeitada",
+          "call": [
+            {
+              "id": "os-2",
+              "cents": 1.5
+            }
+          ],
+          "expected": {
+            "valido": false,
+            "cents": null
+          }
+        }
+      ],
+      "language": "ts"
+    },
+    {
+      "id": "BE03",
+      "title": "Mensageria: quando confirmar uma entrega",
+      "mode": "Linha do tempo de processamento",
+      "source": "https://www.rabbitmq.com/docs/4.1/confirms",
+      "version": "RabbitMQ AMQP 0-9-1, documentação 4.1",
+      "context": "A fila reentrega uma cobrança depois de o trabalhador gravar a transação e cair antes do ACK.",
+      "mechanism": "O banco deve gravar o identificador da mensagem e o efeito na mesma transação. O ACK confirma o processamento ao broker. Se o broker reentregar após a gravação, a chave única permite responder com ACK sem repetir o efeito.",
+      "steps": [
+        "Rode “Reentrega após commit” com o código inicial. Observe o saldo e os ACKs.",
+        "Compare e confira a ordem de commit, falha e nova entrega na linha do tempo.",
+        "Altere a lógica para ignorar IDs já aplicados. Passe também pelo cenário “Falha antes do commit”."
+      ],
+      "debug": "Se uma mensagem desaparece sem alterar o saldo, investigue ACK emitido antes do commit. Se duplica depois de reiniciar, confira se a chave existia no mesmo banco onde o efeito foi gravado.",
+      "limit": "Uma chave no banco protege efeitos no próprio banco. Para publicar outro evento, use registro transacional de saída e consumidor idempotente. O Set do exemplo modela a restrição persistente.",
+      "challenge": "Acrescente duas mensagens distintas com o mesmo valor e prove que deduplicar pelo valor perderia uma cobrança válida.",
+      "review": {
+        "id": "BE03-1",
+        "prompt": "Um consumidor envia e-mail e grava o ID. Como testar o intervalo entre esses dois efeitos?",
+        "answer": "Simule falha após solicitar o envio e antes da gravação. Use um identificador estável aceito pelo destino ou mova a intenção de envio para uma saída transacional e documente a garantia restante."
+      },
+      "starter": "function resolve({ eventos }) {\n  let saldo = 0, acks = 0;\n  for (const { valor } of eventos) { saldo += valor; acks++; }\n  return { saldo, acks };\n}",
+      "solution": "function resolve({ eventos }) {\n  const aplicados = new Set();\n  let saldo = 0, acks = 0;\n  for (const { id, valor, falha } of eventos) {\n    if (aplicados.has(id)) { trace(\"reentrega deduplicada\", id); acks++; continue; }\n    if (falha === \"antes\") { trace(\"rollback\", id); continue; }\n    aplicados.add(id);\n    saldo += valor;\n    trace(\"commit da chave e do efeito\", id, saldo);\n    if (falha !== \"depois\") acks++;\n  }\n  return { saldo, acks };\n}",
+      "cases": [
+        {
+          "title": "Reentrega após commit",
+          "call": [
+            {
+              "eventos": [
+                {
+                  "id": "c1",
+                  "valor": 150,
+                  "falha": "depois"
+                },
+                {
+                  "id": "c1",
+                  "valor": 150
+                }
+              ]
+            }
+          ],
+          "expected": {
+            "saldo": 150,
+            "acks": 1
+          }
+        },
+        {
+          "title": "Falha antes do commit",
+          "call": [
+            {
+              "eventos": [
+                {
+                  "id": "c2",
+                  "valor": 70,
+                  "falha": "antes"
+                },
+                {
+                  "id": "c2",
+                  "valor": 70
+                }
+              ]
+            }
+          ],
+          "expected": {
+            "saldo": 70,
+            "acks": 1
+          }
+        },
+        {
+          "title": "Dois IDs com mesmo valor",
+          "call": [
+            {
+              "eventos": [
+                {
+                  "id": "c1",
+                  "valor": 30
+                },
+                {
+                  "id": "c2",
+                  "valor": 30
+                }
+              ]
+            }
+          ],
+          "expected": {
+            "saldo": 60,
+            "acks": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "B13DB05",
+      "title": "Paginação com cursor: empates e novas linhas",
+      "mode": "Prévia dos registros da página",
+      "source": "https://www.postgresql.org/docs/16/queries-limit.html",
+      "version": "PostgreSQL 16",
+      "context": "A segunda página repete um registro depois que uma nova linha é inserida no início. Há duas ordens com o mesmo instante de criação.",
+      "mechanism": "Em ordem decrescente por instante e ID, a próxima página usa os dois valores da última linha. O predicado tuple (created_at, id) < (instante, id) respeita a mesma ordenação. Modele índices e filtros de acordo com o conjunto consultado e confira EXPLAIN (ANALYZE, BUFFERS) com volume representativo.",
+      "steps": [
+        "Rode “Empate na última linha” e observe o registro perdido.",
+        "Compare a saída e confira o cursor na linha do tempo.",
+        "Acrescente a comparação por ID em caso de empate e depois teste um cursor acima da primeira linha."
+      ],
+      "debug": "Observe o ORDER BY, os filtros de escopo e o cursor juntos. Um cursor só com timestamp causa saltos em empates. Usar <= repete a borda.",
+      "limit": "Paginação por cursor oferece continuidade com inserções à frente. Campos de ordenação mutáveis e exportações consistentes podem exigir outra política de snapshot.",
+      "challenge": "Escreva no leitor SQL local a consulta ORDER BY created_at DESC, id DESC LIMIT 2 com a condição de par e compare as linhas com o simulador.",
+      "review": {
+        "id": "B13DB05-1",
+        "prompt": "Na paginação de chamados, um chamado pode alterar updated_at enquanto o usuário percorre a lista. O que pode ocorrer?",
+        "answer": "Uma alteração pode mover o chamado para o outro lado do cursor e causar repetição ou omissão. Use uma chave imutável quando possível, ou comunique a política de consistência e considere snapshot para exportação."
+      },
+      "starter": "function resolve({ linhas, cursor, limite }) {\n  return { ids: linhas.filter(linha => linha.t < cursor.t).slice(0, limite).map(linha => linha.id) };\n}",
+      "solution": "function resolve({ linhas, cursor, limite }) {\n  trace(\"cursor\", cursor);\n  const abaixo = linhas.filter(({ t, id }) => t < cursor.t || (t === cursor.t && id < cursor.id));\n  abaixo.sort((a, b) => b.t - a.t || b.id - a.id);\n  return { ids: abaixo.slice(0, limite).map(({ id }) => id) };\n}",
+      "cases": [
+        {
+          "title": "Empate na última linha",
+          "call": [
+            {
+              "linhas": [
+                {
+                  "id": 7,
+                  "t": 4
+                },
+                {
+                  "id": 4,
+                  "t": 4
+                },
+                {
+                  "id": 3,
+                  "t": 3
+                }
+              ],
+              "cursor": {
+                "id": 7,
+                "t": 4
+              },
+              "limite": 2
+            }
+          ],
+          "expected": {
+            "ids": [
+              4,
+              3
+            ]
+          }
+        },
+        {
+          "title": "Inserção acima do cursor",
+          "call": [
+            {
+              "linhas": [
+                {
+                  "id": 8,
+                  "t": 6
+                },
+                {
+                  "id": 3,
+                  "t": 3
+                },
+                {
+                  "id": 4,
+                  "t": 4
+                }
+              ],
+              "cursor": {
+                "id": 7,
+                "t": 4
+              },
+              "limite": 1
+            }
+          ],
+          "expected": {
+            "ids": [
+              4
+            ]
+          }
+        },
+        {
+          "title": "Cursor na última linha",
+          "call": [
+            {
+              "linhas": [
+                {
+                  "id": 1,
+                  "t": 2
+                }
+              ],
+              "cursor": {
+                "id": 1,
+                "t": 2
+              },
+              "limite": 2
+            }
+          ],
+          "expected": {
+            "ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "V17SEC01",
+      "title": "Autorização por recurso e por organização",
+      "mode": "Resposta HTTP simulada",
+      "source": "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.4",
+      "version": "HTTP Semantics, RFC 9110",
+      "context": "Um usuário autenticado tenta ler uma ordem que pertence a outra organização. O serviço também recebe chamadas sem sessão ou de usuários sem a função adequada.",
+      "mechanism": "Resolva identidade a partir da sessão validada. Busque a ordem usando o escopo da organização da sessão. Nesta política, uma ordem inexistente ou fora do escopo retorna 404 e a falta de função dentro da organização retorna 403. Ausência de autenticação retorna 401.",
+      "steps": [
+        "Abra “Outro tenant”. Rode a regra inicial e compare o status com a referência.",
+        "Adicione escopo derivado da sessão e rode os testes de sessão ausente e função insuficiente.",
+        "Troque a organização da sessão no JSON e confirme que a visibilidade acompanha a sessão."
+      ],
+      "debug": "Se o teste retorna 200 fora do escopo, procure o predicado de organização na consulta. Se logado recebe 401, confira a extração da credencial antes de olhar a regra de função.",
+      "limit": "O exemplo modela a política de uma única leitura. Consultas em lote, exports, cache e armazenamento precisam aplicar o mesmo escopo.",
+      "challenge": "Adicione um caso fictício de exportação e explique como o filtro deve atuar mesmo quando a chamada não inclui um ID de ordem.",
+      "review": {
+        "id": "V17SEC01-1",
+        "prompt": "Um relatório combina duas tabelas de organizações e usa cache. Onde garantir o isolamento?",
+        "answer": "Filtre cada consulta pelo escopo autorizado e valide o relacionamento composto no banco. Inclua o escopo na chave de cache e teste que a presença de um resultado em cache para A não muda a resposta para B."
+      },
+      "starter": "function resolve({ sessao, ordem }) {\n  if (!sessao) return { status: 401 };\n  return { status: ordem ? 200 : 404 };\n}",
+      "solution": "function resolve({ sessao, ordem }) {\n  if (!sessao) return { status: 401 };\n  const noEscopo = ordem && ordem.org === sessao.org;\n  trace(\"ordem pertence ao escopo\", Boolean(noEscopo));\n  if (!noEscopo) return { status: 404 };\n  return { status: sessao.podeLer ? 200 : 403 };\n}",
+      "cases": [
+        {
+          "title": "Outro tenant",
+          "call": [
+            {
+              "sessao": {
+                "org": "oficina-a",
+                "podeLer": true
+              },
+              "ordem": {
+                "org": "oficina-b"
+              }
+            }
+          ],
+          "expected": {
+            "status": 404
+          }
+        },
+        {
+          "title": "Função sem permissão",
+          "call": [
+            {
+              "sessao": {
+                "org": "oficina-a",
+                "podeLer": false
+              },
+              "ordem": {
+                "org": "oficina-a"
+              }
+            }
+          ],
+          "expected": {
+            "status": 403
+          }
+        },
+        {
+          "title": "Sessão ausente",
+          "call": [
+            {
+              "sessao": null,
+              "ordem": {
+                "org": "oficina-b"
+              }
+            }
+          ],
+          "expected": {
+            "status": 401
+          }
+        },
+        {
+          "title": "Leitura permitida",
+          "call": [
+            {
+              "sessao": {
+                "org": "oficina-a",
+                "podeLer": true
+              },
+              "ordem": {
+                "org": "oficina-a"
+              }
+            }
+          ],
+          "expected": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "id": "V17REL03",
+      "title": "Recuperação de desastre: perda e tempo separados",
+      "mode": "Painel de restauração",
+      "source": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-objectives.html",
+      "version": "Modelo de recuperação do AWS Well-Architected, com tempos fictícios em minutos",
+      "context": "Um serviço precisa perder no máximo cinco minutos de transações e voltar em até quarenta minutos. O restore terminou cedo, mas a aplicação só voltou após roteamento e validação.",
+      "mechanism": "RPO limita quão antigo pode ser o ponto recuperado. RTO limita o tempo para voltar ao nível de serviço combinado. A validação inclui ler e escrever pela aplicação e verificar a integridade antes de liberar o tráfego.",
+      "steps": [
+        "Execute “Backup recente, retorno tardio” e confira a diferença entre restore e retorno.",
+        "Altere as fórmulas para usar ponto verificado e serviço validado.",
+        "Compare bases com o mesmo RPO e RTO diferente e varie o orçamento no JSON."
+      ],
+      "debug": "Registre os instantes de interrupção, ponto recuperado, início e fim de restaurar e conclusão do teste da aplicação. Normalize o relógio e use o mesmo fuso ou tempo relativo.",
+      "limit": "A simulação usa uma restauração sequencial. Em produção, cronometre tarefas paralelas pelo caminho real e verifique que o replay e as dependências estão completos.",
+      "challenge": "Use o roteiro de restauração do laboratório Cloud para medir um cenário local, depois troque no modelo os tempos pelos observados.",
+      "review": {
+        "id": "V17REL03-1",
+        "prompt": "Backup a cada 15 minutos e replay atrasado em 22 minutos garantem perda menor que cinco minutos?",
+        "answer": "Não. Meça o último ponto consistente que consegue restaurar e comparar com a interrupção. Repetir backups em intervalos menores só ajuda se a restauração permitir verificar um ponto dentro do objetivo."
+      },
+      "starter": "function resolve({ incidente, ponto, restaurou, objetivoRpo, objetivoRto }) {\n  return { perda: incidente - ponto, retorno: restaurou - incidente,\n    passou: incidente - ponto <= objetivoRpo && restaurou - incidente <= objetivoRto };\n}",
+      "solution": "function resolve({ incidente, ponto, restaurou, validou, objetivoRpo, objetivoRto }) {\n  const perda = incidente - ponto;\n  const retorno = validou - incidente;\n  trace(\"restore concluído\", restaurou);\n  trace(\"serviço validado\", validou);\n  return { perda, retorno, passou: perda <= objetivoRpo && retorno <= objetivoRto };\n}",
+      "cases": [
+        {
+          "title": "Backup recente, retorno tardio",
+          "call": [
+            {
+              "incidente": 100,
+              "ponto": 96,
+              "restaurou": 125,
+              "validou": 146,
+              "objetivoRpo": 5,
+              "objetivoRto": 40
+            }
+          ],
+          "expected": {
+            "perda": 4,
+            "retorno": 46,
+            "passou": false
+          }
+        },
+        {
+          "title": "Ambos no limite",
+          "call": [
+            {
+              "incidente": 100,
+              "ponto": 95,
+              "restaurou": 120,
+              "validou": 140,
+              "objetivoRpo": 5,
+              "objetivoRto": 40
+            }
+          ],
+          "expected": {
+            "perda": 5,
+            "retorno": 40,
+            "passou": true
+          }
+        },
+        {
+          "title": "Restauração rápida, ponto antigo",
+          "call": [
+            {
+              "incidente": 100,
+              "ponto": 90,
+              "restaurou": 111,
+              "validou": 117,
+              "objetivoRpo": 5,
+              "objetivoRto": 40
+            }
+          ],
+          "expected": {
+            "perda": 10,
+            "retorno": 17,
+            "passou": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "OB01",
+      "title": "Diagnóstico por requisição: latência e erro de dependência",
+      "mode": "Comparação de amostras de rastreamento",
+      "source": "https://opentelemetry.io/docs/concepts/signals/traces/",
+      "version": "Modelo de sinais OpenTelemetry, recorte em traces e spans",
+      "context": "Uma requisição lenta não gera erro. Na mesma amostra, outra falha no banco. A equipe precisa localizar a causa de cada uma antes de aumentar recursos.",
+      "mechanism": "Um trace reúne operações relacionadas a uma requisição. Cada span registra uma operação e pode conter spans filhos. Para estes casos sequenciais, inspecione dependências no mesmo trace e separe falha de duração. O tempo total sobreposto de spans não é uma soma direta.",
+      "steps": [
+        "Rode “Outra requisição é mais lenta”. Compare o resultado inicial com a referência.",
+        "Restrinja os spans ao trace investigado e compare erro antes de sugerir latência.",
+        "Use a linha do tempo para explicar por que a dependência de outro trace ficou fora da conclusão."
+      ],
+      "debug": "Confirme o identificador do trace e serviço quando um span pai não aparece. Em sistemas assíncronos, confira propagação de contexto e vínculos entre produções e consumos.",
+      "limit": "Escolher a dependência direta mais longa aqui é uma heurística da amostra. Traces com paralelismo requerem análise de sobreposição e de caminho crítico.",
+      "challenge": "Adicione dois spans paralelos e escreva por que a maior duração sozinha pode não indicar o maior ganho no fim a fim.",
+      "review": {
+        "id": "OB01-1",
+        "prompt": "Um span pai dura 200 ms e três filhos paralelos duram 150 ms cada. Qual erro de diagnóstico aparece se você somar tudo?",
+        "answer": "A soma 450 ms conta tempo sobreposto. Compare início e fim dos spans, dependências e fases sequenciais. O pai também pode conter trabalho próprio ou esperas que ainda não estão instrumentadas."
+      },
+      "starter": "function resolve({ spans }) {\n  const maisLento = spans.toSorted((a, b) => b.ms - a.ms)[0];\n  return { servico: maisLento?.servico ?? null, motivo: \"duração\" };\n}",
+      "solution": "function resolve({ traceId, spans }) {\n  const deps = spans.filter(s => s.traceId === traceId && s.dependencia);\n  trace(\"dependências do trace\", deps.map(s => s.servico));\n  const falha = deps.find(s => s.erro);\n  if (falha) return { servico: falha.servico, motivo: \"erro\" };\n  const maisLento = deps.toSorted((a, b) => b.ms - a.ms)[0];\n  return { servico: maisLento?.servico ?? null, motivo: maisLento ? \"duração\" : \"sem dados\" };\n}",
+      "cases": [
+        {
+          "title": "Outra requisição é mais lenta",
+          "call": [
+            {
+              "traceId": "a",
+              "spans": [
+                {
+                  "traceId": "a",
+                  "servico": "api",
+                  "ms": 120
+                },
+                {
+                  "traceId": "b",
+                  "servico": "busca",
+                  "ms": 700,
+                  "dependencia": true
+                },
+                {
+                  "traceId": "a",
+                  "servico": "banco",
+                  "ms": 83,
+                  "dependencia": true
+                }
+              ]
+            }
+          ],
+          "expected": {
+            "servico": "banco",
+            "motivo": "duração"
+          }
+        },
+        {
+          "title": "Dependência falhou",
+          "call": [
+            {
+              "traceId": "b",
+              "spans": [
+                {
+                  "traceId": "b",
+                  "servico": "cache",
+                  "ms": 104,
+                  "dependencia": true
+                },
+                {
+                  "traceId": "b",
+                  "servico": "banco",
+                  "ms": 20,
+                  "dependencia": true,
+                  "erro": true
+                }
+              ]
+            }
+          ],
+          "expected": {
+            "servico": "banco",
+            "motivo": "erro"
+          }
+        },
+        {
+          "title": "Sem dependências instrumentadas",
+          "call": [
+            {
+              "traceId": "c",
+              "spans": [
+                {
+                  "traceId": "c",
+                  "servico": "api",
+                  "ms": 100
+                }
+              ]
+            }
+          ],
+          "expected": {
+            "servico": null,
+            "motivo": "sem dados"
+          }
+        }
+      ]
+    },
+    {
+      "id": "V16AI01",
+      "title": "IA aplicada: compare regressão por grupo",
+      "mode": "Quadro de avaliação",
+      "source": "https://platform.openai.com/docs/guides/evals",
+      "version": "Guia oficial de avaliações, régua local com resultados fictícios",
+      "context": "Dois prompts empatam no placar geral. Um deles piora nas solicitações nas quais os dados não bastam para responder.",
+      "mechanism": "Fixe os exemplos, as saídas esperadas e a regra de decisão antes de comparar versões. Avalie grupos que representam riscos diferentes. No grupo crítico, a equipe exige que o candidato preserve o desempenho mínimo da referência.",
+      "steps": [
+        "Execute “Empate com regressão crítica” e confira a promoção incorreta.",
+        "Compare a avaliação dos grupos. Corrija a decisão para preservar os casos críticos.",
+        "Adicione uma amostra sem dados suficientes no JSON. Rode e observe o resultado crítico."
+      ],
+      "debug": "Se todos os casos passam apesar de um erro visível, confira se a métrica mede a saída que importa e se os resultados estão associados aos IDs corretos.",
+      "limit": "Uma bateria pequena detecta regressões conhecidas. Inclua casos representativos conservando a divisão entre exemplos de ajuste e avaliação.",
+      "challenge": "Inclua no seu desenho uma medida de custo e latência por execução. Declare qual requisito justificaria promover um candidato menos barato.",
+      "review": {
+        "id": "V16AI01-1",
+        "prompt": "Uma avaliação aumentou de 85 para 90 acertos, mas o candidato inventou números em dois casos financeiros. Como decidir?",
+        "answer": "Trate invenção em casos financeiros como bloqueio separado. Preserve exemplos e versões, confirme a falha com revisão humana e decida promoção somente quando passar pelo limite crítico combinado."
+      },
+      "starter": "function resolve({ casos }) {\n  const base = casos.filter(c => c.base).length;\n  const candidata = casos.filter(c => c.candidata).length;\n  return { base, candidata, promover: candidata >= base };\n}",
+      "solution": "function resolve({ casos }) {\n  const base = casos.filter(c => c.base).length;\n  const candidata = casos.filter(c => c.candidata).length;\n  const bloqueios = casos.filter(c => c.critico && !c.candidata);\n  trace(\"IDs de falhas críticas\", bloqueios.map(c => c.id));\n  return { base, candidata, promover: bloqueios.length === 0 && candidata >= base };\n}",
+      "cases": [
+        {
+          "title": "Empate com regressão crítica",
+          "call": [
+            {
+              "casos": [
+                {
+                  "id": "a",
+                  "critico": true,
+                  "base": true,
+                  "candidata": false
+                },
+                {
+                  "id": "b",
+                  "base": false,
+                  "candidata": true
+                }
+              ]
+            }
+          ],
+          "expected": {
+            "base": 1,
+            "candidata": 1,
+            "promover": false
+          }
+        },
+        {
+          "title": "Ganho sem regressão crítica",
+          "call": [
+            {
+              "casos": [
+                {
+                  "id": "a",
+                  "critico": true,
+                  "base": true,
+                  "candidata": true
+                },
+                {
+                  "id": "b",
+                  "base": false,
+                  "candidata": true
+                }
+              ]
+            }
+          ],
+          "expected": {
+            "base": 1,
+            "candidata": 2,
+            "promover": true
+          }
+        },
+        {
+          "title": "Queda em regressão comum",
+          "call": [
+            {
+              "casos": [
+                {
+                  "id": "a",
+                  "base": true,
+                  "candidata": false
+                }
+              ]
+            }
+          ],
+          "expected": {
+            "base": 1,
+            "candidata": 0,
+            "promover": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "V16MCP02",
+      "title": "MCP: preservar a autorização entre pedido e ação",
+      "mode": "Decisão do host",
+      "source": "https://modelcontextprotocol.io/specification/2025-11-25/server/tools",
+      "version": "MCP 2025-11-25 e política fictícia do host",
+      "context": "O host permite consultar ordens e pede aprovação para alterar um status. O usuário aprovou uma ordem, mas o pedido recebido agora referencia outra.",
+      "mechanism": "Trate argumentos da ferramenta como dados. O host valida operação, documento e parâmetros. Vincule aprovações aos parâmetros relevantes e exija checagem de escopo no servidor. A ferramenta de leitura também depende do escopo autorizado.",
+      "steps": [
+        "Abra “Aprovação de outra ordem” e observe a decisão inicial.",
+        "Compare com a referência, leia a linha do tempo e vincule a aprovação ao ID da ordem.",
+        "Acrescente uma ferramenta desconhecida no cenário e confirme que a política retorna negar."
+      ],
+      "debug": "Compare a ação decidida, o ID aprovado e o ID solicitado. Em alterações reais, confira validade, identidade, versão do objeto e reutilização da aprovação.",
+      "limit": "Este modelo verifica um único vínculo de aprovação com dados fictícios. O servidor MCP didático local permite praticar descoberta e chamada por stdio.",
+      "challenge": "Amplie a política para exigir o mesmo valor de destino aprovado, mesmo quando a ordem é a mesma.",
+      "review": {
+        "id": "V16MCP02-1",
+        "prompt": "O usuário aprovou alterar a ordem 5 para concluída. O modelo pede cancelar a mesma ordem. O que deve acontecer?",
+        "answer": "Exija nova confirmação porque a aprovação precisa estar vinculada à ação e ao valor exato pretendido. Mantenha autorização do servidor e uma trilha de decisão que evite guardar dados desnecessários."
+      },
+      "starter": "function resolve({ ferramenta, aprovado }) {\n  return { decisao: ferramenta === \"ler\" || aprovado ? \"executar\" : \"pedir aprovação\" };\n}",
+      "solution": "function resolve({ ferramenta, aprovado, solicitada, noEscopo }) {\n  trace(\"ferramenta e escopo\", ferramenta, noEscopo);\n  if (!noEscopo || ![\"ler\", \"alterar\"].includes(ferramenta)) return { decisao: \"negar\" };\n  if (ferramenta === \"ler\" || aprovado === solicitada) return { decisao: \"executar\" };\n  return { decisao: \"pedir aprovação\" };\n}",
+      "cases": [
+        {
+          "title": "Aprovação de outra ordem",
+          "call": [
+            {
+              "ferramenta": "alterar",
+              "aprovado": "os-1",
+              "solicitada": "os-2",
+              "noEscopo": true
+            }
+          ],
+          "expected": {
+            "decisao": "pedir aprovação"
+          }
+        },
+        {
+          "title": "Consulta fora do escopo",
+          "call": [
+            {
+              "ferramenta": "ler",
+              "solicitada": "os-2",
+              "noEscopo": false
+            }
+          ],
+          "expected": {
+            "decisao": "negar"
+          }
+        },
+        {
+          "title": "Alteração no escopo e aprovada",
+          "call": [
+            {
+              "ferramenta": "alterar",
+              "aprovado": "os-2",
+              "solicitada": "os-2",
+              "noEscopo": true
+            }
+          ],
+          "expected": {
+            "decisao": "executar"
+          }
+        }
+      ]
+    },
+    {
+      "id": "RT03",
+      "title": "Mobile e tempo real: reconciliar atualizações offline",
+      "mode": "Estado sincronizado",
+      "source": "https://developer.android.com/topic/architecture/data-layer/offline-first",
+      "version": "Guia Android offline-first, política por revisão do servidor",
+      "context": "O celular atualizou a ordem com a versão conhecida 5. Outro usuário alterou a mesma ordem para a versão 6. Ao voltar a ter conexão, o celular precisa preservar sua alteração e informar o conflito.",
+      "mechanism": "Leia de uma fonte local e mantenha uma fila de operações persistente. Cada edição leva o identificador original e a revisão de origem. O servidor verifica a revisão e decide se pode aplicar. Nesta política, quando há conflito, o cliente exibe os dois valores e pede escolha.",
+      "steps": [
+        "Execute “Edição concorrente” e verifique o que a escrita inicial perde.",
+        "Compare o estado e procure a revisão usada pelo cliente na linha do tempo.",
+        "Adicione a comparação de revisões e teste também o cenário de revisão alinhada."
+      ],
+      "debug": "Se a edição some antes de conectar, confira persistência da fila. Se reaparece depois de confirmada, confira remoção somente após ACK e uso do mesmo ID de operação no retry.",
+      "limit": "Revisão monotônica pressupõe uma autoridade para a ordem. Em dados naturalmente combináveis, uma política de merge por campo pode evitar conflitos manuais.",
+      "challenge": "Adicione um conflito em que os usuários mudaram campos diferentes e explique quando aceitar automaticamente as duas alterações.",
+      "review": {
+        "id": "RT03-1",
+        "prompt": "Duas atualizações do mesmo texto são feitas offline em aparelhos com relógios diferentes. Qual problema aparece com a regra “último horário ganha”?",
+        "answer": "Um relógio incorreto pode fazer uma atualização mais antiga vencer. Use revisão do servidor ou um mecanismo de causalidade adequado e explicite quando precisa de resolução manual."
+      },
+      "starter": "function resolve({ servidor, edicao }) {\n  return { status: \"sincronizado\", valor: edicao.valor, pendente: null };\n}",
+      "solution": "function resolve({ servidor, edicao }) {\n  trace(\"revisões servidor e cliente\", servidor.revisao, edicao.base);\n  if (servidor.revisao !== edicao.base) {\n    return { status: \"conflito\", valor: servidor.valor, pendente: edicao.valor };\n  }\n  return { status: \"sincronizado\", valor: edicao.valor, pendente: null };\n}",
+      "cases": [
+        {
+          "title": "Edição concorrente",
+          "call": [
+            {
+              "servidor": {
+                "revisao": 6,
+                "valor": "Concluída"
+              },
+              "edicao": {
+                "base": 5,
+                "valor": "Aguardando peça"
+              }
+            }
+          ],
+          "expected": {
+            "status": "conflito",
+            "valor": "Concluída",
+            "pendente": "Aguardando peça"
+          }
+        },
+        {
+          "title": "Revisão alinhada",
+          "call": [
+            {
+              "servidor": {
+                "revisao": 5,
+                "valor": "Aberta"
+              },
+              "edicao": {
+                "base": 5,
+                "valor": "Aguardando peça"
+              }
+            }
+          ],
+          "expected": {
+            "status": "sincronizado",
+            "valor": "Aguardando peça",
+            "pendente": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "V16AG01",
+      "title": "Entrega: limite de trabalho e fila crescente",
+      "mode": "Quadro de fluxo",
+      "source": "https://kanbanguides.org/english/",
+      "version": "The Kanban Guide, exemplo de política explícita de fluxo",
+      "context": "O time tem itens em andamento, alguns bloqueados. Um pedido urgente entra e a equipe precisa decidir o que concluir, desbloquear ou iniciar.",
+      "mechanism": "Trabalho em progresso conta tudo que começou e ainda não terminou, inclusive bloqueados. A política de fluxo controla novas entradas. Este exemplo adota limite numérico e não tem classe de serviço de urgência, de modo que ajuda primeiro a escoar o trabalho iniciado.",
+      "steps": [
+        "Rode “Um item bloqueado ocupa capacidade” e confira a ação do quadro.",
+        "Compare WIP total com WIP observado na solução inicial.",
+        "Teste uma equipe que está abaixo do limite e diga qual item poderia ser puxado."
+      ],
+      "debug": "Compare o quadro com os eventos de início e fim. Se os bloqueados saem do WIP na contagem, a capacidade aparente aumenta mesmo sem conclusão.",
+      "limit": "Numa urgência real a equipe pode estabelecer faixa de serviço explícita ou renegociar o objetivo. Meça idade do item e tempo de ciclo para discutir efeito da política.",
+      "challenge": "Use duas entradas com os mesmos itens e capacidades diferentes. Justifique qual ação tomaria se o único bloqueio depender de outro time.",
+      "review": {
+        "id": "V16AG01-1",
+        "prompt": "Depois de reduzir o limite de WIP, o tempo de ciclo caiu. Como evitar atribuir a melhora à política sem evidência suficiente?",
+        "answer": "Compare itens de perfil semelhante e janelas suficientes, cheque distribuição dos tempos, bloqueios e demanda, e anote outras mudanças. A redução do limite é uma hipótese que deve explicar os dados."
+      },
+      "starter": "function resolve({ limite, itens }) {\n  const wip = itens.filter(i => i === \"em andamento\").length;\n  return { wip, acao: wip < limite ? \"puxar\" : \"escoar\" };\n}",
+      "solution": "function resolve({ limite, itens }) {\n  const wip = itens.filter(i => i === \"em andamento\" || i === \"bloqueado\").length;\n  trace(\"trabalho iniciado e não concluído\", wip, limite);\n  return { wip, acao: wip < limite ? \"puxar\" : \"escoar\" };\n}",
+      "cases": [
+        {
+          "title": "Um item bloqueado ocupa capacidade",
+          "call": [
+            {
+              "limite": 2,
+              "itens": [
+                "em andamento",
+                "bloqueado",
+                "fila"
+              ]
+            }
+          ],
+          "expected": {
+            "wip": 2,
+            "acao": "escoar"
+          }
+        },
+        {
+          "title": "Capacidade disponível",
+          "call": [
+            {
+              "limite": 2,
+              "itens": [
+                "em andamento",
+                "concluído",
+                "fila"
+              ]
+            }
+          ],
+          "expected": {
+            "wip": 1,
+            "acao": "puxar"
+          }
+        }
+      ]
+    },
+    {
+      "id": "V17OBJ04",
+      "title": "Object Storage: dimensione o upload direto",
+      "mode": "Painel de upload",
+      "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/qfacts.html",
+      "version": "Amazon S3, regras de partes do multipart upload",
+      "context": "Uma API recebe uploads grandes e usa memória equivalente ao tamanho do arquivo. O time migra para envio direto com URLs assinadas e precisa limitar concorrência sem exceder o número de partes.",
+      "mechanism": "O backend autoriza o upload e assina operações de parte. O navegador envia blocos diretamente ao bucket e devolve os identificadores necessários à conclusão. No S3, um upload multipart aceita até 10.000 partes. Exceto a última, cada parte deve ter pelo menos 5 MiB. Assinar partes não elimina validação de tamanho, expiração, CORS e encerramento de uploads abandonados.",
+      "steps": [
+        "Rode “Partes demais” e compare a quantidade antes e depois de ajustar o tamanho.",
+        "Use a linha do tempo para distinguir tamanho de parte e partes simultâneas.",
+        "Na aula, compare este orçamento de buffers do cliente com o caminho que faria o backend receber todos os bytes."
+      ],
+      "debug": "Quando uma parte falhar, registre número, tamanho, ETag retornado, requisição CORS e validade da URL. Use o status de conclusão para confirmar que todas as partes necessárias foram aceitas.",
+      "limit": "O modelo didático usa MiB inteiros e estima memória dos buffers em voo. Valide regras específicas do provedor e versões do SDK ao implementar. Upload direto transfere o tráfego do arquivo entre cliente e bucket.",
+      "challenge": "Compare uma conexão instável com paralelismo 1 e 4. Explique o impacto na memória e na retomada após falha.",
+      "review": {
+        "id": "V17OBJ04-1",
+        "prompt": "O upload completou, mas sessões interrompidas estão aumentando o custo. Que controle acrescentar?",
+        "answer": "Associe cada sessão ao upload iniciado, expire intenções e programe limpeza de uploads multipart incompletos. Monitore quantidade e idade dessas sessões e prove a limpeza com dados de teste."
+      },
+      "starter": "function resolve({ totalMiB, parteMiB, paralelas }) {\n  return { parteMiB, partes: Math.ceil(totalMiB / parteMiB), bufferMiB: totalMiB };\n}",
+      "solution": "function resolve({ totalMiB, parteMiB, paralelas }) {\n  const tamanho = Math.max(5, parteMiB, Math.ceil(totalMiB / 10000));\n  const partes = Math.ceil(totalMiB / tamanho);\n  const emVoo = Math.min(partes, paralelas);\n  trace(\"parte em MiB e partes simultâneas\", tamanho, emVoo);\n  return { parteMiB: tamanho, partes, bufferMiB: Math.min(totalMiB, tamanho * emVoo) };\n}",
+      "cases": [
+        {
+          "title": "Partes demais",
+          "call": [
+            {
+              "totalMiB": 100000,
+              "parteMiB": 5,
+              "paralelas": 3
+            }
+          ],
+          "expected": {
+            "parteMiB": 10,
+            "partes": 10000,
+            "bufferMiB": 30
+          }
+        },
+        {
+          "title": "Parte inicial abaixo de 5 MiB",
+          "call": [
+            {
+              "totalMiB": 11,
+              "parteMiB": 3,
+              "paralelas": 2
+            }
+          ],
+          "expected": {
+            "parteMiB": 5,
+            "partes": 3,
+            "bufferMiB": 10
+          }
+        },
+        {
+          "title": "Última parte menor",
+          "call": [
+            {
+              "totalMiB": 7,
+              "parteMiB": 6,
+              "paralelas": 4
+            }
+          ],
+          "expected": {
+            "parteMiB": 6,
+            "partes": 2,
+            "bufferMiB": 7
+          }
+        }
+      ]
+    },
+    {
+      "id": "V17NG03",
+      "title": "Angular e RxJS: teste descarte com relógio virtual",
+      "mode": "Linha do tempo de emissões",
+      "source": "https://rxjs.dev/api/operators/switchMap",
+      "version": "RxJS 7.8.2, recorte de substituição de uma assinatura",
+      "context": "A cada alteração no filtro o painel dispara uma busca. Uma resposta lenta antiga substitui uma lista nova e o time precisa reproduzir a ordem com um relógio controlado.",
+      "mechanism": "No switchMap, a emissão externa mais recente cancela a assinatura interna anterior. Um resultado já emitido antes da próxima busca pode aparecer. Um resultado que só chegaria após a troca não deve aparecer pelo fluxo antigo. Para salvar escritas que precisam terminar, use uma política de concorrência que preserve essas operações.",
+      "steps": [
+        "Execute a busca lenta e observe a lista resultante.",
+        "Compare a sequência de eventos e confira os limites das janelas observadas.",
+        "Adicione uma resposta que termina antes do próximo termo e prove que ela aparece junto da próxima."
+      ],
+      "debug": "Registre cada assinatura, emissão e descarte. Uma inscrição dupla em fluxos frios pode criar duas requisições independentemente do operador.",
+      "limit": "Este relógio virtual é um modelo deliberado. Para provar o operador real, use TestScheduler com marbles em RxJS e investigue se o produtor implementa cancelamento.",
+      "challenge": "Escreva um teste local com TestScheduler para os mesmos tempos e descreva o que mudaria com concatMap.",
+      "review": {
+        "id": "V17NG03-1",
+        "prompt": "O filtro precisa salvar duas alterações que devem chegar ao servidor em ordem. Por que trocar para switchMap pode perder uma alteração?",
+        "answer": "Quando chega a segunda alteração, switchMap descarta a assinatura anterior. Use concatMap se as gravações precisam terminar em ordem e trate erros e persistência para que a fila não perca a intenção."
+      },
+      "starter": "function resolve({ buscas }) {\n  return { exibidos: buscas.toSorted((a,b) => a.fim - b.fim).map(b => b.termo) };\n}",
+      "solution": "function resolve({ buscas }) {\n  const exibidos = [];\n  for (const [i, busca] of buscas.entries()) {\n    const mostra = !buscas[i+1] || busca.fim < buscas[i+1].inicio;\n    trace(mostra ? \"emitiu\" : \"assinatura substituída\", busca.termo, busca.fim);\n    if (mostra) exibidos.push(busca.termo);\n  }\n  return { exibidos };\n}",
+      "cases": [
+        {
+          "title": "Busca lenta descartada",
+          "call": [
+            {
+              "buscas": [
+                {
+                  "termo": "a",
+                  "inicio": 0,
+                  "fim": 10
+                },
+                {
+                  "termo": "ab",
+                  "inicio": 3,
+                  "fim": 5
+                }
+              ]
+            }
+          ],
+          "expected": {
+            "exibidos": [
+              "ab"
+            ]
+          }
+        },
+        {
+          "title": "Primeira resposta chegou a tempo",
+          "call": [
+            {
+              "buscas": [
+                {
+                  "termo": "a",
+                  "inicio": 0,
+                  "fim": 2
+                },
+                {
+                  "termo": "ab",
+                  "inicio": 3,
+                  "fim": 6
+                }
+              ]
+            }
+          ],
+          "expected": {
+            "exibidos": [
+              "a",
+              "ab"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "V17NX02",
+      "title": "Next.js: separação entre dados públicos e personalizados",
+      "mode": "Resultado da política de cache",
+      "source": "https://nextjs.org/docs/app/getting-started/caching-and-revalidating",
+      "version": "Next.js App Router, guia oficial de cache e revalidação",
+      "context": "A rota de catálogo tem descrições públicas e uma coluna de preços específica de cada organização. Uma estratégia de cache compartilhado só por rota coloca preços errados na tela.",
+      "mechanism": "Cache compartilhado faz sentido para dados iguais sob a mesma chave. Para resposta personalizada, a política inicial usa leitura por requisição. A coluna pública pode compartilhar cache e ser invalidada por atualização de conteúdo. Modele o escopo no acesso aos dados, antes de cache.",
+      "steps": [
+        "Execute “Preço personalizado” e identifique o tipo usado pela regra inicial.",
+        "Compare os quadros e isole o conteúdo público do preço por tenant.",
+        "Altere a entrada para um catálogo público e confirme que a política permite reaproveitar a resposta."
+      ],
+      "debug": "Se o dado muda entre usuários no mesmo caminho, verifique a autorização e todas as chaves de cache envolvidas antes de alterar o prazo. Teste navegação autenticada com duas sessões independentes.",
+      "limit": "O laboratório simula a política de decisão. Para conferir as APIs do framework e os efeitos em produção, rode uma aplicação Next.js real na versão escolhida.",
+      "challenge": "Desenhe a mesma rota com cache exclusivo por organização e documente chave, autorização, invalidação e o teste de regressão entre duas sessões.",
+      "review": {
+        "id": "V17NX02-1",
+        "prompt": "Um dashboard compartilhava a resposta inteira em cache. Qual parte pode continuar compartilhada após adicionar um ranking privado?",
+        "answer": "Somente as informações realmente públicas e iguais sob a mesma chave. Faça a leitura do ranking por requisição ou adote cache escopado por organização com autorização e invalidação testadas."
+      },
+      "starter": "function resolve({ rota }) {\n  return { politica: \"compartilhada\", chave: rota };\n}",
+      "solution": "function resolve({ rota, personalizado }) {\n  trace(\"a resposta varia por organização\", personalizado);\n  return personalizado ? { politica: \"por requisição\", chave: null }\n    : { politica: \"compartilhada\", chave: rota };\n}",
+      "cases": [
+        {
+          "title": "Preço personalizado",
+          "call": [
+            {
+              "rota": "/catalogo",
+              "personalizado": true
+            }
+          ],
+          "expected": {
+            "politica": "por requisição",
+            "chave": null
+          }
+        },
+        {
+          "title": "Catálogo público",
+          "call": [
+            {
+              "rota": "/catalogo",
+              "personalizado": false
+            }
+          ],
+          "expected": {
+            "politica": "compartilhada",
+            "chave": "/catalogo"
+          }
+        }
+      ]
+    },
+    {
+      "id": "M15DATA01",
+      "title": "BI: prove a granularidade antes de somar",
+      "mode": "Comparação de receita",
+      "source": "https://www.postgresql.org/docs/16/queries-table-expressions.html",
+      "version": "PostgreSQL 16, modelo de fato por venda",
+      "context": "Uma venda está relacionada a duas etiquetas. Após adicionar a relação ao relatório, a soma da receita dobra para certas vendas e deixa de incluir as vendas sem etiqueta.",
+      "mechanism": "Cada linha da tabela de fatos representa uma venda neste relatório. Um JOIN analítico que multiplica linhas muda a granularidade. Quando a etiqueta só seleciona vendas elegíveis, um semijoin por EXISTS preserva o grão. Em relatórios por etiqueta, declare se cada venda pode contribuir em mais de um grupo.",
+      "steps": [
+        "Rode “Duas etiquetas para uma venda” e compare contagem e receita.",
+        "Use a referência para identificar a venda que foi contada mais de uma vez.",
+        "Implemente a escolha das vendas na sua granularidade original e teste valores iguais em vendas distintas."
+      ],
+      "debug": "Confira COUNT(*) e COUNT(DISTINCT id) antes e depois do JOIN. SUM(DISTINCT valor) descarta vendas válidas com o mesmo valor.",
+      "limit": "Neste modelo, etiqueta ausente não filtra a receita total. Ao filtrar por uma etiqueta, o semijoin inclui cada venda elegível uma vez.",
+      "challenge": "Escreva uma consulta com EXISTS em PostgreSQL e reconcilie seu resultado com a soma diretamente na tabela de fatos sem filtro.",
+      "review": {
+        "id": "M15DATA01-1",
+        "prompt": "Duas vendas de 100 geram três linhas depois do JOIN. SUM(DISTINCT valor) corrige o total?",
+        "answer": "Não. Ele retorna 100, mas a receita correta é 200. Preserve a identidade de cada venda, escolha um semijoin para filtros ou agregue relações antes de somar valores."
+      },
+      "starter": "function resolve({ vendas, etiquetas, filtro }) {\n  const linhas = vendas.flatMap(venda => etiquetas.filter(e => e.id === venda.id &&\n    (!filtro || filtro === e.etiqueta)).map(() => venda));\n  return { vendas: linhas.length, receita: linhas.reduce((acc, venda) => acc + venda.valor, 0) };\n}",
+      "solution": "function resolve({ vendas, etiquetas, filtro }) {\n  const elegiveis = new Set(etiquetas.filter(e => e.etiqueta === filtro).map(e => e.id));\n  const linhas = filtro ? vendas.filter(venda => elegiveis.has(venda.id)) : vendas;\n  trace(\"grão preservado\", linhas.map(v => v.id));\n  return { vendas: linhas.length, receita: linhas.reduce((acc, venda) => acc + venda.valor, 0) };\n}",
+      "cases": [
+        {
+          "title": "Duas etiquetas para uma venda",
+          "call": [
+            {
+              "vendas": [
+                {
+                  "id": "v1",
+                  "valor": 30
+                }
+              ],
+              "etiquetas": [
+                {
+                  "id": "v1",
+                  "etiqueta": "peças"
+                },
+                {
+                  "id": "v1",
+                  "etiqueta": "sazonal"
+                }
+              ]
+            }
+          ],
+          "expected": {
+            "vendas": 1,
+            "receita": 30
+          }
+        },
+        {
+          "title": "Valores iguais em vendas distintas",
+          "call": [
+            {
+              "vendas": [
+                {
+                  "id": "v1",
+                  "valor": 30
+                },
+                {
+                  "id": "v2",
+                  "valor": 30
+                }
+              ],
+              "etiquetas": []
+            }
+          ],
+          "expected": {
+            "vendas": 2,
+            "receita": 60
+          }
+        },
+        {
+          "title": "Filtro pela etiqueta",
+          "call": [
+            {
+              "vendas": [
+                {
+                  "id": "v1",
+                  "valor": 30
+                },
+                {
+                  "id": "v2",
+                  "valor": 40
+                }
+              ],
+              "etiquetas": [
+                {
+                  "id": "v1",
+                  "etiqueta": "peças"
+                },
+                {
+                  "id": "v2",
+                  "etiqueta": "serviço"
+                }
+              ],
+              "filtro": "peças"
+            }
+          ],
+          "expected": {
+            "vendas": 1,
+            "receita": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "F14DEV01",
+      "title": "CI/CD: encontre o limite de um rollback",
+      "mode": "Decisão antes da reversão",
+      "source": "https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments",
+      "version": "GitHub Actions e política de entrega fictícia",
+      "context": "Uma nova imagem entrou em produção. Depois de uma mudança de banco, a versão anterior da aplicação pode não iniciar com o esquema atual.",
+      "mechanism": "Reverta para um artefato identificável quando o banco continuar compatível com a versão anterior. Uma migração expand/contract mantém primeiro as duas versões válidas. Remova campos antigos depois de observar a troca e encerrar a janela de reversão.",
+      "steps": [
+        "Rode o caso “Versão anterior incompatível” e identifique o rollback perigoso.",
+        "Compare e inclua uma condição para interromper a reversão caso a aplicação anterior seja incompatível.",
+        "Troque a entrada para uma falha antes da migração e confira por que voltar pode ser mais rápido."
+      ],
+      "debug": "Se o rollback terminou e a aplicação ainda falha, compare versão da imagem, versão do esquema e dependências. O artefato precisa corresponder à versão que foi validada.",
+      "limit": "Em mudança destrutiva, restauro pode perder escritas e exige decisão de incidente. O simulador não executa deploy nem altera ambientes.",
+      "challenge": "Modele uma publicação azul e verde com validação de escrita e leitura, depois indique quando seria seguro remover uma coluna antiga.",
+      "review": {
+        "id": "F14DEV01-1",
+        "prompt": "O ambiente voltou para a imagem anterior, mas clientes ainda recebem a falha. Qual evidência ajuda a decidir entre rollback e correção para frente?",
+        "answer": "Confira se a imagem anterior roda com o esquema atual, valide saúde e uma operação real e compare a configuração do ambiente com a versão testada. Se o esquema é incompatível, preserve os dados enquanto prepara a correção para frente."
+      },
+      "starter": "function resolve({ saudavel }) {\n  return { acao: saudavel ? \"promover\" : \"reverter\" };\n}",
+      "solution": "function resolve({ saudavel, anteriorCompativel }) {\n  if (saudavel) return { acao: \"promover\" };\n  trace(\"versão anterior compatível com esquema\", anteriorCompativel);\n  return { acao: anteriorCompativel ? \"reverter\" : \"preservar dados e corrigir\" };\n}",
+      "cases": [
+        {
+          "title": "Versão anterior incompatível",
+          "call": [
+            {
+              "saudavel": false,
+              "anteriorCompativel": false
+            }
+          ],
+          "expected": {
+            "acao": "preservar dados e corrigir"
+          }
+        },
+        {
+          "title": "Rollback compatível",
+          "call": [
+            {
+              "saudavel": false,
+              "anteriorCompativel": true
+            }
+          ],
+          "expected": {
+            "acao": "reverter"
+          }
+        },
+        {
+          "title": "Versão saudável",
+          "call": [
+            {
+              "saudavel": true,
+              "anteriorCompativel": true
+            }
+          ],
+          "expected": {
+            "acao": "promover"
+          }
+        }
+      ]
+    }
+  ]
+}

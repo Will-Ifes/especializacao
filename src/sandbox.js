@@ -51,6 +51,10 @@ function workerProgram() {
         warn: (...values) => trace('aviso', ...values),
         error: (...values) => trace('erro', ...values),
       });
+      if (data.inspect) {
+        const result = await fn(...data.inspect);
+        send({ kind: 'inspect', value: (stringify(result) ?? printable(result)).slice(0,4000) });
+      }
       let failures = 0;
       for (const test of data.cases) {
         try {

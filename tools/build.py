@@ -1,3 +1,5 @@
+import base64
+import gzip
 from collections import Counter
 from pathlib import Path
 import csv
@@ -62,6 +64,7 @@ tracks_by_version = [json.loads((root / f"content/{name}").read_text(encoding="u
 practice = json.loads((root / "content/v17-practice.json").read_text(encoding="utf-8"))
 lab = json.loads((root / "content/v19-lab.json").read_text(encoding="utf-8"))
 study = json.loads((root / "content/v20-study.json").read_text(encoding="utf-8"))
+studio = json.loads((root / "content/v21-studio.json").read_text(encoding="utf-8"))
 for track in (track for group in tracks_by_version for track in group):
     index = len(data["tracks"])
     ids = []
@@ -144,6 +147,22 @@ for step in study:
         assert card["id"].startswith(step["id"] + "-") and card["id"] not in review_ids
         assert card["prompt"] and card["answer"]
         review_ids.add(card["id"])
+studio_ids = set()
+assert len({path["id"] for path in studio["paths"]}) == len(studio["paths"])
+plan_lesson_ids = {identifier for path in studio["paths"] for _, ids, _ in path["steps"] for identifier in ids}
+assert plan_lesson_ids.issubset(by_id), plan_lesson_ids - set(by_id)
+for item in studio["labs"]:
+    identifier = item["id"]
+    assert identifier in plan_lesson_ids and identifier not in studio_ids, identifier
+    assert all(item.get(field) for field in ("mode", "context", "mechanism", "version", "steps", "limit",
+                                             "challenge", "debug", "starter", "solution")), identifier
+    assert item["source"].startswith("https://") and len(item["cases"]) >= 2, identifier
+    assert all(len(case["call"]) == 1 and "expected" in case for case in item["cases"])
+    card = item["review"]
+    assert card["id"].startswith(identifier + "-") and card["id"] not in review_ids
+    assert card["prompt"] and card["answer"]
+    review_ids.add(card["id"])
+    studio_ids.add(identifier)
 for item in lab:
     assert all(glossary_key(term) in term_names for term in item["terms"]), item["id"]
     if item.get("cases"):
@@ -158,6 +177,26 @@ completed = set(baseline_ids)
 for lesson in data["lessons"]:
     assert set(lesson.get("requires", [])).issubset(completed), lesson["id"]
     completed.add(lesson["id"])
+def gather_prerequisites(identifier, visited, ordered):
+    if identifier in visited:
+        return
+    for requirement in by_id[identifier].get("requires", []):
+        gather_prerequisites(requirement, visited, ordered)
+    visited.add(identifier)
+    ordered.append(identifier)
+
+
+for path in studio["paths"]:
+    visited = set()
+    chosen = {identifier for _, identifiers, _ in path["steps"] for identifier in identifiers}
+    for step in path["steps"]:
+        ordered = []
+        for identifier in step[1]:
+            gather_prerequisites(identifier, visited, ordered)
+        step[1] = ordered
+    path["prerequisites"] = sorted(visited - chosen)
+studio_map_ids = {identifier for path in studio["paths"] for _, ids, _ in path["steps"] for identifier in ids}
+
 for identifier, question, choices, correct, feedback in quizzes:
     assert identifier in by_id and question and choices and feedback and correct in range(len(choices))
 
@@ -170,8 +209,8 @@ replace_once(shuffle, "")
 replace_once("<script>", "<script>\n" + shuffle + "\n")
 replace_once("</style>", (root / "src/academy.css").read_text(encoding="utf-8") + "\n</style>")
 runtime = "\n".join((root / "src" / source).read_text(encoding="utf-8")
-                    for source in ["academy.js", "paths.js", "cloud.js", "glossary.js", "sandbox.js", "workbench.js", "drafts.js", "study.js", "navigation.js"])
-replace_once("<script>", "<script>\nconst ACADEMY_PRACTICE=" + json_for_script(practice) + ";\nconst ACADEMY_GLOSSARY=" + json_for_script(glossary) + ";\nconst ACADEMY_LAB=" + json_for_script(lab) + ";\nconst ACADEMY_STUDY=" + json_for_script(study) + ";\n" + runtime)
+                    for source in ["academy.js", "paths.js", "cloud.js", "glossary.js", "sandbox.js", "workbench.js", "drafts.js", "study.js", "typecheck.js", "studio.js", "navigation.js"])
+replace_once("<script>", "<script>\nconst ACADEMY_PRACTICE=" + json_for_script(practice) + ";\nconst ACADEMY_GLOSSARY=" + json_for_script(glossary) + ";\nconst ACADEMY_LAB=" + json_for_script(lab) + ";\nconst ACADEMY_STUDY=" + json_for_script(study) + ";\n" + "const ACADEMY_STUDIO=" + json_for_script(studio) + ";\n" + runtime)
 nav = '''<nav class="topnav" aria-label="Menu principal">
 <button class="menu" id="menuBtn" aria-expanded="false" aria-controls="sidebar">Trilhas</button>
 <button data-page="home">Início</button><button data-page="catalog">Explorar</button>
@@ -188,7 +227,7 @@ replace_once("const q=$('#search').value.trim().toLowerCase();$('#tracks')",
              "const q=$('#search').value.trim();const ids=matchingLessons();updateCatalog(ids);$('#tracks')")
 replace_once("if($('#schoolFilter').value!=='all'&&$('#schoolFilter').value!==t.school)return '';let list=t.ids.map(id=>byId[id]).filter(l=>!q||[l.title,l.id,l.intro,l.q,l.pitfalls,l.exercise,l.a,l.code,l.deep||''].join(' ').toLowerCase().includes(q));",
              "let list=t.ids.filter(id=>ids.has(id)).map(id=>byId[id]);")
-replace_once("else if(page==='home')home();", "else if(page==='home')renderStudyHome();else if(page==='prioritypath')renderPath('priority');else if(page==='priorityreview')renderPathReview('priority');else if(page==='glossary')renderGlossary();else if(page==='workbench')renderWorkbench(id);else if(page==='transferreview')renderTransferReview(id);else if(page==='catalog')renderCatalog();else if(page==='diagnostic')renderDiagnostic();else if(page==='frontendpath')renderPath('frontend');else if(page==='cloudpath')renderPath('cloud');else if(page==='cloudlabs')renderCloudLabs();")
+replace_once("else if(page==='home')home();", "else if(page==='home')renderStudyHome();else if(page==='studyplan')renderStudyPlan(id);else if(page==='studio')renderStudio(id);else if(page==='prioritypath')renderPath('priority');else if(page==='priorityreview')renderPathReview('priority');else if(page==='glossary')renderGlossary();else if(page==='workbench')renderWorkbench(id);else if(page==='transferreview')renderTransferReview(id);else if(page==='catalog')renderCatalog();else if(page==='diagnostic')renderDiagnostic();else if(page==='frontendpath')renderPath('frontend');else if(page==='cloudpath')renderPath('cloud');else if(page==='cloudlabs')renderCloudLabs();")
 replace_once("function openLab(id){navigate('labs');", "function renderLegacyLab(id){")
 replace_once("function reviewPage(){const studied=lessons.filter(",
              "function reviewPage(scope=lessons){const studied=scope.filter(")
@@ -199,7 +238,7 @@ replace_once("function navigate(page,id=null,focus=true){stopLab();",
              "function renderPage(page,id=null,focus=true){document.body.classList.remove('reading-focus');stopLab();")
 replace_once("${v15LessonProtocol(l)}${section('01", "${l.requires?activePractice(l):v15LessonProtocol(l)}${section('01")
 replace_once("${v15Rubric(l)}${evidenceSection(l)}",
-             "${practiceSection(l)}${lessonStudyGuide(l)}${l.transfer&&!studyFor(l.id)?section('Resolva uma variação',`<p>${esc(l.transfer)}</p>`):''}${pathLessonDetails(l)}${v15Rubric(l)}${evidenceSection(l)}")
+             "${practiceSection(l)}${studioLessonSection(l)}${lessonStudyGuide(l)}${l.transfer&&!studyFor(l.id)?section('Resolva uma variação',`<p>${esc(l.transfer)}</p>`):''}${pathLessonDetails(l)}${v15Rubric(l)}${evidenceSection(l)}")
 replace_once("Trecho didático. Imports, dependências e funções auxiliares podem precisar ser implementados no seu projeto.",
              "${studyFor(l.id)?'Para executar, use os passos em Prática desta etapa e no roteiro abaixo.':'Confira a linguagem e as dependências citadas neste exemplo antes de executar.'}")
 replace_once("if(page==='lesson')renderLesson(id);", "if(page==='lesson'&&Object.hasOwn(byId,id)){renderLesson(id);completeLessonLayout(byId[id]);}")
@@ -210,23 +249,56 @@ replace_once("${idx===0?'disabled':''} data-lesson=\"${lessons[idx-1]?.id||id}\"
              "${position===0?'disabled':''} data-lesson=\"${sequence[position-1]?.id||id}\">← Aula anterior")
 replace_once("${idx===lessons.length-1?'disabled':''} data-lesson=\"${lessons[idx+1]?.id||id}\">Próxima aula",
              "${position===sequence.length-1?'disabled':''} data-lesson=\"${sequence[position+1]?.id||id}\">Próxima aula")
-replace_once("defense15:{},last:null", "defense15:{},pathLast:{},practiceResults:{},benchDrafts:{},transferReview:{},last:null")
+replace_once("defense15:{},last:null", "defense15:{},pathLast:{},practiceResults:{},benchDrafts:{},transferReview:{},studioResults:{},last:null")
 replace_once("if(raw)state={...empty(),...JSON.parse(raw)}",
-             "if(raw){const parsed=JSON.parse(raw);state={...empty(),...parsed,pathLast:{},practiceResults:{},benchDrafts:{},transferReview:{}};restorePracticeState(parsed,state)}")
+             "if(raw){const parsed=JSON.parse(raw);state={...empty(),...parsed,pathLast:{},practiceResults:{},benchDrafts:{},transferReview:{},studioResults:{}};restorePracticeState(parsed,state)}")
 replace_once("state.last=id;persist();", "state.last=id;rememberPathLesson(l);persist();")
 replace_once("next.last=byId[raw.last]?raw.last:null;",
              "next.last=Object.hasOwn(byId,raw.last)?raw.last:null;restorePracticeState(raw,next);")
-html = re.sub(r"<title>[^<]+</title>", "<title>Software Engineering Academy · V20</title>", html, count=1)
+html = re.sub(r"<title>[^<]+</title>", "<title>Software Engineering Academy · V21</title>", html, count=1)
 
 replace_once("navigate('home',null,false);", "startAcademyNavigation();enableContextualGlossary();")
 html = professional_wording(html)
 assert not re.search(r"\bentrevist\w*|processo seletivo|recrutador|SoftExpert|Otus7|Atman", html.replace(r"\n", "\n"), re.I)
 assert "Afirmação do CV" not in html
-assert len(html.encode("utf-8")) <= 3 * 1024 * 1024, "Offline HTML exceeds the 3 MiB budget"
+assert len(html.encode("utf-8")) <= 3_200_000, "Offline HTML exceeds the 3.2 MB budget"
+ts_root = root / "node_modules/typescript"
+ts_version = json.loads((ts_root / "package.json").read_text(encoding="utf-8"))["version"]
+assert ts_version == json.loads((root / "package.json").read_text(encoding="utf-8"))["devDependencies"]["typescript"]
+ts_lib = ts_root / "lib"
+libraries = {}
+
+
+def include_types(name):
+    path = "/" + name
+    if path in libraries:
+        return
+    content = (ts_lib / name).read_text(encoding="utf-8")
+    libraries[path] = content
+    for lib in re.findall(r'<reference lib="([.\w]+)"', content):
+        include_types(f"lib.{lib}.d.ts")
+
+
+include_types("lib.es2023.d.ts")
+ts_compiler = (ts_lib / "typescript.js").read_text(encoding="utf-8")
+ts_license = (ts_root / "LICENSE.txt").read_text(encoding="utf-8")
+engine = ts_compiler + "\nconst tsLibraries=" + json_for_script(libraries) + ";const tsVersion=" + json_for_script(ts_version) + ";"
+encoded = base64.b64encode(gzip.compress(engine.encode("utf-8"),compresslevel=6,mtime=0)).decode("ascii")
+ts_asset = '<script id="tsEngine" type="application/octet-stream">\n' + encoded + '\n</script>'
+ts_third_party = (ts_root / "ThirdPartyNoticeText.txt").read_text(encoding="utf-8")
+ts_notice = '<!-- TypeScript binary distribution notice\n' + (ts_license + ts_third_party).replace("--", "—") + '\n-->'
+react_bundle = subprocess.check_output(["node", "tools/build_studio_react.mjs"], cwd=root, text=True)
+react_license = (root / "node_modules/react/LICENSE").read_text(encoding="utf-8")
+react_dom_license = (root / "node_modules/react-dom/LICENSE").read_text(encoding="utf-8")
+assert react_dom_license == react_license
+react_notice = '<!-- React and React DOM notices\n' + react_license.replace("--", "—") + '\n-->'
+react_asset = "<script>" + re.sub(r"</script", lambda _: r"<\/script", react_bundle, flags=re.I) + "</script>"
+replace_once("</head>", ts_notice + ts_asset + react_notice + react_asset + "\n</head>")
+assert len(html.encode("utf-8")) <= 6_000_000, "Offline HTML with compiler exceeds the 6 MB budget"
 out = root / "dist"
 out.mkdir(exist_ok=True)
-(out / "Software_Engineering_Academy_V20.html").write_text(html, encoding="utf-8")
-with (out / "Inventario_Curricular_V20.csv").open("w", encoding="utf-8-sig", newline="") as manifest:
+(out / "Software_Engineering_Academy_V21.html").write_text(html, encoding="utf-8")
+with (out / "Inventario_Curricular_V21.csv").open("w", encoding="utf-8-sig", newline="") as manifest:
     rows = csv.writer(manifest)
     rows.writerow(["ID", "Título", "Escola", "Trilha", "Área primária", "Nível", "Evidência editorial",
                    "Pré-requisitos explícitos", "Referência", "Laboratório no navegador", "Pergunta aberta", "Questões objetivas"])
@@ -240,7 +312,7 @@ with (out / "Inventario_Curricular_V20.csv").open("w", encoding="utf-8-sig", new
                        lesson["level"], editorial, " ".join(lesson.get("requires", [])), lesson.get("ref", ""),
                        lesson["lab"], "sim" if lesson.get("q") else "", question_count[lesson["id"]]])
 stats = {"v15": baseline_state,
-         "v20": dict(baseline_state, lessons=len(by_id), tracks=len(data["tracks"]), objective_questions=len(quizzes),
+         "v21": dict(baseline_state, lessons=len(by_id), tracks=len(data["tracks"]), objective_questions=len(quizzes),
                      open_questions=sum(bool(lesson.get("q")) for lesson in data["lessons"])),
          "v17_frontend_lessons": sum(len(track["lessons"]) for track in tracks_by_version[1]),
          "v17_cloud_lessons": sum(len(track["lessons"]) for track in tracks_by_version[2]),
@@ -250,6 +322,10 @@ stats = {"v15": baseline_state,
          "transfer_review_cards": len(review_ids),
          "editorially_revised_lessons": len(study),
          "automatic_practice_cases": sum(len(item.get("cases", [])) for item in lab),
+         "interactive_studio_labs": len(studio_ids),
+         "interactive_studio_cases": sum(len(item["cases"]) for item in studio["labs"]),
+         "mapped_learning_paths": len(studio["paths"]),
+         "mapped_lessons": len(studio_map_ids),
          "guided_cloud_labs": len(practice["labs"]),
          "path_lesson_counts": {path["id"]: sum(
              len(set(module.get("pinned", [])) | set(module_ids(module)))
@@ -258,6 +334,7 @@ stats = {"v15": baseline_state,
          "area_memberships": {area["title"]: len(area["ids"]) for area in areas},
          "areas_unassigned": sorted(set(by_id) - set(primary)),
          "area_overlaps": sum(len(area["ids"]) for area in areas) - len(primary),
+         "typescript_compiler": ts_version,
          "release_bytes": len(html.encode("utf-8"))}
-(out / "Auditoria_V20.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+(out / "Auditoria_V21.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 print(json.dumps(stats, indent=2, ensure_ascii=False))

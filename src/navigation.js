@@ -1,5 +1,5 @@
 const routePages = new Set([
-  'home','catalog','diagnostic','prioritypath','frontendpath','cloudpath','cloudlabs',
+  'home','studyplan','studio','catalog','diagnostic','prioritypath','frontendpath','cloudpath','cloudlabs',
   'priorityreview','frontendreview','cloudreview','review','transferreview','workbench','glossary',
   'resources','lesson','coverage','labs','interview','exam15','mastery15','defense15','curriculum15',
   'reactmastery','angularmastery','nextmastery','performancemastery','devtoolsmastery',
@@ -14,7 +14,9 @@ function checkedRoute(page, id = null) {
   if (page === 'labs' && id !== null && !Object.hasOwn(labInfo,id)) return { page,id:null };
   if (page === 'cloudlabs' && id !== null && !ACADEMY_PRACTICE.labs.some((lab) => lab.id === id)) return { page, id:null };
   if (page === 'transferreview' && id !== null && !findTransferCard(id)) return { page, id:null };
-  if (!['lesson','workbench','labs','cloudlabs','transferreview'].includes(page)) id = null;
+  if (page === 'studyplan' && id !== null && !studioPathFor(id)) return {page,id:null};
+  if (page === 'studio' && id !== null && !studioFor(id)) return {page,id:null};
+  if (!['studyplan','studio','lesson','workbench','labs','cloudlabs','transferreview'].includes(page)) id = null;
   return { page,id };
 }
 
