@@ -1,5 +1,9 @@
 # Changelog
 
+## V23.1
+
+- O cabeçalho das aulas mostra a posição no percurso de estudo. As aulas avulsas exibem o nome da trilha.
+
 ## V23
 
 - A próxima etapa retoma o laboratório prioritário ou a posição da leitura. As aulas têm atalhos de estudo.

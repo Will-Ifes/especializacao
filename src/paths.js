@@ -66,8 +66,7 @@ function restorePracticeState(raw, target) {
   }
 }
 
-function sequenceForLesson(lesson) {
-  const path = pathForLesson(lesson);
+function sequenceForLesson(lesson, path = pathForLesson(lesson)) {
   return path ? guidedSequence(path) : lesson.requires ? tracks[lesson.track].ids.map((key) => byId[key]) : lessons;
 }
 

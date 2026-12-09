@@ -267,7 +267,10 @@ replace_once("Trecho didático. Imports, dependências e funções auxiliares po
 replace_once("if(page==='lesson')renderLesson(id);", "if(page==='lesson'&&Object.hasOwn(byId,id)){renderLesson(id);completeLessonLayout(byId[id]);}")
 replace_once("$('#schoolFilter').addEventListener('change',side);", "$('#schoolFilter').addEventListener('change',side);$('#levelFilter').addEventListener('change',side);")
 replace_once("const idx=lessons.indexOf(l),t=tracks[l.track];",
-             "const idx=lessons.indexOf(l),t=tracks[l.track];const sequence=sequenceForLesson(l);const position=sequence.indexOf(l);")
+             "const path=pathForLesson(l),sequence=sequenceForLesson(l,path),position=sequence.indexOf(l);"
+             "const trackTitle=path?ACADEMY_PRACTICE.paths.find(item=>item.id===path).title:tracks[l.track].title;")
+replace_once('${esc(t.title)} / ${esc(id)} · Aula ${idx+1} de ${lessons.length}',
+             "${esc(trackTitle)}${sequence===lessons?'':' · Aula '+(position+1)+' de '+sequence.length}")
 replace_once("${idx===0?'disabled':''} data-lesson=\"${lessons[idx-1]?.id||id}\">← Aula anterior",
              "${position===0?'disabled':''} data-lesson=\"${sequence[position-1]?.id||id}\">← Aula anterior")
 replace_once("${idx===lessons.length-1?'disabled':''} data-lesson=\"${lessons[idx+1]?.id||id}\">Próxima aula",
@@ -278,7 +281,7 @@ replace_once("if(raw)state={...empty(),...JSON.parse(raw)}",
 replace_once("state.last=id;persist();", "state.last=id;rememberPathLesson(l);persist();")
 replace_once("next.last=byId[raw.last]?raw.last:null;",
              "next.last=Object.hasOwn(byId,raw.last)?raw.last:null;restorePracticeState(raw,next);restoreAssessment(raw,next);restoreStudyWorkspace(raw,next);")
-html = re.sub(r"<title>[^<]+</title>", "<title>Software Engineering Academy · V23</title>", html, count=1)
+html = re.sub(r"<title>[^<]+</title>", "<title>Software Engineering Academy · V23.1</title>", html, count=1)
 
 replace_once("navigate('home',null,false);", "startAcademyNavigation();enableContextualGlossary();")
 html = professional_wording(html)
@@ -320,8 +323,8 @@ replace_once("</head>", ts_notice + ts_asset + react_notice + react_asset + "\n<
 assert len(html.encode("utf-8")) <= 6_000_000, "Offline HTML with compiler exceeds the 6 MB budget"
 out = root / "dist"
 out.mkdir(exist_ok=True)
-(out / "Software_Engineering_Academy_V23.html").write_text(html, encoding="utf-8")
-with (out / "Inventario_Curricular_V23.csv").open("w", encoding="utf-8-sig", newline="") as manifest:
+(out / "Software_Engineering_Academy_V23_1.html").write_text(html, encoding="utf-8")
+with (out / "Inventario_Curricular_V23_1.csv").open("w", encoding="utf-8-sig", newline="") as manifest:
     rows = csv.writer(manifest)
     rows.writerow(["ID", "Título", "Escola", "Trilha", "Área primária", "Nível", "Evidência editorial",
                    "Pré-requisitos explícitos", "Referência", "Laboratório no navegador", "Pergunta aberta", "Questões objetivas"])
@@ -364,5 +367,5 @@ stats = {"v15": baseline_state,
          "area_overlaps": sum(len(area["ids"]) for area in areas) - len(primary),
          "typescript_compiler": ts_version,
          "release_bytes": len(html.encode("utf-8"))}
-(out / "Auditoria_V23.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+(out / "Auditoria_V23_1.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 print(json.dumps(stats, indent=2, ensure_ascii=False))

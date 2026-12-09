@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 
 const root = path.join(__dirname, '..');
 const original = pathToFileURL(path.join(root, 'baseline/Software_Engineering_Academy_V15.html')).href;
-const release = pathToFileURL(path.join(root, 'dist/Software_Engineering_Academy_V23.html')).href;
+const release = pathToFileURL(path.join(root, 'dist/Software_Engineering_Academy_V23_1.html')).href;
 const screenshots = path.join(root, 'dist', 'screenshots');
 
 async function noOverflow(page) {
@@ -269,6 +269,9 @@ async function run() {
       await fresh.goto(release);
       await fresh.getByRole('button', { name: 'Começar a estudar', exact: true }).click();
       await fresh.getByRole('heading', { name: 'Comece aqui: da ação do usuário ao que aparece na tela' }).waitFor();
+      assert.match(await fresh.locator('.lessonbody .breadcrumb').textContent(), /Aula 1 de 8$/);
+      assert.equal(await fresh.getByRole('button',{name:/Aula anterior/}).isDisabled(),true);
+      assert.equal(await fresh.getByRole('button',{name:/Próxima aula/}).getAttribute('data-lesson'),'V18TS01');
       assert.equal(await fresh.getByText('Revisão opcional dos fundamentos').count(), 0);
       assert.equal(await fresh.getByText('Pratique antes de consultar', { exact: true }).count(), 0);
       const term = fresh.locator('.lessonbody p').getByRole('button', { name: 'React', exact: true }).first();
@@ -285,6 +288,7 @@ async function run() {
       await noOverflow(fresh);
       await fresh.locator('button[data-lesson=V18TS01]').last().click();
       await fresh.getByRole('heading',{ name: 'TypeScript: proteja a fronteira entre a API e a interface' }).waitFor();
+      assert.match(await fresh.locator('.lessonbody .breadcrumb').textContent(), /Aula 2 de 8$/);
       await fresh.locator('.topnav [data-page=home]').click();
       await fresh.getByRole('button',{name:'Ver percurso prioritário'}).click();
       assert.equal(await fresh.locator('.critical-mark').count(),7);
@@ -529,9 +533,9 @@ async function run() {
       return { samples: results.length, p50Ms: results[Math.ceil(results.length * 0.5) - 1],
         p95Ms: results[Math.ceil(results.length * 0.95) - 1] };
     });
-    await writeFile(path.join(root, 'dist', 'Busca_V23.json'), JSON.stringify(searchMetrics, null, 2) + '\n');
+    await writeFile(path.join(root, 'dist', 'Busca_V23_1.json'), JSON.stringify(searchMetrics, null, 2) + '\n');
     assert.deepEqual(uncaught, []);
-    await writeFile(path.join(root, 'dist', 'Axe_V23.json'), JSON.stringify(audits, null, 2) + '\n');
+    await writeFile(path.join(root, 'dist', 'Axe_V23_1.json'), JSON.stringify(audits, null, 2) + '\n');
     assert.deepEqual(Object.values(audits).flat(), [], JSON.stringify(audits));
     console.log('Chromium offline: 5 larguras, busca, filtros, backup exportado pela V15, estudo, teclado e laboratório.');
   } finally {
