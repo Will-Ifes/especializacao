@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 
 const root = path.join(__dirname, '..');
 const original = pathToFileURL(path.join(root, 'baseline/Software_Engineering_Academy_V15.html')).href;
-const release = pathToFileURL(path.join(root, 'dist/Software_Engineering_Academy_V18.html')).href;
+const release = pathToFileURL(path.join(root, 'dist/Software_Engineering_Academy_V19.html')).href;
 const screenshots = path.join(root, 'dist', 'screenshots');
 
 async function noOverflow(page) {
@@ -52,7 +52,7 @@ async function run() {
     await page.locator('.topnav [data-page=home]').click();
     await page.getByRole('heading', { name: 'Engenharia de software do código à produção' }).waitFor();
     await page.locator('#toast').waitFor({ state: 'hidden' });
-    await page.screenshot({ path: path.join(screenshots, 'V18_desktop.png') });
+    await page.screenshot({ path: path.join(screenshots, 'V19_desktop.png') });
     const audits = {};
     async function audit(name) {
       await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
@@ -79,7 +79,7 @@ async function run() {
       for (const heading of ['O que é','De onde surgiu','Por que importa','O que faz e para que serve','Exemplo de uso']) {
         await dialog.getByText(heading,{exact:true}).waitFor();
       }
-      await fresh.screenshot({ path: path.join(screenshots, 'V18_glossario_mobile.png') });
+      await fresh.screenshot({ path: path.join(screenshots, 'V19_glossario_mobile.png') });
       await fresh.keyboard.press('Escape');
       await dialog.waitFor({ state: 'hidden' });
       assert.equal(await term.evaluate((button) => document.activeElement === button), true);
@@ -95,6 +95,57 @@ async function run() {
       await fresh.getByRole('button',{name:'Condição de corrida',exact:true}).click();
       await fresh.getByRole('dialog',{name:'Condição de corrida'}).getByText('Exemplo de uso').waitFor();
       await fresh.getByRole('button',{name:'Fechar',exact:true}).click();
+      await fresh.locator('.topnav [data-page=home]').click();
+      await fresh.getByRole('button',{name:'Continuar percurso prioritário'}).click();
+      await fresh.getByRole('heading',{name:/TypeScript: proteja/}).waitFor();
+      await fresh.getByRole('button',{name:'Abrir prática desta etapa'}).click();
+      await fresh.locator('#labRun').click();
+      await fresh.locator('#labSummary').getByText(/Algum caso falhou/).waitFor();
+      const corrected = `function readOrders(input) {
+        trace("validação", Array.isArray(input));
+        if (!Array.isArray(input)) return "invalid";
+        const seen = new Set();
+        for (const order of input) {
+          if (!order || typeof order.id !== "string" || !order.id.trim() ||
+              typeof order.description !== "string" || !order.description.trim() ||
+              !["aberta","em-andamento","concluida"].includes(order.status) || seen.has(order.id)) return "invalid";
+          seen.add(order.id);
+        }
+        return input.length ? "ready" : "empty";
+      }`;
+      await fresh.locator('#labCode').fill(corrected);
+      await fresh.locator('#labRun').click();
+      await fresh.locator('#labSummary').getByText('Todos os casos passaram.').waitFor();
+      await fresh.locator('#labConsole').getByText(/validação/).waitFor();
+      assert.equal(await fresh.locator('#labCases li').count(),5);
+      await fresh.locator('.topnav [data-page=home]').click();
+      await fresh.locator('#main [data-lesson=V16MCP01]').click();
+      await fresh.locator('.topnav [data-page=home]').click();
+      assert.equal(await fresh.getByRole('button',{name:'Continuar percurso prioritário'}).getAttribute('data-lesson'),'V18TS01');
+      await fresh.reload();
+      assert.equal(await fresh.getByRole('button',{name:'Continuar percurso prioritário'}).getAttribute('data-lesson'),'V18TS01');
+      await fresh.getByRole('button',{name:'Ver percurso prioritário'}).click();
+      await fresh.getByText('Testes passaram',{exact:true}).waitFor();
+      await fresh.getByRole('button',{name:'Abrir bancada de código'}).click();
+      await fresh.locator('#labCode').fill('console.log("teste livre"); equal(2 + 2, 4, "soma");');
+      await fresh.locator('#labRun').click();
+      await fresh.locator('#labSummary').getByText(/Verificações: 1/).waitFor();
+      await fresh.locator('#labCode').fill('const request = await fetch("https://example.test/").catch(() => null); equal(request, null, "rede bloqueada");');
+      await fresh.locator('#labRun').click();
+      await fresh.locator('#labSummary').getByText(/Verificações: 1/).waitFor();
+      await fresh.locator('#labCode').fill('equal(NaN, null, "tipo do valor");');
+      await fresh.locator('#labRun').click();
+      await fresh.locator('#labConsole').getByText(/esperado null, recebido NaN/).waitFor();
+      await fresh.locator('#labCode').fill('while (true) {}');
+      await fresh.locator('#labRun').click();
+      await fresh.locator('#labConsole').getByText(/tempo de execução foi excedido/).waitFor({timeout:7500});
+      await fresh.locator('#benchHTML').fill('<h1>Prévia editada</h1><script>document.body.textContent="injetado"</script>');
+      await fresh.locator('#benchPreview').click();
+      const preview = fresh.frameLocator('.bench-preview iframe');
+      await preview.getByRole('heading',{name:'Prévia editada'}).waitFor();
+      assert.equal(await preview.locator('script').count(),0);
+      await noOverflow(fresh);
+
     } finally { await novice.close(); }
 
     await page.locator('#main [data-page=frontendpath]').click();
@@ -122,7 +173,7 @@ async function run() {
     await page.locator('#cloudSimulator button[type=submit]').click();
     await page.locator('#cloudSimulator [role=status]').getByText(/Certificado/).waitFor();
     await audit('lab-cloud');
-    await page.screenshot({ path: path.join(screenshots, 'V18_cloud_lab.png') });
+    await page.screenshot({ path: path.join(screenshots, 'V19_cloud_lab.png') });
     await page.locator('[data-cloud-lab=CL11]').click();
     await page.locator('#cloudSimulator [role=status]').getByText(/Excede/).waitFor();
     await page.locator('#cloudSimulator [name=replicas]').fill('5');
@@ -148,7 +199,7 @@ async function run() {
       await page.setViewportSize({ width, height: 900 });
       await page.locator('.topnav [data-page=home]').click();
       await noOverflow(page);
-      if (width === 390) await page.screenshot({ path: path.join(screenshots, 'V18_mobile.png') });
+      if (width === 390) await page.screenshot({ path: path.join(screenshots, 'V19_mobile.png') });
       await page.locator('.topnav [data-page=catalog]').click();
       await page.locator('#catalogSearch').fill('observabilidade angular');
       await page.getByRole('button', { name: 'Prática técnica Angular: observabilidade do erro ao diagnóstico', exact: true }).last().waitFor();
@@ -160,7 +211,7 @@ async function run() {
       await noOverflow(page);
     }
     await audit('aula-dark');
-    await page.screenshot({ path: path.join(screenshots, 'V18_aula_desktop.png') });
+    await page.screenshot({ path: path.join(screenshots, 'V19_aula_desktop.png') });
     await page.locator('#themeBtn').click();
     await audit('aula-light');
     await page.locator('#themeBtn').click();
@@ -203,9 +254,9 @@ async function run() {
       return { samples: results.length, p50Ms: results[Math.ceil(results.length * 0.5) - 1],
         p95Ms: results[Math.ceil(results.length * 0.95) - 1] };
     });
-    await writeFile(path.join(root, 'dist', 'Busca_V18.json'), JSON.stringify(searchMetrics, null, 2) + '\n');
+    await writeFile(path.join(root, 'dist', 'Busca_V19.json'), JSON.stringify(searchMetrics, null, 2) + '\n');
     assert.deepEqual(uncaught, []);
-    await writeFile(path.join(root, 'dist', 'Axe_V18.json'), JSON.stringify(audits, null, 2) + '\n');
+    await writeFile(path.join(root, 'dist', 'Axe_V19.json'), JSON.stringify(audits, null, 2) + '\n');
     assert.deepEqual(Object.values(audits).flat(), [], JSON.stringify(audits));
     console.log('Chromium offline: 5 larguras, busca, filtros, backup exportado pela V15, estudo, teclado e laboratório.');
   } finally {

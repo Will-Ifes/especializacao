@@ -1,0 +1,342 @@
+[
+  {
+    "id": "V18START",
+    "title": "Primeiro filtro",
+    "step": "Troque a condição para mostrar apenas as ordens cujo status corresponde à seleção.",
+    "hint": "compare o status de cada ordem com o segundo argumento. O resultado é uma lista de IDs.",
+    "entry": "selectIds",
+    "starter": "function selectIds(orders, status) {\n  trace(\"ordens recebidas\", orders.length);\n  return orders.map(order => order.id);\n}",
+    "cases": [
+      {
+        "title": "Seleção de ordens concluídas",
+        "call": [
+          [
+            {
+              "id": "42",
+              "status": "aberta"
+            },
+            {
+              "id": "43",
+              "status": "concluida"
+            }
+          ],
+          "concluida"
+        ],
+        "expected": [
+          "43"
+        ]
+      },
+      {
+        "title": "Uma busca sem correspondência devolve lista vazia",
+        "call": [
+          [
+            {
+              "id": "42",
+              "status": "aberta"
+            }
+          ],
+          "concluida"
+        ],
+        "expected": []
+      }
+    ],
+    "terms": [
+      "JavaScript",
+      "Filtragem",
+      "Resultado esperado"
+    ]
+  },
+  {
+    "id": "V18TS01",
+    "title": "Contrato na fronteira da API",
+    "step": "Valide dados desconhecidos e devolva a variante ready, empty ou invalid. Em seguida pratique assegurando tipos no projeto React.",
+    "hint": "Use Array.isArray, typeof, status permitido e um conjunto de IDs. A bancada executa JavaScript; escreva a versão TypeScript em starter/orders.ts.",
+    "entry": "readOrders",
+    "starter": "function readOrders(input) {\n  trace(\"entrada\", input);\n  // Retorne ready, empty ou invalid.\n  return \"ready\";\n}",
+    "cases": [
+      {
+        "title": "Ordem válida",
+        "call": [
+          [
+            {
+              "id": "42",
+              "description": "Revisão",
+              "status": "aberta"
+            }
+          ]
+        ],
+        "expected": "ready"
+      },
+      {
+        "title": "Lista vazia válida",
+        "call": [
+          []
+        ],
+        "expected": "empty"
+      },
+      {
+        "title": "Valor não é uma lista",
+        "call": [
+          {
+            "orders": []
+          }
+        ],
+        "expected": "invalid"
+      },
+      {
+        "title": "Status desconhecido",
+        "call": [
+          [
+            {
+              "id": "42",
+              "description": "Revisão",
+              "status": "novo"
+            }
+          ]
+        ],
+        "expected": "invalid"
+      },
+      {
+        "title": "Identificador duplicado",
+        "call": [
+          [
+            {
+              "id": "42",
+              "description": "Revisão",
+              "status": "aberta"
+            },
+            {
+              "id": "42",
+              "description": "Pintura",
+              "status": "concluida"
+            }
+          ]
+        ],
+        "expected": "invalid"
+      }
+    ],
+    "terms": [
+      "TypeScript",
+      "Parser",
+      "Contrato",
+      "Caso de teste"
+    ]
+  },
+  {
+    "id": "V18RE01",
+    "title": "Identidade estável de componentes",
+    "step": "A seleção deve seguir o ID da ordem apesar da mudança de posição. Depois valide o painel React real pelo teclado.",
+    "hint": "Localize a ordem pelo campo id. Resultados que mudam de posição ainda têm o mesmo id.",
+    "entry": "selectedDescription",
+    "starter": "function selectedDescription(orders, selectedId) {\n  trace(\"seleção\", selectedId);\n  return orders[0]?.description ?? null;\n}",
+    "cases": [
+      {
+        "title": "Lista reordenada mantém a ordem escolhida",
+        "call": [
+          [
+            {
+              "id": "43",
+              "description": "Freios"
+            },
+            {
+              "id": "42",
+              "description": "Filtro"
+            }
+          ],
+          "42"
+        ],
+        "expected": "Filtro"
+      },
+      {
+        "title": "Seleção removida retorna nulo",
+        "call": [
+          [
+            {
+              "id": "43",
+              "description": "Freios"
+            }
+          ],
+          "42"
+        ],
+        "expected": null
+      }
+    ],
+    "manual": "No laboratório React, abra os detalhes pelo teclado, pressione Escape e confirme que o foco voltou ao botão que abriu o diálogo.",
+    "terms": [
+      "React",
+      "Key",
+      "Foco"
+    ]
+  },
+  {
+    "id": "V18API01",
+    "title": "Resposta antiga não sobrescreve a atual",
+    "step": "Implemente a guarda por requestId antes de aplicar um resultado. Teste uma resposta antiga que termina depois da nova.",
+    "hint": "Compare os identificadores. Se não corresponderem, devolva state sem modificar.",
+    "entry": "applyResult",
+    "starter": "function applyResult(state, response) {\n  trace(\"atual\", state.requestId);\n  trace(\"recebida\", response.requestId);\n  return { requestId: response.requestId, items: response.items };\n}",
+    "cases": [
+      {
+        "title": "Mantém B quando A chega depois",
+        "call": [
+          {
+            "requestId": 2,
+            "items": [
+              "B"
+            ]
+          },
+          {
+            "requestId": 1,
+            "items": [
+              "A"
+            ]
+          }
+        ],
+        "expected": {
+          "requestId": 2,
+          "items": [
+            "B"
+          ]
+        }
+      },
+      {
+        "title": "Aplica o resultado da busca atual",
+        "call": [
+          {
+            "requestId": 2,
+            "items": []
+          },
+          {
+            "requestId": 2,
+            "items": [
+              "B"
+            ]
+          }
+        ],
+        "expected": {
+          "requestId": 2,
+          "items": [
+            "B"
+          ]
+        }
+      }
+    ],
+    "terms": [
+      "AbortController",
+      "Condição de corrida",
+      "Rastreamento de valores"
+    ]
+  },
+  {
+    "id": "V18TEST01",
+    "title": "Um teste que detecta a regressão",
+    "step": "Escreva verifiesLatest(handler). Ela só devolve true se o handler ignorar a resposta antiga e, na mesma situação, aceitar a resposta atual.",
+    "hint": "Chame a implementação com os dois cenários e compare os itens retornados.",
+    "entry": "verifiesLatest",
+    "starter": "function verifiesLatest(apply) {\n  // Monte dois casos e confira os resultados.\n  return true;\n}",
+    "cases": [
+      {
+        "title": "Aceita uma implementação correta",
+        "call": [
+          {
+            "signature": "correct"
+          }
+        ],
+        "expected": true
+      },
+      {
+        "title": "Reprova implementação que sempre aceita respostas",
+        "call": [
+          {
+            "signature": "accept-all"
+          }
+        ],
+        "expected": false
+      },
+      {
+        "title": "Reprova implementação que ignora até a solicitação atual",
+        "call": [
+          {
+            "signature": "ignore-all"
+          }
+        ],
+        "expected": false
+      }
+    ],
+    "manual": "Execute a suite do laboratório. Altere temporariamente a guarda do redutor no seu arquivo de estudo e registre qual teste detectou a regressão.",
+    "terms": [
+      "Caso de teste",
+      "Resultado observado",
+      "Regressão"
+    ]
+  },
+  {
+    "id": "V18WEB01",
+    "title": "Prévia de filtro acessível e responsivo",
+    "step": "Ajuste HTML e CSS. Verifique rótulo do campo, ordem do teclado e largura de 360 px. Confirme no painel real que o foco volta ao fechar detalhes.",
+    "mode": "visual",
+    "manual": "Registre a ordem de Tab, o nome acessível do filtro, o resultado em 360 px e o retorno do foco no painel React.",
+    "terms": [
+      "Prévia visual",
+      "HTML semântico",
+      "Viewport"
+    ]
+  },
+  {
+    "id": "V18PERF01",
+    "title": "Janela de exibição e volume de dados",
+    "step": "Limite o número de linhas exibidas sem alterar a contagem das ordens encontradas. Essa técnica limita a apresentação e serve para comparar o custo de renderização.",
+    "hint": "slice cria um trecho sem modificar a lista original.",
+    "entry": "windowOf",
+    "starter": "function windowOf(items, limit) {\n  trace(\"número de registros\", items.length);\n  return { total: items.length, visible: items };\n}",
+    "cases": [
+      {
+        "title": "Limita itens mantendo o total",
+        "call": [
+          [
+            "A",
+            "B",
+            "C"
+          ],
+          2
+        ],
+        "expected": {
+          "total": 3,
+          "visible": [
+            "A",
+            "B"
+          ]
+        }
+      },
+      {
+        "title": "Aceita zero resultados",
+        "call": [
+          [],
+          25
+        ],
+        "expected": {
+          "total": 0,
+          "visible": []
+        }
+      }
+    ],
+    "manual": "No cenário de 1.000 ordens, compare apresentação completa e limitada nas mesmas condições. Anote métrica, amostras e efeito sobre a navegação.",
+    "terms": [
+      "Profiler",
+      "Evidência de teste",
+      "Filtragem"
+    ]
+  },
+  {
+    "id": "V18DONE",
+    "title": "Evidências da entrega",
+    "step": "Revise seu painel como se fosse uma mudança da equipe. Documente as decisões e as condições de teste, com link ou caminho das evidências.",
+    "mode": "evidence",
+    "manual": "Registre em uma frase por item: contrato inválido, busca concorrente, teclado, teste que falhou e cenário medido. Cite uma alternativa de arquitetura, o motivo da escolha e onde revisar seu código.",
+    "terms": [
+      "Evidência de teste",
+      "Revisão de código",
+      "ADR"
+    ]
+  }
+]

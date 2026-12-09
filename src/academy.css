@@ -100,3 +100,9 @@ body.light { --study-accent: #794100; --study-panel: #fff8ef; --study-ink: #222c
 .term-directory { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .8rem 1rem; }
 .term-directory .term-link { text-align: start; }
 .critical-mark { border-color: var(--study-accent); color: var(--study-accent); }
+
+.bench-editors { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 17rem),1fr)); gap: .8rem; }
+.bench-editors textarea, #labCode { font-family: ui-monospace, monospace; }
+.bench-preview { max-width: 100%; overflow-x: auto; margin-top: .7rem; border: 1px solid var(--study-line); border-radius: .65rem; }
+.bench-preview iframe { display: block; border: 0; height: 24rem; background: white; }
+#labConsole { min-height: 4rem; overflow: auto; white-space: pre-wrap; }

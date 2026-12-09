@@ -30,8 +30,9 @@ function matchingLessons() {
 }
 
 function renderStudyHome() {
-  const last = byId[state.last];
-  const next = last && !state.done[last.id] ? last : suggestedLesson(last);
+  const next = nextInPath('priority');
+  const hasPriorityProgress = state.pathLast?.priority || guidedSequence('priority').some((lesson) => state.done[lesson.id]);
+  const step = guidedSequence('priority').indexOf(next) + 1;
   const ready = dueCount();
   $('#main').innerHTML = `
     <section class="study-hero">
@@ -39,11 +40,11 @@ function renderStudyHome() {
       <h1>Engenharia de software<br>do código à produção</h1>
       <p>Desenvolvimento profissional em React e TypeScript, com prática de interface, APIs, testes e revisão técnica.</p>
       <div class="row">
-        <button class="primary" data-lesson="${esc(next.id)}">${last ? 'Continuar estudo' : 'Começar a estudar'}</button>
+        <button class="primary" data-lesson="${esc(next.id)}">${hasPriorityProgress ? 'Continuar percurso prioritário' : 'Começar a estudar'}</button>
         <button data-page="prioritypath">Ver percurso prioritário</button>
         <button data-page="review">Revisões pendentes (${ready})</button>
       </div>
-      <p class="study-next">${esc(next.title)}</p>
+      <p class="study-next">Etapa ${step} de ${guidedSequence('priority').length} · ${esc(next.title)}</p>
     </section>
     <section class="study-section" aria-labelledby="schools-heading">
       <h2 id="schools-heading">Escolas</h2>
@@ -71,7 +72,7 @@ function renderStudyHome() {
     <section class="study-section">
       <h2>Prática e avaliação</h2>
       ${studyLinks([['labs','Laboratórios'],['interview','Prática técnica'],['exam15','Prova técnica'],
-        ['defense15','Revisão de decisões'],['glossary','Glossário'],['cloudlabs','Laboratórios Cloud'],['mastery15','Evidências de domínio'],['curriculum15','Currículo e projetos']])}
+        ['defense15','Revisão de decisões'],['glossary','Glossário'],['workbench','Bancada de código'],['cloudlabs','Laboratórios Cloud'],['mastery15','Evidências de domínio'],['curriculum15','Currículo e projetos']])}
     </section>`;
 }
 

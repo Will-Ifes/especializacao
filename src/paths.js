@@ -15,12 +15,32 @@ function pathForLesson(lesson) {
   return ACADEMY_PRACTICE.paths.find((path) => guidedSequence(path.id).includes(lesson))?.id;
 }
 
-function suggestedLesson(last) {
-  const path = pathForLesson(last);
-  if (!path) return nextLesson();
-  const sequence = guidedSequence(path);
-  const next = sequence.slice(last ? sequence.indexOf(last) + 1 : 0).find((lesson) => !state.done[lesson.id]);
-  return next ?? sequence.find((lesson) => !state.done[lesson.id]) ?? nextLesson();
+function nextInPath(id) {
+  const sequence = guidedSequence(id);
+  const saved = byId[state.pathLast?.[id]];
+  if (saved && sequence.includes(saved) && !state.done[saved.id]) return saved;
+  return sequence.find((lesson) => !state.done[lesson.id]) ?? sequence.at(-1);
+}
+
+function rememberPathLesson(lesson) {
+  const id = pathForLesson(lesson);
+  if (id) state.pathLast[id] = lesson.id;
+}
+
+function restorePracticeState(raw, target) {
+  for (const path of ACADEMY_PRACTICE.paths) {
+    const saved = raw.pathLast?.[path.id] ?? (raw.pathLast == null ? raw.last : undefined);
+    if (guidedSequence(path.id).some((lesson) => lesson.id === saved)) target.pathLast[path.id] = saved;
+  }
+  for (const entry of ACADEMY_LAB) {
+    const saved = raw.practiceResults?.[entry.id];
+    if (!saved || typeof saved !== 'object') continue;
+    const result = {};
+    if (entry.cases?.length && typeof saved.passed === 'boolean') result.passed = saved.passed;
+    if (entry.manual && typeof saved.evidence === 'string') result.evidence = saved.evidence.trim().slice(0,4000);
+    if (Number.isFinite(saved.at) && saved.at > 0) result.at = saved.at;
+    target.practiceResults[entry.id] = result;
+  }
 }
 
 function sequenceForLesson(lesson) {
@@ -37,7 +57,7 @@ function renderPath(id) {
   const path = ACADEMY_PRACTICE.paths.find((item) => item.id === id);
   const units = path.modules.map(moduleLessons);
   const curriculum = units.flat();
-  const next = curriculum.find((lesson) => !state.done[lesson.id]) ?? curriculum.at(-1);
+  const next = nextInPath(id);
   const done = curriculum.filter((lesson) => state.done[lesson.id]).length;
   const total = curriculum.length;
   const pending = curriculum.filter((lesson) => (state.done[lesson.id] || state.review[lesson.id]) && due(lesson)).length;
@@ -46,16 +66,17 @@ function renderPath(id) {
     <div class="row">
       <button class="primary" data-lesson="${esc(next.id)}">${done ? 'Próxima aula sugerida' : 'Começar percurso'}</button>
       <button data-page="${id}review">Revisões do percurso (${pending})</button>
+      ${id === 'priority' ? '<button data-page="workbench">Abrir bancada de código</button>' : ''}
       ${id === 'cloud' ? '<button data-page="cloudlabs">Praticar com os laboratórios</button>' : ''}
     </div>
-    <p>${esc(next.title)}</p><p>${done} de ${total} aulas marcadas como concluídas</p>
+    <p>Etapa ${curriculum.indexOf(next) + 1} de ${total} · ${esc(next.title)}</p><p>${done} de ${total} aulas marcadas como concluídas</p>
   </section><section class="study-section">
     <h2>Ordem de estudo e critérios de passagem</h2>
     <ol class="path-units">${path.modules.map((module, index) => {
       const courses = units[index];
       return `<li><details class="catalog-track" ${courses.includes(next) ? 'open' : ''}>
         <summary><strong>${esc(module.title)}</strong> ${module.critical ? '<span class="badge critical-mark">Crítico</span>' : ''} <small>${courses.length} aulas</small></summary>
-        <p>${esc(module.exit)}</p><ul>${courses.map((lesson) => `
+        <p>${esc(module.exit)}</p>${id === 'priority' ? `<p>${esc(practiceStatus(courses[0].id))}</p>` : ''}<ul>${courses.map((lesson) => `
           <li><button data-lesson="${esc(lesson.id)}">${state.done[lesson.id] ? '✓ ' : ''}${esc(lesson.title)}</button></li>
         `).join('')}</ul>
       </details></li>`;

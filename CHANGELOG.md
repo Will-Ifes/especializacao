@@ -1,5 +1,12 @@
 # Changelog
 
+## V19
+
+- Painel React e TypeScript com referência, implementação de estudo e dados fictícios.
+- Oito práticas vinculadas à trilha prioritária, com 16 casos automáticos e evidências manuais.
+- Bancada offline com execução isolada de JavaScript, console, rastreamento, verificações e prévia HTML/CSS.
+- Posição salva por percurso, backup compatível e 222 fichas de vocabulário.
+
 ## V18
 
 - Novo percurso prioritário de React e TypeScript com oito aulas, sete etapas críticas e primeira aula autossuficiente.

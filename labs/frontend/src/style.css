@@ -1,0 +1,16 @@
+:root { font: 16px/1.5 system-ui, sans-serif; color: #172e3c; background: #eef3f6; }
+* { box-sizing: border-box; }
+main { width: min(100% - 2rem, 62rem); margin: 2rem auto; display: grid; gap: 1rem; }
+header, main > section, main > form, details, dialog { background: white; padding: 1rem 1.25rem; border: 1px solid #b8ccd9; border-radius: .8rem; }
+header p, h1, h2 { margin: 0 0 .5rem; overflow-wrap: anywhere; }
+main > form { display: flex; gap: .8rem; align-items: end; flex-wrap: wrap; }
+label { display: grid; gap: .3rem; max-width: 100%; }
+label.checkbox { display: flex; align-items: center; }
+select, button { font: inherit; min-height: 2.7rem; border: 1px solid #668399; border-radius: .5rem; padding: .35rem .65rem; max-width: 100%; }
+button { cursor: pointer; background: #eaf2f7; color: #153448; text-align: start; }
+a { color: #174567; }
+:focus-visible { outline: 3px solid #7051a7; outline-offset: 3px; }
+ul { padding: 0; margin: 0; list-style: none; }
+ul li { display: flex; gap: .5rem 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: .55rem 0; border-bottom: 1px solid #d0dee7; }
+dialog { max-width: calc(100vw - 2rem); }
+dialog::backdrop { background: #172b3aaa; }
