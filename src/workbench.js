@@ -39,9 +39,12 @@ function renderWorkbench(id) {
   const target = practiceFor(id);
   const isLogic = !target || !!target.cases;
   const result = state.practiceResults?.[id];
+  const draftId = target?.id ?? 'free';
+  const step = studyFor(id);
   $('#main').innerHTML = `<section class="study-hero">
     <h1>${esc(target?.title ?? 'Bancada de código')}</h1>
     <p>${esc(target?.step ?? 'Teste JavaScript com exemplos e saída de depuração. Crie também uma prévia HTML e CSS em larguras diferentes.')}</p>
+    <p id="draftStatus" role="status">${state.benchDrafts[draftId] ? 'Rascunho restaurado.' : 'O rascunho é salvo enquanto você edita.'}</p>
     <div class="row">${target ? `<button data-lesson="${esc(target.id)}">Voltar à aula</button>` : ''}
       <button data-page="prioritypath">Percurso React e TypeScript</button>
       <button data-page="workbench">Bancada livre</button>
@@ -49,6 +52,9 @@ function renderWorkbench(id) {
   </section>
   ${isLogic ? `<section class="section"><h2>JavaScript, testes e depuração</h2>
     <p>Use <code>trace("etapa", valor)</code> ou <code>console.log(valor)</code> para acompanhar dados. No modo livre, use <code>equal(resultado, esperado, "nome")</code> para verificar uma hipótese. A execução é local e dura até 4 segundos.</p>
+    ${step ? `<details><summary>Exemplo resolvido</summary><p>${esc(step.instruction)}</p>
+      <pre><code>${esc(step.solution)}</code></pre><button id="labRunWorked">Executar exemplo resolvido</button>
+      <p>${esc(step.expected)}</p></details>` : ''}
     ${target?.hint ? `<details><summary>Ver dica</summary><p>${esc(target.hint)}</p></details>` : ''}
     <label for="labCode">Código JavaScript</label>
     <textarea id="labCode" rows="10" spellcheck="false" maxlength="16000"></textarea>
@@ -78,10 +84,10 @@ function renderWorkbench(id) {
       glossaryButton(term, termIndex().names.get(glossaryKey(term)))));
     $('.study-hero', $('#main')).append(terms);
   }
-  if (isLogic) bindRunner(target);
+  if (isLogic) bindRunner(target, draftId, step);
   if (!target || target.mode === 'visual') {
-    $('#benchHTML').value = visualHTML;
-    $('#benchCSS').value = visualCSS;
+    bindDraft(draftId,'html',$('#benchHTML'),visualHTML);
+    bindDraft(draftId,'css',$('#benchCSS'),visualCSS);
     const frame = $('.bench-preview iframe');
     const render = () => {
       const size = $('#benchSize').value;
@@ -92,7 +98,9 @@ function renderWorkbench(id) {
     $('#benchSize').onchange = render;
     render();
   }
+  if (!isLogic) stopLab = flushDrafts;
   if (target?.manual) {
+    bindDraft(draftId,'evidence',$('#benchEvidence'),result?.evidence ?? '');
     $('#benchSave').onclick = () => {
       const evidence = $('#benchEvidence').value.trim();
       if (!evidence) { $('#benchSaved').textContent = 'Descreva o que verificou antes de salvar.'; return; }
@@ -103,7 +111,7 @@ function renderWorkbench(id) {
   }
 }
 
-function bindRunner(target) {
+function bindRunner(target, draftId, step) {
   const editor = $('#labCode');
   const run = $('#labRun');
   const stop = $('#labStop');
@@ -111,20 +119,28 @@ function bindRunner(target) {
   const consoleView = $('#labConsole');
   const results = $('#labCases');
   const example = target?.starter ?? 'const orders = ["aberta", "concluida"];\nconst visible = orders.filter(status => status === "aberta");\ntrace("ordens visíveis", visible);\nequal(visible, ["aberta"], "Filtragem");';
-  editor.value = example;
+  bindDraft(draftId,'js',editor,example);
   let cleanup = () => {};
-  stopLab = () => cleanup();
+  stopLab = () => { cleanup(); flushDrafts(); };
   const idle = () => { run.disabled = false; stop.disabled = true; };
   stop.onclick = () => { cleanup(); idle(); summary.textContent = 'Execução interrompida.'; };
-  $('#labReset').onclick = () => { cleanup(); idle(); editor.value = example; results.replaceChildren(); consoleView.textContent = ''; summary.textContent = ''; };
-  run.onclick = () => {
+  $('#labReset').onclick = () => {
+    if (editor.value !== example && !confirm('Substituir seu rascunho JavaScript pelo exercício inicial?')) return;
+    cleanup();
+    idle();
+    editor.value = example;
+    rememberDraft(draftId,'js',editor.value);
+    results.replaceChildren();
+    consoleView.textContent = '';
+    summary.textContent = '';
+  };
+  function execute(code, record) {
     cleanup();
     run.disabled = true;
     stop.disabled = false;
     summary.textContent = 'Executando…';
     results.replaceChildren();
     consoleView.textContent = '';
-    const code = editor.value;
     cleanup = runIsolated({ code, entry: target?.entry, cases: target?.cases ?? [] }, $('#runnerHost'), (message) => {
       if (message.kind === 'trace') consoleView.textContent += message.value + '\n';
       if (message.kind === 'case') {
@@ -136,16 +152,18 @@ function bindRunner(target) {
         idle();
         if (message.kind === 'error') consoleView.textContent += message.value + '\n';
         const passed = message.kind === 'done' && message.passed === true;
-        if (target) {
+        if (target && record) {
           state.practiceResults[target.id] = { ...state.practiceResults[target.id], passed, at: Date.now() };
           persist();
         }
         summary.textContent = message.kind === 'error' ? 'Execução encerrada com erro. Consulte o console.'
-          : passed ? (target ? 'Todos os casos passaram.' : 'Código executado. Verificações: ' + message.assertions + '.')
+          : passed ? (target ? (record ? 'Todos os casos passaram.' : 'Exemplo resolvido: todos os casos passaram.') : 'Código executado. Verificações: ' + message.assertions + '.')
           : 'Algum caso falhou. Compare o esperado com o recebido.';
       }
     });
-  };
+  }
+  run.onclick = () => execute(editor.value,true);
+  if (step) $('#labRunWorked').onclick = () => execute(step.solution,false);
 }
 
 document.addEventListener('click', (event) => {

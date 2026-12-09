@@ -1,7 +1,7 @@
 {
   "name": "software-engineering-academy",
   "private": true,
-  "version": "19.0.0",
+  "version": "20.0.0",
   "scripts": {
     "build": "python3 tools/build.py",
     "test": "node --test test/*.test.mjs labs/v15/core.test.mjs",

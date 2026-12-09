@@ -41,6 +41,25 @@ function restorePracticeState(raw, target) {
     if (Number.isFinite(saved.at) && saved.at > 0) result.at = saved.at;
     target.practiceResults[entry.id] = result;
   }
+  for (const id of ['free',...ACADEMY_LAB.map((entry) => entry.id)]) {
+    const saved = raw.benchDrafts?.[id];
+    if (!saved || typeof saved !== 'object') continue;
+    const draft = {};
+    for (const name of ['js','html','css','evidence']) {
+      if (typeof saved[name] === 'string') draft[name] = saved[name].slice(0,name === 'evidence' ? 4000 : 16000);
+    }
+    if (Object.keys(draft).length) target.benchDrafts[id] = draft;
+  }
+  for (const card of transferCards()) {
+    const saved = raw.transferReview?.[card.id];
+    if (!saved || !Number.isFinite(saved.due) || saved.due < 0 ||
+        !Number.isInteger(saved.streak) || saved.streak < 0 || saved.streak > 5 ||
+        ![0,1,2].includes(saved.score)) continue;
+    target.transferReview[card.id] = {
+      due:saved.due, streak:saved.streak, score:saved.score,
+      answer:typeof saved.answer === 'string' ? saved.answer.slice(0,4000) : '',
+    };
+  }
 }
 
 function sequenceForLesson(lesson) {
@@ -65,8 +84,8 @@ function renderPath(id) {
     <h1>${esc(path.title)}</h1><p>${esc(path.description)}</p>
     <div class="row">
       <button class="primary" data-lesson="${esc(next.id)}">${done ? 'Próxima aula sugerida' : 'Começar percurso'}</button>
-      <button data-page="${id}review">Revisões do percurso (${pending})</button>
-      ${id === 'priority' ? '<button data-page="workbench">Abrir bancada de código</button>' : ''}
+      <button data-page="${id}review">Revisões das aulas (${pending})</button>
+      ${id === 'priority' ? '<button data-page="workbench">Abrir bancada de código</button><button data-page="transferreview">Revisar casos novos</button>' : ''}
       ${id === 'cloud' ? '<button data-page="cloudlabs">Praticar com os laboratórios</button>' : ''}
     </div>
     <p>Etapa ${curriculum.indexOf(next) + 1} de ${total} · ${esc(next.title)}</p><p>${done} de ${total} aulas marcadas como concluídas</p>
@@ -139,6 +158,5 @@ document.addEventListener('click', (event) => {
   if (!id) return;
   const lab = ACADEMY_PRACTICE.labs.find((item) => item.id === id);
   if (!lab) return;
-  if (active !== 'cloudlabs') navigate('cloudlabs');
-  renderCloudLab(lab);
+  navigate('cloudlabs',lab.id);
 });

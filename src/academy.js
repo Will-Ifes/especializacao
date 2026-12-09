@@ -33,7 +33,7 @@ function renderStudyHome() {
   const next = nextInPath('priority');
   const hasPriorityProgress = state.pathLast?.priority || guidedSequence('priority').some((lesson) => state.done[lesson.id]);
   const step = guidedSequence('priority').indexOf(next) + 1;
-  const ready = dueCount();
+  const ready = availableTransfers().length;
   $('#main').innerHTML = `
     <section class="study-hero">
       <div class="eyebrow">Software Engineering Academy</div>
@@ -41,8 +41,9 @@ function renderStudyHome() {
       <p>Desenvolvimento profissional em React e TypeScript, com prática de interface, APIs, testes e revisão técnica.</p>
       <div class="row">
         <button class="primary" data-lesson="${esc(next.id)}">${hasPriorityProgress ? 'Continuar percurso prioritário' : 'Começar a estudar'}</button>
+        <button data-bench="${esc(next.id)}">Praticar etapa ${step}</button>
+        <button data-page="transferreview">Revisar casos novos (${ready})</button>
         <button data-page="prioritypath">Ver percurso prioritário</button>
-        <button data-page="review">Revisões pendentes (${ready})</button>
       </div>
       <p class="study-next">Etapa ${step} de ${guidedSequence('priority').length} · ${esc(next.title)}</p>
     </section>
@@ -155,6 +156,7 @@ function completeLessonLayout(lesson) {
   const toolbar = document.createElement('div');
   toolbar.className = 'lesson-tools row';
   toolbar.innerHTML = '<button id="readingMode" aria-pressed="false">Modo leitura</button>';
+  toolbar.append(lessonPermalink(lesson.id));
   article.prepend(toolbar);
   const contents = document.createElement('details');
   contents.className = 'lesson-index';

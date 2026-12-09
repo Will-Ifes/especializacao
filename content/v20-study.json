@@ -1,0 +1,178 @@
+[
+  {
+    "id": "V18START",
+    "goal": "Distinguir uma lista vazia de uma falha ao buscar dados.",
+    "instruction": "Na bancada, clique em Executar exemplo resolvido. A função selectIds filtra pelos status iguais e só então extrai os identificadores.",
+    "expected": "Os dois casos ficam verdes. Com uma ordem concluída de ID 43, o resultado é [\"43\"]. Sem correspondência, é [].",
+    "troubleshoot": "Se vierem todos os IDs, a função pulou filter. Se vier undefined, confira o return e se o nome da função é selectIds.",
+    "challenge": "Em uma lista fictícia de livros, selecione apenas os publicados. Mostre o resultado quando não existir nenhum publicado e escreva a mensagem que a pessoa veria.",
+    "solution": "function selectIds(orders, status) {\n  const matches = orders.filter(order => order.status === status);\n  trace(\"ordens que passaram no filtro\", matches.length);\n  return matches.map(order => order.id);\n}",
+    "practice": "Restaure o exercício, acrescente filter antes de map e execute os dois casos. Compare as contagens registradas.",
+    "reviews": [
+      {
+        "prompt": "Há três livros: L1 reservado, L2 disponível e L3 reservado. Ao selecionar “Disponível”, quais IDs aparecem? O que mostrar se L2 for emprestado?",
+        "answer": "Primeiro [L2]. Depois a lista fica vazia e a tela informa que nenhum livro está disponível. A operação ainda funcionou.",
+        "id": "V18START-1"
+      },
+      {
+        "prompt": "Um catálogo mostra zero cartões após uma resposta vazia. Outro mostra zero cartões porque a rede caiu. Que ação cabe em cada tela?",
+        "answer": "No catálogo vazio, oriente mudar o filtro ou cadastrar um item. Na falha, explique o erro e ofereça nova tentativa.",
+        "id": "V18START-2"
+      }
+    ]
+  },
+  {
+    "id": "V18TS01",
+    "goal": "Validar um dado externo antes de usá-lo como Order[].",
+    "instruction": "Clique em Executar exemplo resolvido para ver a checagem em JavaScript. Depois instale o projeto com npm ci, rode npm run lab:dev e abra Implementação de estudo. No repositório, edite labs/frontend/starter/orders.ts. No ZIP, edite starter/orders.ts.",
+    "expected": "Na bancada passam lista válida, lista vazia, formato incorreto, status fora do contrato e ID repetido. No projeto, Dados inválidos mostra “Ordem inválida” e não renderiza cartões.",
+    "troubleshoot": "Se [] falhar, trate a lista vazia antes do laço. Para IDs repetidos, consulte o Set antes de inserir. No painel, rode npm run lab:practice e observe os testes da etapa 2. A etapa 4 pode continuar pendente.",
+    "challenge": "Crie um parser de produtos com id e preço em centavos. Rejeite id repetido, preço negativo e preço enviado como string. Escreva um caso válido, um vazio e um inválido.",
+    "solution": "function readOrders(input) {\n  if (!Array.isArray(input)) return \"invalid\";\n  const ids = new Set();\n  for (const order of input) {\n    if (!order || typeof order.id !== \"string\" || !order.id.trim() ||\n        typeof order.description !== \"string\" || !order.description.trim() ||\n        ![\"aberta\", \"em-andamento\", \"concluida\"].includes(order.status) ||\n        ids.has(order.id)) return \"invalid\";\n    ids.add(order.id);\n  }\n  trace(\"ordens validadas\", input.length);\n  return input.length ? \"ready\" : \"empty\";\n}",
+    "practice": "Restaure o exercício. Implemente primeiro Array.isArray e o caso vazio. Depois valide os campos e os IDs. A cada mudança, execute para ver quais casos passaram.",
+    "reviews": [
+      {
+        "prompt": "Uma API de produtos responde [{\"id\":\"P1\",\"priceInCents\":\"990\"}], mas a interface espera um inteiro. A tipagem de Product basta? O que a tela faz?",
+        "answer": "Não. Receba os dados como unknown e valide em execução. Rejeite a string se o contrato exige número e mostre um erro controlado, sem montar um preço inválido.",
+        "id": "V18TS01-1"
+      },
+      {
+        "prompt": "O servidor devolve HTTP 200 com [] e uma segunda resposta HTTP 200 com {\"products\":[]}. O contrato espera um array direto. Classifique as duas respostas.",
+        "answer": "A primeira é vazia e válida. A segunda tem formato inválido para esse contrato. HTTP 200 classifica a resposta de rede, sem validar seu conteúdo.",
+        "id": "V18TS01-2"
+      }
+    ]
+  },
+  {
+    "id": "V18RE01",
+    "goal": "Preservar uma seleção pela identidade do item em vez da posição.",
+    "instruction": "Rode o exemplo resolvido. Para observar a interface real, execute npm run lab:dev, abra Referência e busque ordens. Use Tab até um botão de detalhes. Pressione Enter e depois Escape.",
+    "expected": "A seleção pelo ID 42 devolve “Filtro” mesmo após reordenar a lista. Se o ID sair da lista, retorna null. Após Escape, o foco volta ao botão que abriu o diálogo.",
+    "troubleshoot": "Se a seleção mudar ao reordenar, confira se usou orders[0] ou a posição visual. Se o foco sumir, compare o botão que abriu o diálogo com document.activeElement após fechar.",
+    "challenge": "Implemente uma lista de contatos que é reordenada pelo nome. Mantenha o contato selecionado mesmo após mover sua posição e mostre o estado vazio quando ele for removido.",
+    "solution": "function selectedDescription(orders, selectedId) {\n  const order = orders.find(item => item.id === selectedId);\n  trace(\"ID encontrado\", order?.id ?? null);\n  return order?.description ?? null;\n}",
+    "practice": "Restaure o exercício, procure pelo ID com find e trate o retorno ausente. Execute antes e depois de mudar a ordem dos IDs.",
+    "reviews": [
+      {
+        "prompt": "Bia (ID 2) estava na segunda posição e foi para a primeira após ordenar contatos. Que valor você guarda na seleção?",
+        "answer": "Guarde o ID 2 e procure o contato pelo ID após cada mudança. A posição não identifica a pessoa.",
+        "id": "V18RE01-1"
+      },
+      {
+        "prompt": "Você abriu os detalhes de um item pelo teclado. Ao fechar, o foco foi para o topo da página. Que verificação faria?",
+        "answer": "Compare o elemento ativo com o botão que abriu os detalhes. Se o botão ainda existir, devolva o foco a ele. Se saiu da lista, escolha um controle próximo e previsível.",
+        "id": "V18RE01-2"
+      }
+    ]
+  },
+  {
+    "id": "V18API01",
+    "goal": "Provar que uma resposta antiga não substitui a busca mais recente.",
+    "instruction": "Rode o exemplo resolvido. No painel de referência, selecione Resposta antiga chega depois. Busque Aberta e imediatamente depois Em andamento. Abra Depuração das requisições.",
+    "expected": "A lista fica com a inspeção de freios mesmo após a resposta antiga. As duas entradas aparecem no rastreamento, mas só a resposta correspondente ao ID atual altera o resultado.",
+    "troubleshoot": "Se aparecer Troca de filtro depois da resposta antiga, compare requestId do estado com o retorno. Se a origem ainda entrega a resposta, cancelar a busca sozinho não basta.",
+    "challenge": "Transfira a regra para um autocomplete. Envie “bor” e depois “borracha”. Faça a primeira responder por último e com erro. Comprove que resultado e mensagem da busca atual permanecem.",
+    "solution": "function applyResult(state, response) {\n  trace(\"busca atual\", state.requestId);\n  trace(\"resposta recebida\", response.requestId);\n  if (response.requestId !== state.requestId) return state;\n  return { requestId: response.requestId, items: response.items };\n}",
+    "practice": "Restaure o exercício. Antes de construir um novo objeto, inclua a guarda para devolver state quando os IDs diferirem. Os dois casos precisam passar.",
+    "reviews": [
+      {
+        "prompt": "No autocomplete, “bo” tem ID 1 e “bota” tem ID 2. A busca 2 termina primeiro. Depois chega um erro da busca 1. Que estado deve ficar na tela?",
+        "answer": "O estado da busca 2. A verificação de ID precisa valer também no tratamento de erro para a falha antiga não apagar o resultado atual.",
+        "id": "V18API01-1"
+      },
+      {
+        "prompt": "A API já enviou a resposta antiga quando o navegador pediu cancelamento. Como você impede que ela vença a nova?",
+        "answer": "Associe cada resposta à intenção atual da tela e descarte as obsoletas antes de alterar dados ou erro. O cancelamento reduz trabalho quando respeitado.",
+        "id": "V18API01-2"
+      }
+    ]
+  },
+  {
+    "id": "V18TEST01",
+    "goal": "Construir um teste que passa para a regra correta e falha para regressões.",
+    "instruction": "Execute o exemplo resolvido. A bancada entrega ao verificador três versões da função: correta, aceita qualquer resposta e ignora todas. No projeto, rode npm run lab:practice após implementar o redutor.",
+    "expected": "O verificador aceita a versão correta e rejeita as duas regressões. Um teste apenas para resposta antiga pode deixar passar uma função que ignora tudo.",
+    "troubleshoot": "Se as duas versões incorretas passarem, confira se testa tanto A antiga quanto B atual. Se o conjunto disser que tudo falhou, verifique qual valor seu verificador retorna em cada caso.",
+    "challenge": "Crie um teste que detecta um botão Tentar novamente que não envia nova busca após 503. O resultado deve mudar de mensagem de erro para lista carregada.",
+    "solution": "function verifiesLatest(apply) {\n  const state = { requestId: 2, items: [\"B\"] };\n  const old = apply(state, { requestId: 1, items: [\"A\"] });\n  const current = apply(state, { requestId: 2, items: [\"C\"] });\n  trace(\"antiga\", old.items);\n  trace(\"atual\", current.items);\n  return old.requestId === 2 && old.items[0] === \"B\" &&\n    current.requestId === 2 && current.items[0] === \"C\";\n}",
+    "practice": "Restaure o exercício e escreva as duas verificações separadas. Rode e identifique qual delas distingue cada regressão.",
+    "reviews": [
+      {
+        "prompt": "Um teste de filtro só verifica que um item indesejado sumiu. Uma tela que não renderiza nenhum item passa? Como reforçar o teste?",
+        "answer": "Pode passar. Verifique também que o item desejado aparece e, quando fizer parte do contrato, confira o total exibido.",
+        "id": "V18TEST01-1"
+      },
+      {
+        "prompt": "Você clica em Tentar novamente depois de um 503. Qual evidência é melhor: a função privada ter sido chamada ou a lista aparecer?",
+        "answer": "Verifique que a ação envia nova busca e a lista aparece no fluxo real do teste. Isso detecta a regressão que afeta quem usa a tela.",
+        "id": "V18TEST01-2"
+      }
+    ]
+  },
+  {
+    "id": "V18WEB01",
+    "goal": "Verificar o nome acessível, a ordem de foco e a largura útil.",
+    "instruction": "Na prévia, selecione 360 px. Clique no texto Status e confirme que ele direciona o foco ao campo. Use Tab para percorrer os botões. No painel real, abra detalhes e feche com Escape.",
+    "expected": "O campo tem nome Status. O foco permanece visível, os textos cabem na largura escolhida e fechar o diálogo devolve o foco ao botão que o abriu.",
+    "troubleshoot": "Se clicar no rótulo não focar o select, confira se for e id têm o mesmo valor. Se a página tiver rolagem horizontal inesperada, procure larguras fixas e compare a 360 px.",
+    "challenge": "Crie formulário de endereço com rótulo, mensagem de erro e confirmação. Teste Tab, zoom de 200% e a largura de 360 px. Registre onde o foco para após erro.",
+    "solution": "<label for=\"status\">Status</label>\n<select id=\"status\"><option>Todos</option></select>\n<p role=\"status\">2 ordens encontradas</p>",
+    "practice": "Na prévia, mude o for para outro identificador e atualize. Compare o comportamento ao clicar no rótulo. Depois corrija a associação.",
+    "reviews": [
+      {
+        "prompt": "Num formulário de endereço, o rótulo CEP está ao lado do campo e visualmente claro, mas clicar nele não foca a entrada. Por onde começa?",
+        "answer": "Confira se há label associado ao input com for e id iguais ou por aninhamento. Depois confirme o nome acessível e teste a navegação por teclado.",
+        "id": "V18WEB01-1"
+      },
+      {
+        "prompt": "Uma mensagem “3 resultados” aparece quando a consulta termina, mas o foco permanece no campo. Como comunicar a mudança sem deslocar o teclado?",
+        "answer": "Use uma região de status apropriada, atualize seu texto e teste com tecnologia assistiva. Preserve o foco se a pessoa ainda estiver digitando.",
+        "id": "V18WEB01-2"
+      }
+    ]
+  },
+  {
+    "id": "V18PERF01",
+    "goal": "Medir o custo de apresentação sem perder a contagem de resultados.",
+    "instruction": "Rode o exemplo resolvido. Depois selecione 1.000 ordens no painel. No navegador, abra Performance, grave uma busca com o limite de 25 linhas ligado, e repita com ele desligado. Anote número de linhas e tempo de cada ensaio.",
+    "expected": "A versão limitada mostra 25 linhas com o total de 1.000 preservado. O tempo depende do navegador e da máquina. Compare cinco ensaios por condição.",
+    "troubleshoot": "Se o total virar 25, use items.length antes de aplicar slice. Se as medidas variarem muito, repita com a mesma carga, viewport, cache e cenário. Localize se o custo veio de rede ou renderização.",
+    "challenge": "Teste a mesma técnica num catálogo de 500 produtos. Depois descreva quando faria paginação no servidor em vez de somente limitar a exibição.",
+    "solution": "function windowOf(items, limit) {\n  const visible = items.slice(0, limit);\n  trace(\"linhas apresentadas\", visible.length);\n  return { total: items.length, visible };\n}",
+    "practice": "Restaure o exercício. Calcule a lista visível com slice sem alterar a lista recebida. Rode os casos de limite e lista vazia.",
+    "reviews": [
+      {
+        "prompt": "O servidor envia 1.000 produtos, mas a página só cria 25 linhas. O que melhorou e o que ainda pode estar caro?",
+        "answer": "Pode cair o custo de renderização. O volume transferido e o processamento dos 1.000 produtos continuam iguais. Paginar no servidor pode reduzir esses outros custos.",
+        "id": "V18PERF01-1"
+      },
+      {
+        "prompt": "Um ensaio mostrou 12 ms e outro 30 ms para a mesma versão do painel. Você pode concluir que uma mudança melhorou o desempenho?",
+        "answer": "Primeiro controle as condições e repita várias vezes. Compare a distribuição e o trecho medido com mudança única. Um par de tempos isolado não localiza o efeito.",
+        "id": "V18PERF01-2"
+      }
+    ]
+  },
+  {
+    "id": "V18DONE",
+    "goal": "Entregar uma revisão que outra pessoa consiga reproduzir.",
+    "instruction": "Abra a referência do painel. Execute Dados inválidos, depois o cenário de respostas fora de ordem. Verifique Escape nos detalhes, rode npm test e anote a rota ou o caminho do arquivo usado em cada evidência.",
+    "expected": "Uma segunda pessoa consegue reproduzir a falha, verificar a correção e distinguir fatos medidos, decisões e riscos pendentes.",
+    "troubleshoot": "Se escrever “melhorou muito”, troque por condição, ação, métrica e resultado. Se um caso falhar, registre o arquivo e deixe a pendência explícita.",
+    "challenge": "Revise outro fluxo, como atualização de endereço. Registre um caso de sucesso e dois negativos, uma alternativa descartada e o gatilho para rever a decisão.",
+    "solution": "Mudança: resposta antiga deixa de substituir a atual.\nComo verificar: painel → Resposta antiga chega depois → buscar Aberta e logo depois Em andamento.\nEsperado: a inspeção de freios permanece; a linha da resposta antiga apareceria no rastreamento.\nDecisão: manter identificação da intenção atual mesmo se houver cancelamento.\nEvidência: preencha com a data, resultado observado e caminho do teste que você executou.",
+    "practice": "Use o exemplo para registrar uma decisão da sua implementação. Inclua o arquivo, o cenário e como desfazer a mudança se houver regressão.",
+    "reviews": [
+      {
+        "prompt": "Uma mudança de filtro está pronta. A descrição da revisão diz “performance melhorada”. O que você pede antes de aprovar?",
+        "answer": "Peça cenário, volume, dispositivo, métrica e comparação antes e depois. Verifique o teste que preserva resultados e o risco que pode justificar reverter.",
+        "id": "V18DONE-1"
+      },
+      {
+        "prompt": "A solução adiciona uma biblioteca global de estado para um único formulário. Que alternativa você compararia e o que decidiria?",
+        "answer": "Compare estado local e derivado. Identifique consumidores, sincronização e falhas. Adote a solução mais simples que resolve o requisito e deixe explícito quando a arquitetura precisaria mudar.",
+        "id": "V18DONE-2"
+      }
+    ]
+  }
+]

@@ -1,5 +1,12 @@
 # Changelog
 
+## V20
+
+- As oito aulas prioritárias têm roteiro reproduzível, resultado esperado, diagnóstico, exemplo resolvido e desafio individual.
+- Dezesseis casos novos de revisão espaçada pedem aplicação em um contexto diferente.
+- A bancada salva rascunhos, inclui-os no backup e roda o exemplo resolvido em separado do código do estudante.
+- A página inicial dá acesso direto à última aula, à prática e à revisão. Links de aula e histórico do navegador funcionam no HTML offline.
+
 ## V19
 
 - Painel React e TypeScript com referência, implementação de estudo e dados fictícios.

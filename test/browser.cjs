@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 
 const root = path.join(__dirname, '..');
 const original = pathToFileURL(path.join(root, 'baseline/Software_Engineering_Academy_V15.html')).href;
-const release = pathToFileURL(path.join(root, 'dist/Software_Engineering_Academy_V19.html')).href;
+const release = pathToFileURL(path.join(root, 'dist/Software_Engineering_Academy_V20.html')).href;
 const screenshots = path.join(root, 'dist', 'screenshots');
 
 async function noOverflow(page) {
@@ -52,7 +52,7 @@ async function run() {
     await page.locator('.topnav [data-page=home]').click();
     await page.getByRole('heading', { name: 'Engenharia de software do código à produção' }).waitFor();
     await page.locator('#toast').waitFor({ state: 'hidden' });
-    await page.screenshot({ path: path.join(screenshots, 'V19_desktop.png') });
+    await page.screenshot({ path: path.join(screenshots, 'V20_desktop.png') });
     const audits = {};
     async function audit(name) {
       await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
@@ -79,7 +79,7 @@ async function run() {
       for (const heading of ['O que é','De onde surgiu','Por que importa','O que faz e para que serve','Exemplo de uso']) {
         await dialog.getByText(heading,{exact:true}).waitFor();
       }
-      await fresh.screenshot({ path: path.join(screenshots, 'V19_glossario_mobile.png') });
+      await fresh.screenshot({ path: path.join(screenshots, 'V20_glossario_mobile.png') });
       await fresh.keyboard.press('Escape');
       await dialog.waitFor({ state: 'hidden' });
       assert.equal(await term.evaluate((button) => document.activeElement === button), true);
@@ -118,6 +118,42 @@ async function run() {
       await fresh.locator('#labSummary').getByText('Todos os casos passaram.').waitFor();
       await fresh.locator('#labConsole').getByText(/validação/).waitFor();
       assert.equal(await fresh.locator('#labCases li').count(),5);
+      assert.equal(new URL(fresh.url()).hash,'#/workbench/V18TS01');
+      const lessonLink = release + '#/lesson/V18TS01';
+      await fresh.goBack();
+      await fresh.getByRole('heading',{name:/TypeScript: proteja/}).waitFor();
+      assert.equal(await fresh.getByRole('link',{name:'Link desta aula'}).getAttribute('href'),'#/lesson/V18TS01');
+      await fresh.goForward();
+      await fresh.locator('#labCode').waitFor();
+      assert.equal(await fresh.locator('#labCode').inputValue(),corrected);
+      const deep = await novice.newPage();
+      await deep.goto(lessonLink);
+      await deep.getByRole('heading',{name:/TypeScript: proteja/}).waitFor();
+      await deep.getByRole('heading',{name:'Roteiro deste exercício'}).waitFor();
+      await deep.getByRole('button',{name:'Caso de revisão 1',exact:true}).click();
+      await deep.getByText(/priceInCents/).waitFor();
+      await deep.locator('#transferReveal').click();
+      await deep.locator('#transferFeedback').getByText(/Escreva sua hipótese/).waitFor();
+      await deep.locator('#transferAnswer').fill('Valido o preço em centavos em execução.');
+      await deep.locator('#transferReveal').click();
+      await deep.locator('#transferFeedback').getByText(/Receba os dados/).waitFor();
+      await deep.getByRole('button',{name:'Resolvi sozinho',exact:true}).click();
+      await deep.getByRole('heading',{name:'Revisão com casos novos'}).waitFor();
+      const card = await deep.evaluate(()=>JSON.parse(localStorage.getItem('frontend-pro-v1')).transferReview['V18TS01-1']);
+      assert.equal(card.streak,1);
+      assert.equal(card.answer,'Valido o preço em centavos em execução.');
+      await deep.close();
+      await fresh.reload();
+      await fresh.locator('#labCode').waitFor();
+      await fresh.locator('#labCode').fill('// rascunho sobrevivente');
+      await fresh.getByRole('button',{name:'Voltar à aula',exact:true}).click();
+      await fresh.getByRole('button',{name:'Abrir prática desta etapa'}).click();
+      assert.equal(await fresh.locator('#labCode').inputValue(),'// rascunho sobrevivente');
+      await fresh.locator('details').filter({hasText:'Exemplo resolvido'}).locator('summary').click();
+      await fresh.locator('#labRunWorked').click();
+      await fresh.locator('#labSummary').getByText(/Exemplo resolvido: todos os casos passaram/).waitFor();
+      assert.equal(await fresh.locator('#labCode').inputValue(),'// rascunho sobrevivente');
+
       await fresh.locator('.topnav [data-page=home]').click();
       await fresh.locator('#main [data-lesson=V16MCP01]').click();
       await fresh.locator('.topnav [data-page=home]').click();
@@ -144,6 +180,28 @@ async function run() {
       const preview = fresh.frameLocator('.bench-preview iframe');
       await preview.getByRole('heading',{name:'Prévia editada'}).waitFor();
       assert.equal(await preview.locator('script').count(),0);
+      await fresh.locator('#benchCSS').fill('h1 { color: teal; }');
+      await fresh.reload();
+      assert.match(await fresh.locator('#benchHTML').inputValue(),/Prévia editada/);
+      assert.equal(await fresh.locator('#benchCSS').inputValue(),'h1 { color: teal; }');
+      assert.equal(await fresh.locator('#labCode').inputValue(),'while (true) {}');
+
+      await fresh.locator('.topnav [data-page=resources]').click();
+      const [v20Download] = await Promise.all([
+        fresh.waitForEvent('download'), fresh.locator('#export').click(),
+      ]);
+      const restoredContext = await browser.newContext({ offline: true });
+      try {
+        const restored = await restoredContext.newPage();
+        restored.on('dialog', (dialog) => dialog.accept());
+        await restored.goto(release + '#/resources');
+        await restored.locator('#import').setInputFiles(await v20Download.path());
+        await restored.getByText('Progresso importado', { exact: true }).waitFor();
+        assert.deepEqual(await restored.evaluate(() => {
+          const { benchDrafts, transferReview } = JSON.parse(localStorage.getItem('frontend-pro-v1'));
+          return [benchDrafts.V18TS01.js, benchDrafts.free.css, transferReview['V18TS01-1'].streak];
+        }), ['// rascunho sobrevivente', 'h1 { color: teal; }', 1]);
+      } finally { await restoredContext.close(); }
       await noOverflow(fresh);
 
     } finally { await novice.close(); }
@@ -173,7 +231,7 @@ async function run() {
     await page.locator('#cloudSimulator button[type=submit]').click();
     await page.locator('#cloudSimulator [role=status]').getByText(/Certificado/).waitFor();
     await audit('lab-cloud');
-    await page.screenshot({ path: path.join(screenshots, 'V19_cloud_lab.png') });
+    await page.screenshot({ path: path.join(screenshots, 'V20_cloud_lab.png') });
     await page.locator('[data-cloud-lab=CL11]').click();
     await page.locator('#cloudSimulator [role=status]').getByText(/Excede/).waitFor();
     await page.locator('#cloudSimulator [name=replicas]').fill('5');
@@ -199,7 +257,7 @@ async function run() {
       await page.setViewportSize({ width, height: 900 });
       await page.locator('.topnav [data-page=home]').click();
       await noOverflow(page);
-      if (width === 390) await page.screenshot({ path: path.join(screenshots, 'V19_mobile.png') });
+      if (width === 390) await page.screenshot({ path: path.join(screenshots, 'V20_mobile.png') });
       await page.locator('.topnav [data-page=catalog]').click();
       await page.locator('#catalogSearch').fill('observabilidade angular');
       await page.getByRole('button', { name: 'Prática técnica Angular: observabilidade do erro ao diagnóstico', exact: true }).last().waitFor();
@@ -211,7 +269,7 @@ async function run() {
       await noOverflow(page);
     }
     await audit('aula-dark');
-    await page.screenshot({ path: path.join(screenshots, 'V19_aula_desktop.png') });
+    await page.screenshot({ path: path.join(screenshots, 'V20_aula_desktop.png') });
     await page.locator('#themeBtn').click();
     await audit('aula-light');
     await page.locator('#themeBtn').click();
@@ -254,9 +312,9 @@ async function run() {
       return { samples: results.length, p50Ms: results[Math.ceil(results.length * 0.5) - 1],
         p95Ms: results[Math.ceil(results.length * 0.95) - 1] };
     });
-    await writeFile(path.join(root, 'dist', 'Busca_V19.json'), JSON.stringify(searchMetrics, null, 2) + '\n');
+    await writeFile(path.join(root, 'dist', 'Busca_V20.json'), JSON.stringify(searchMetrics, null, 2) + '\n');
     assert.deepEqual(uncaught, []);
-    await writeFile(path.join(root, 'dist', 'Axe_V19.json'), JSON.stringify(audits, null, 2) + '\n');
+    await writeFile(path.join(root, 'dist', 'Axe_V20.json'), JSON.stringify(audits, null, 2) + '\n');
     assert.deepEqual(Object.values(audits).flat(), [], JSON.stringify(audits));
     console.log('Chromium offline: 5 larguras, busca, filtros, backup exportado pela V15, estudo, teclado e laboratório.');
   } finally {
