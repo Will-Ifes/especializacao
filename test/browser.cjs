@@ -298,8 +298,8 @@ async function run() {
       await fresh.getByRole('button',{name:'Continuar percurso prioritário'}).click();
       await fresh.getByRole('heading',{name:/TypeScript: proteja/}).waitFor();
       await fresh.getByRole('navigation',{name:'Etapas desta aula'}).getByRole('button',{name:'Pratique'}).click();
+      await fresh.waitForFunction(() => scrollY > 0);
       const position = await fresh.evaluate(() => Math.round(scrollY));
-      assert.ok(position > 0);
       await fresh.locator('.topnav [data-page=home]').click();
       await fresh.getByRole('button',{name:'Continuar percurso prioritário'}).click();
       await fresh.waitForFunction((expected) => Math.abs(scrollY - expected) < 10,position);

@@ -23,7 +23,7 @@ function bindLessonSession(lesson, article, headings, toolbar) {
   const jump = (target) => {
     target.tabIndex = -1;
     target.focus({preventScroll:true});
-    target.scrollIntoView({block:'start'});
+    target.scrollIntoView({block:'start',behavior:'instant'});
     state.lessonPositions[lesson.id] = Math.round(window.scrollY);
     persist();
   };
@@ -89,7 +89,7 @@ function resumeLesson(id) {
   const position = state.lessonPositions[id] ?? 0;
   navigate('lesson',id);
   requestAnimationFrame(() => {
-    if (active === 'lesson' && activeId === id) window.scrollTo(0,position);
+    if (active === 'lesson' && activeId === id) window.scrollTo({top:position,behavior:'instant'});
   });
 }
 
