@@ -1,5 +1,12 @@
 # Changelog
 
+## V18
+
+- Novo percurso prioritário de React e TypeScript com oito aulas, sete etapas críticas e primeira aula autossuficiente.
+- Glossário offline com 210 conceitos técnicos, sinônimos, definição, origem, importância, função e exemplo. Consultável nas aulas e em busca própria.
+- Recomendações e botões de navegação acompanham a ordem do percurso. O ponto de início de uma leitura nova é verificável em sessão limpa.
+- Linguagem de desenvolvimento profissional, revisão técnica e atividades de equipe. Casos de estudo têm contextos genéricos na versão distribuída.
+
 ## V17
 
 - Duas trilhas ordenadas e revisões filtradas. Frontend é o percurso principal, com 72 aulas selecionadas entre material anterior e novo. Cloud Engineering tem 49 aulas de rede, DNS, TLS, hosting, dados, storage, segurança, confiabilidade e operação.

@@ -63,3 +63,40 @@ body.light { --study-accent: #794100; --study-panel: #fff8ef; --study-ink: #222c
 .flow-diagram .flow-stop { border-style: dashed; }
 @keyframes show-flow { from { transform: translateY(.4rem); } to { transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .flow-diagram .flow-ok { animation: none; } }
+
+.term-link {
+  display: inline;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0 .05em;
+  color: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: .22em;
+  font: inherit;
+  cursor: help;
+  min-height: 0;
+  min-width: 0;
+}
+.term-link:hover { color: var(--study-accent); background: none; }
+.term-link:focus-visible { outline: 2px solid var(--study-accent); outline-offset: 2px; }
+.lesson-terms { margin-block: .7rem; }
+.lesson-terms .row { margin-top: .5rem; gap: .85rem; }
+.term-dialog {
+  background: var(--study-panel);
+  color: var(--text, inherit);
+  border: 1px solid var(--study-line);
+  border-radius: 16px;
+  width: min(640px, calc(100vw - 2rem));
+  max-height: min(670px, calc(100dvh - 2rem));
+  padding: clamp(1rem, 4vw, 1.75rem);
+  overflow: auto;
+}
+.term-dialog::backdrop { background: #070d18aa; }
+.term-dialog-heading { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
+.term-dialog-heading h2 { margin: 0; overflow-wrap: anywhere; }
+.term-dialog dt { margin-block: .85rem .2rem; font-weight: 700; }
+.term-dialog dd { margin: 0; overflow-wrap: anywhere; }
+.term-directory { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .8rem 1rem; }
+.term-directory .term-link { text-align: start; }
+.critical-mark { border-color: var(--study-accent); color: var(--study-accent); }

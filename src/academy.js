@@ -31,15 +31,16 @@ function matchingLessons() {
 
 function renderStudyHome() {
   const last = byId[state.last];
-  const next = last && !state.done[last.id] ? last : nextLesson();
+  const next = last && !state.done[last.id] ? last : suggestedLesson(last);
   const ready = dueCount();
   $('#main').innerHTML = `
     <section class="study-hero">
       <div class="eyebrow">Software Engineering Academy</div>
       <h1>Engenharia de software<br>do código à produção</h1>
-      <p>Estude, implemente e pratique o diagnóstico de problemas reais de engenharia.</p>
+      <p>Desenvolvimento profissional em React e TypeScript, com prática de interface, APIs, testes e revisão técnica.</p>
       <div class="row">
         <button class="primary" data-lesson="${esc(next.id)}">${last ? 'Continuar estudo' : 'Começar a estudar'}</button>
+        <button data-page="prioritypath">Ver percurso prioritário</button>
         <button data-page="review">Revisões pendentes (${ready})</button>
       </div>
       <p class="study-next">${esc(next.title)}</p>
@@ -53,7 +54,7 @@ function renderStudyHome() {
     </section>
     <section class="study-section" aria-labelledby="paths-heading">
       <h2 id="paths-heading">Percursos guiados</h2>
-      <p class="muted">Escolha um objetivo e siga os pré-requisitos de cada aula.</p>
+      <p class="muted">Escolha um objetivo e siga uma sequência de atividades.</p>
       <div class="row"><button class="primary" data-page="frontendpath">Especialização Frontend</button>
         <button data-page="cloudpath">Especialização Cloud Engineering</button>
         <button data-page="diagnostic">Encontrar meu ponto de partida</button></div>
@@ -62,15 +63,15 @@ function renderStudyHome() {
           ['Contratos de API em TypeScript', 'Valide dados na entrada e modele estados de tela.', 'V16TS01'],
           ['MCP do zero', 'Acompanhe a sessão e execute uma ferramenta local.', 'V16MCP01'],
           ['Cloud e capacidade', 'Investigue o caminho da requisição e dimensione a API.', 'V16CLD01'],
-          ['Angular em produção', 'Preserve deltas e pratique observabilidade em entrevista.', 'V16NG01'],
+          ['Angular em produção', 'Preserve deltas e pratique observabilidade com análise de incidentes.', 'V16NG01'],
           ['Scrum e entrega', 'Renegocie escopo com evidência de qualidade.', 'V16AG01']
         ].map(([title, description, id]) => `<button data-lesson="${id}"><strong>${title}</strong><small>${description}</small></button>`).join('')}
       </div>
     </section>
     <section class="study-section">
       <h2>Prática e avaliação</h2>
-      ${studyLinks([['labs','Laboratórios'],['interview','Entrevista'],['exam15','Prova técnica'],
-        ['defense15','Defesa técnica'],['cloudlabs','Laboratórios Cloud'],['mastery15','Evidências de domínio'],['curriculum15','Currículo e projetos']])}
+      ${studyLinks([['labs','Laboratórios'],['interview','Prática técnica'],['exam15','Prova técnica'],
+        ['defense15','Revisão de decisões'],['glossary','Glossário'],['cloudlabs','Laboratórios Cloud'],['mastery15','Evidências de domínio'],['curriculum15','Currículo e projetos']])}
     </section>`;
 }
 
@@ -94,7 +95,7 @@ function renderCatalog() {
     ${studyLinks([['reactmastery','React'],['angularmastery','Angular e RxJS'],['nextmastery','Next.js'],
       ['performancemastery','Performance'],['devtoolsmastery','DevTools'],['backendmastery','Backend'],
       ['foundationsmastery','Fundamentos'],['frontendpath','Especialização Frontend'],['cloudpath','Especialização Cloud'],['careermastery','Matriz profissional'],['saasmastery','Série SaaS'],
-      ['coverage','Matriz de cobertura'],['resources','Referências e backup'],['legacyhome','Roteiros anteriores']])}</section>`;
+      ['coverage','Matriz de cobertura'],['glossary','Glossário técnico'],['resources','Referências e backup']])}</section>`;
   for (const [catalogId, sidebarId] of [['catalogSearch','search'], ['catalogSchool','schoolFilter'], ['catalogLevel','levelFilter']]) {
     $(`#${catalogId}`).value = $(`#${sidebarId}`).value;
     $(`#${catalogId}`).addEventListener(catalogId === 'catalogSearch' ? 'input' : 'change', () => {
@@ -121,10 +122,11 @@ function updateCatalog(ids) {
 }
 
 function activePractice(lesson) {
+  if (lesson.onboarding) return '';
   if (!lesson.requires) return '';
   return section('Pratique antes de consultar', `
-    <p><strong>Pré-requisitos</strong></p>
-    <div class="row">${lesson.requires.map((id) => `<button data-lesson="${esc(id)}">${esc(byId[id].title)}</button>`).join('')}</div>
+    ${lesson.requires.length ? `<details><summary>Revisão opcional dos fundamentos</summary>
+    <div class="row">${lesson.requires.map((id) => `<button data-lesson="${esc(id)}">${esc(byId[id].title)}</button>`).join('')}</div></details>` : ''}
     <fieldset class="recall-box">
       <legend>Recuperação ativa</legend>
       <p>${esc(lesson.q)}</p>
@@ -142,6 +144,13 @@ function activePractice(lesson) {
 
 function completeLessonLayout(lesson) {
   const article = $('.lessonbody');
+  addLessonTerms(lesson, article);
+  if (isCriticalLesson(lesson.id)) {
+    const mark = document.createElement('span');
+    mark.className = 'badge critical-mark';
+    mark.textContent = 'Crítico no percurso prioritário';
+    article.querySelector('.lessonhead h1').before(mark);
+  }
   const toolbar = document.createElement('div');
   toolbar.className = 'lesson-tools row';
   toolbar.innerHTML = '<button id="readingMode" aria-pressed="false">Modo leitura</button>';
@@ -173,7 +182,7 @@ function completeLessonLayout(lesson) {
     event.currentTarget.setAttribute('aria-pressed', String(focused));
     event.currentTarget.textContent = focused ? 'Sair do modo leitura' : 'Modo leitura';
   };
-  if (lesson.requires) {
+  if (lesson.requires && !lesson.onboarding) {
     const reveal = () => { $('#recallStatus').textContent = lesson.a; };
     $('#compareRecall').onclick = () => {
       if ($('#firstRecall').value.trim()) return reveal();

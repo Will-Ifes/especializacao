@@ -3,7 +3,7 @@
 ## Progresso
 
 1. Na V15, abra **Referências e progresso** e exporte o backup JSON.
-2. Abra a V17 e vá a **Dados**, seção **Seus dados**. Selecione o JSON e confirme a substituição.
+2. Abra a V18 e vá a **Dados**, seção **Seus dados**. Selecione o JSON e confirme a substituição.
 3. Confira conclusão, revisão e anotações de uma aula conhecida. Exporte novo backup após estudar.
 4. Para retornar à V15, abra o original em `baseline/` e importe o backup da V15. Um backup V17 pode conter IDs desconhecidos na V15. A V15 descarta esses IDs ao importar.
 
@@ -19,7 +19,7 @@ npm run build
 npm test
 ```
 
-O HTML offline sai em `dist/Software_Engineering_Academy_V17.html`. Quem tiver o pacote offline original também pode recuperar os commits da entrega local:
+O HTML offline sai em `dist/Software_Engineering_Academy_V18.html`. Quem tiver o pacote offline original também pode recuperar os commits da entrega local:
 
 ```sh
 git clone --branch main /caminho/software-engineering-academy.bundle software-engineering-academy

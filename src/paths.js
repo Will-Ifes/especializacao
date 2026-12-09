@@ -1,8 +1,36 @@
 function moduleLessons(module) {
+  if (module.ids) return module.ids.map((id) => byId[id]);
   return [...new Set([
     ...(module.pinned ?? []),
     ...lessons.filter(({ id }) => id.startsWith(module.prefix) && /^\d+$/.test(id.slice(module.prefix.length))).map(({ id }) => id),
   ])].map((id) => byId[id]);
+}
+
+function guidedSequence(id) {
+  return ACADEMY_PRACTICE.paths.find((path) => path.id === id).modules.flatMap(moduleLessons);
+}
+
+function pathForLesson(lesson) {
+  if (!lesson) return 'priority';
+  return ACADEMY_PRACTICE.paths.find((path) => guidedSequence(path.id).includes(lesson))?.id;
+}
+
+function suggestedLesson(last) {
+  const path = pathForLesson(last);
+  if (!path) return nextLesson();
+  const sequence = guidedSequence(path);
+  const next = sequence.slice(last ? sequence.indexOf(last) + 1 : 0).find((lesson) => !state.done[lesson.id]);
+  return next ?? sequence.find((lesson) => !state.done[lesson.id]) ?? nextLesson();
+}
+
+function sequenceForLesson(lesson) {
+  const path = pathForLesson(lesson);
+  return path ? guidedSequence(path) : lesson.requires ? tracks[lesson.track].ids.map((key) => byId[key]) : lessons;
+}
+
+function isCriticalLesson(id) {
+  return ACADEMY_PRACTICE.paths.find((path) => path.id === 'priority')
+    .modules.some((module) => module.critical && module.ids.includes(id));
 }
 
 function renderPath(id) {
@@ -16,7 +44,7 @@ function renderPath(id) {
   $('#main').innerHTML = `<section class="study-hero">
     <h1>${esc(path.title)}</h1><p>${esc(path.description)}</p>
     <div class="row">
-      <button class="primary" data-lesson="${esc(next.id)}">Próxima aula sugerida</button>
+      <button class="primary" data-lesson="${esc(next.id)}">${done ? 'Próxima aula sugerida' : 'Começar percurso'}</button>
       <button data-page="${id}review">Revisões do percurso (${pending})</button>
       ${id === 'cloud' ? '<button data-page="cloudlabs">Praticar com os laboratórios</button>' : ''}
     </div>
@@ -26,7 +54,7 @@ function renderPath(id) {
     <ol class="path-units">${path.modules.map((module, index) => {
       const courses = units[index];
       return `<li><details class="catalog-track" ${courses.includes(next) ? 'open' : ''}>
-        <summary><strong>${esc(module.title)}</strong> <small>${courses.length} aulas</small></summary>
+        <summary><strong>${esc(module.title)}</strong> ${module.critical ? '<span class="badge critical-mark">Crítico</span>' : ''} <small>${courses.length} aulas</small></summary>
         <p>${esc(module.exit)}</p><ul>${courses.map((lesson) => `
           <li><button data-lesson="${esc(lesson.id)}">${state.done[lesson.id] ? '✓ ' : ''}${esc(lesson.title)}</button></li>
         `).join('')}</ul>
@@ -34,7 +62,7 @@ function renderPath(id) {
     }).join('')}</ol>
     <h2>Como demonstrar domínio</h2>
     <p>Antes de ler, escreva sua hipótese. Em seguida, execute o exemplo, mude uma condição e reproduza uma falha. Registre código, resultados e explicação no caderno. Volte para as revisões pendentes e defenda uma variação inédita após sete dias.</p>
-    ${studyLinks([['exam15','Prova por área'],['interview','Entrevista por trilha'],['mastery15','Central de evidências']])}
+    ${studyLinks([['exam15','Prova por área'],['interview','Prática por trilha'],['mastery15','Central de evidências']])}
   </section>`;
 }
 

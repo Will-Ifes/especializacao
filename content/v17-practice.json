@@ -221,6 +221,77 @@
   ],
   "paths": [
     {
+      "id": "priority",
+      "title": "React e TypeScript na prática",
+      "description": "Percurso prioritário para construir, testar e evoluir interfaces confiáveis em equipe.",
+      "modules": [
+        {
+          "title": "Primeiros passos",
+          "ids": [
+            "V18START"
+          ],
+          "critical": false,
+          "exit": "Mostre de onde veio a informação, qual regra a transformou e qual mensagem deve aparecer. Compare um caso vazio com um erro."
+        },
+        {
+          "title": "Contratos TypeScript",
+          "ids": [
+            "V18TS01"
+          ],
+          "critical": true,
+          "exit": "Registre a resposta inválida, o motivo do descarte e qual mensagem o usuário recebe. Defenda o tamanho do parser em relação ao risco."
+        },
+        {
+          "title": "Componentes React",
+          "ids": [
+            "V18RE01"
+          ],
+          "critical": true,
+          "exit": "Mostre comportamento quando a lista muda, quando se recarrega a rota e quando abrir detalhes pelo teclado."
+        },
+        {
+          "title": "Integração de APIs e estado",
+          "ids": [
+            "V18API01"
+          ],
+          "critical": true,
+          "exit": "Anexe a ordem dos eventos, o teste de corrida e a decisão entre manter os dados anteriores ou mostrar um estado vazio."
+        },
+        {
+          "title": "Testes de interface",
+          "ids": [
+            "V18TEST01"
+          ],
+          "critical": true,
+          "exit": "Faça um teste falhar ao reintroduzir a corrida. Registre a causa e mostre por que a asserção detecta o impacto na tela."
+        },
+        {
+          "title": "Acessibilidade e responsividade",
+          "ids": [
+            "V18WEB01"
+          ],
+          "critical": true,
+          "exit": "Apresente os passos para reproduzir o fluxo, capturas em duas larguras e o problema que uma ferramenta automática não detectou."
+        },
+        {
+          "title": "Desempenho de interface",
+          "ids": [
+            "V18PERF01"
+          ],
+          "critical": true,
+          "exit": "Apresente valores medidos e alternativa. Faça a decisão responder ao gargalo e confirme que teclado e estados da lista continuam corretos."
+        },
+        {
+          "title": "Revisão e entrega",
+          "ids": [
+            "V18DONE"
+          ],
+          "critical": true,
+          "exit": "Apresente código executável, cenário de erro, análise de desempenho, critérios de acessibilidade e um resumo claro para design e backend."
+        }
+      ]
+    },
+    {
       "id": "frontend",
       "title": "Especialização Frontend",
       "description": "Comece por JavaScript e plataforma Web. Depois evolua TypeScript, React, Angular/RxJS e Next.js e defenda decisões de arquitetura com evidências.",

@@ -6,7 +6,7 @@ O inventário CSV gerado contém uma linha por aula e registra escola, trilha, �
 | --- | ---: | ---: | --- |
 | Frontend e plataforma web | 102 | 104 | Contratos de entrada e estados de tela em TS. Plataforma web e TS avançado continuam em revisão |
 | React | 68 | 68 | Trilha independente herdada. Lacunas por versão, APIs, classes e concorrência em auditoria |
-| Angular e RxJS | 132 | 134 | 10 mil cards, deltas e entrevista de observabilidade. Falta validação integrada em Angular com DOM e WebSocket |
+| Angular e RxJS | 132 | 134 | 10 mil cards, deltas e exercício de observabilidade. Falta validação integrada em Angular com DOM e WebSocket |
 | Next.js | 51 | 51 | Especialização independente preservada. Rever cache, revalidação e deploy por versão |
 | Performance, DevTools e testes | 124 | 124 | Mantidos. Rever medições de campo, perfis e automação visual |
 | Backend | 90 | 90 | Mantidos módulos Node e .NET e sistemas distribuídos. Revisar integração e versões |

@@ -1,0 +1,393 @@
+[
+  {
+    "title": "Prática profissional · Comece aqui",
+    "school": "Frontend",
+    "desc": "Percurso prioritário de interface web.",
+    "area": 0,
+    "lessons": [
+      {
+        "id": "V18START",
+        "title": "Comece aqui: da ação do usuário ao que aparece na tela",
+        "level": "foundation",
+        "lang": "text",
+        "version": "React 19 e TypeScript 5.9 quando aplicável; APIs web nativas",
+        "ref": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting",
+        "intro": "Você não precisa ter lido nenhuma aula. Imagine um painel de ordens. Ao selecionar “Em andamento”, o filtro guarda a escolha e a tela mostra os itens correspondentes. JavaScript descreve o comportamento, React organiza a interface em partes reutilizáveis e TypeScript verifica se o código usa os tipos esperados antes de rodar. Comece observando entrada, transformação e resultado.",
+        "code": "Entrada: [aberta, em andamento, concluída]\nAção: selecionar “Em andamento”\nRegra: manter somente as ordens cujo estado corresponde ao filtro\nResultado: [em andamento]",
+        "pitfalls": "Se não houver ordem correspondente, mostre um estado vazio. Falha ao buscar dados é outra situação e merece uma mensagem de erro com opção de tentar de novo.",
+        "exercise": "Use papel ou caderno. Desenhe os três cartões e preveja o que aparece quando a pessoa escolhe “Concluída”. Depois acrescente uma opção sem resultados.",
+        "evidence": "Mostre de onde veio a informação, qual regra a transformou e qual mensagem deve aparecer. Compare um caso vazio com um erro.",
+        "q": "Qual resultado esperar quando existem três ordens, mas nenhuma corresponde ao filtro?",
+        "a": "Uma lista vazia com orientação para ajustar o filtro. A operação de filtragem funcionou.",
+        "hypothesis": "Qual resultado esperar quando existem três ordens, mas nenhuma corresponde ao filtro?",
+        "hint": "Se não houver ordem correspondente, mostre um estado vazio. Falha ao buscar dados é outra situação e merece uma mensagem de erro com opção de tentar de novo.",
+        "transfer": "Mostre de onde veio a informação, qual regra a transformou e qual mensagem deve aparecer. Compare um caso vazio com um erro.",
+        "requires": [],
+        "terms": [
+          "JavaScript",
+          "React",
+          "TypeScript",
+          "estado vazio"
+        ],
+        "quiz": [
+          "Qual resultado esperar quando existem três ordens, mas nenhuma corresponde ao filtro?",
+          [
+            "O aplicativo deve classificar o caso como falha de comunicação.",
+            "A interface deve mostrar todas as ordens sem informar a mudança.",
+            "Uma lista vazia com orientação para ajustar o filtro. A operação de filtragem funcionou."
+          ],
+          2,
+          "Uma lista vazia com orientação para ajustar o filtro. A operação de filtragem funcionou."
+        ],
+        "onboarding": true
+      }
+    ]
+  },
+  {
+    "title": "Prática profissional · TypeScript",
+    "school": "Frontend",
+    "desc": "Percurso prioritário de interface web.",
+    "area": 0,
+    "lessons": [
+      {
+        "id": "V18TS01",
+        "title": "TypeScript: proteja a fronteira entre a API e a interface",
+        "level": "intermediate",
+        "lang": "text",
+        "version": "React 19 e TypeScript 5.9 quando aplicável; APIs web nativas",
+        "ref": "https://www.typescriptlang.org/docs/handbook/intro.html",
+        "intro": "Uma resposta da API pode mudar sem que o TypeScript veja a mudança durante a compilação. Receba JSON como unknown e valide campos que afetam a tela. Dentro da aplicação, uma união discriminada separa carregamento, sucesso, vazio e erro e torna combinações inválidas difíceis de representar.",
+        "code": "type Load<T> =\n  | { kind: \"loading\" }\n  | { kind: \"success\"; data: T }\n  | { kind: \"empty\" }\n  | { kind: \"error\"; message: string };\nconst raw: unknown = await response.json();\nconst orders = parseOrders(raw); // implemente o parser do contrato",
+        "pitfalls": "Uma asserção as Order[] só orienta o compilador. Em integração com poucos campos, um parser curto pode bastar. Adote um schema reutilizável quando existe contrato amplo, erros por campo ou necessidade de reuso entre fluxos.",
+        "exercise": "Implemente parseOrders para id, descrição e status. Teste status desconhecido, id vazio e lista vazia. Remova uma variante do switch e use never para revelar o ramo ausente.",
+        "evidence": "Registre a resposta inválida, o motivo do descarte e qual mensagem o usuário recebe. Defenda o tamanho do parser em relação ao risco.",
+        "q": "Por que usar unknown na entrada?",
+        "a": "Porque obriga a demonstrar o formato antes de usar dados recebidos de fora do programa.",
+        "hypothesis": "Por que usar unknown na entrada?",
+        "hint": "Uma asserção as Order[] só orienta o compilador. Em integração com poucos campos, um parser curto pode bastar. Adote um schema reutilizável quando existe contrato amplo, erros por campo ou necessidade de reuso entre fluxos.",
+        "transfer": "Registre a resposta inválida, o motivo do descarte e qual mensagem o usuário recebe. Defenda o tamanho do parser em relação ao risco.",
+        "requires": [
+          "V18START"
+        ],
+        "terms": [
+          "TypeScript",
+          "API",
+          "JSON",
+          "unknown",
+          "união discriminada",
+          "schema",
+          "parser",
+          "never"
+        ],
+        "quiz": [
+          "Por que usar unknown na entrada?",
+          [
+            "Porque converte o JSON automaticamente para a interface.",
+            "Porque desativa a checagem estática só dentro do parser.",
+            "Porque obriga a demonstrar o formato antes de usar dados recebidos de fora do programa."
+          ],
+          2,
+          "Porque obriga a demonstrar o formato antes de usar dados recebidos de fora do programa."
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Prática profissional · React",
+    "school": "Frontend",
+    "desc": "Percurso prioritário de interface web.",
+    "area": 1,
+    "lessons": [
+      {
+        "id": "V18RE01",
+        "title": "React: componentes reutilizáveis, navegação e estado",
+        "level": "intermediate",
+        "lang": "text",
+        "version": "React 19 e TypeScript 5.9 quando aplicável; APIs web nativas",
+        "ref": "https://react.dev/learn",
+        "intro": "Divida o painel em filtro, lista e item. O componente de filtro recebe o valor e emite a intenção de mudança. O pai mantém a fonte de verdade, calcula a lista visível e usa keys estáveis. Coloque a seleção na URL quando precisar compartilhar ou preservar o filtro após recarregar.",
+        "code": "const visible = orders.filter(order => order.status === selectedStatus);\nreturn <OrderList items={visible} onSelect={setSelectedId} />;\n// Dentro da lista: <OrderRow key={order.id} order={order} />",
+        "pitfalls": "Reutilizar cedo demais pode criar um componente com muitas flags e contratos obscuros. Um estado derivável pode ser calculado durante renderização. Context e stores globais fazem sentido quando há consumidores distantes e um contrato de atualização claro.",
+        "exercise": "Implemente navegação lista e detalhes com três estados. Reordene os resultados sem perder edição da ordem atual. Compare props e Context e defenda a opção com menor acoplamento.",
+        "evidence": "Mostre comportamento quando a lista muda, quando se recarrega a rota e quando abrir detalhes pelo teclado.",
+        "q": "Por que não guardar a lista filtrada em um segundo estado?",
+        "a": "Ela deriva dos dados e do filtro. Calcular a projeção no render evita duas representações que podem divergir.",
+        "hypothesis": "Por que não guardar a lista filtrada em um segundo estado?",
+        "hint": "Reutilizar cedo demais pode criar um componente com muitas flags e contratos obscuros. Um estado derivável pode ser calculado durante renderização. Context e stores globais fazem sentido quando há consumidores distantes e um contrato de atualização claro.",
+        "transfer": "Mostre comportamento quando a lista muda, quando se recarrega a rota e quando abrir detalhes pelo teclado.",
+        "requires": [
+          "V18TS01"
+        ],
+        "terms": [
+          "React",
+          "componentes",
+          "props",
+          "estado",
+          "render",
+          "Context",
+          "key",
+          "fonte de verdade",
+          "roteamento"
+        ],
+        "quiz": [
+          "Por que não guardar a lista filtrada em um segundo estado?",
+          [
+            "Porque React não permite mais de um useState.",
+            "Porque só bibliotecas globais podem filtrar listas.",
+            "Ela deriva dos dados e do filtro. Calcular a projeção no render evita duas representações que podem divergir."
+          ],
+          2,
+          "Ela deriva dos dados e do filtro. Calcular a projeção no render evita duas representações que podem divergir."
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Prática profissional · APIs e estado",
+    "school": "Frontend",
+    "desc": "Percurso prioritário de interface web.",
+    "area": 4,
+    "lessons": [
+      {
+        "id": "V18API01",
+        "title": "APIs e estado: trate latência, corrida, vazio e falha",
+        "level": "advanced",
+        "lang": "text",
+        "version": "React 19 e TypeScript 5.9 quando aplicável; APIs web nativas",
+        "ref": "https://react.dev/learn/you-might-not-need-an-effect",
+        "intro": "A busca por ordens tem ciclo independente do texto que a pessoa digita. A resposta de uma requisição antiga não deve vencer a mais recente. Use AbortController quando o transporte aceita cancelamento e preserve uma regra de identidade da requisição na UI. Trate carregamento inicial, atualização em segundo plano e recusa de acesso separadamente.",
+        "code": "const controller = new AbortController();\nfetch(url, { signal: controller.signal })\n  .then(response => { if (!response.ok) throw new Error(String(response.status)); return response.json(); });\n// Na troca de filtro: controller.abort(); descarte resposta obsoleta pelo ID.",
+        "pitfalls": "Cancelar no navegador não desfaz um efeito já aceito no servidor. Retry pode ser útil para leitura recuperável, mas precisa de limite. Evite retry automático em gravação sem critério de idempotência. Cache de dados precisa separar usuário e filtros.",
+        "exercise": "Simule A lento e B rápido. Confirme que a tela permanece em B. Cubra 401, 403, vazio, falha recuperável e leitura em cache com atualização.",
+        "evidence": "Anexe a ordem dos eventos, o teste de corrida e a decisão entre manter os dados anteriores ou mostrar um estado vazio.",
+        "q": "Se A termina depois de B, o que garante que a tela continue mostrando B?",
+        "a": "O contrato atual associa o resultado ao identificador da última consulta e descarta respostas obsoletas.",
+        "hypothesis": "Se A termina depois de B, o que garante que a tela continue mostrando B?",
+        "hint": "Cancelar no navegador não desfaz um efeito já aceito no servidor. Retry pode ser útil para leitura recuperável, mas precisa de limite. Evite retry automático em gravação sem critério de idempotência. Cache de dados precisa separar usuário e filtros.",
+        "transfer": "Anexe a ordem dos eventos, o teste de corrida e a decisão entre manter os dados anteriores ou mostrar um estado vazio.",
+        "requires": [
+          "V18RE01"
+        ],
+        "terms": [
+          "API",
+          "AbortController",
+          "Fetch",
+          "race condition",
+          "retry",
+          "idempotência",
+          "cache",
+          "HTTP",
+          "401",
+          "403",
+          "estado vazio"
+        ],
+        "quiz": [
+          "Se A termina depois de B, o que garante que a tela continue mostrando B?",
+          [
+            "A ordem em que as requisições foram enviadas.",
+            "Limpar o cache do navegador antes de toda busca.",
+            "O contrato atual associa o resultado ao identificador da última consulta e descarta respostas obsoletas."
+          ],
+          2,
+          "O contrato atual associa o resultado ao identificador da última consulta e descarta respostas obsoletas."
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Prática profissional · Testes de interface pelos comportamentos que importam",
+    "school": "Frontend",
+    "desc": "Percurso prioritário de interface web.",
+    "area": 4,
+    "lessons": [
+      {
+        "id": "V18TEST01",
+        "title": "Testes de interface pelos comportamentos que importam",
+        "level": "advanced",
+        "lang": "text",
+        "version": "React 19 e TypeScript 5.9 quando aplicável; APIs web nativas",
+        "ref": "https://testing-library.com/docs/guiding-principles/",
+        "intro": "Valide o fluxo à vista da pessoa usuária. Para a lista de ordens, interaja por papel e nome acessível, altere o filtro e verifique estado carregando, resultado e mensagem de erro. Use teste de contrato para dados incompatíveis e E2E para poucos fluxos críticos que atravessam a aplicação.",
+        "code": "await user.selectOptions(screen.getByRole(\"combobox\", { name: \"Status\" }), \"em-andamento\");\nexpect(await screen.findByRole(\"heading\", { name: \"Ordens em andamento\" })).toBeVisible();",
+        "pitfalls": "Cobertura de linhas ajuda a encontrar trechos sem execução, mas não prova que a regra foi verificada. Snapshots amplos têm pouco valor quando mudanças de marcação escondem regressões. Prefira fixtures pequenas e controle de rede previsível.",
+        "exercise": "Implemente três testes: resultado normal, A lento e B rápido, e falha recuperada pelo botão Tentar novamente. Explique quais regras cabem em teste unitário, integração e E2E.",
+        "evidence": "Faça um teste falhar ao reintroduzir a corrida. Registre a causa e mostre por que a asserção detecta o impacto na tela.",
+        "q": "Qual teste detecta melhor uma regressão no botão de tentar novamente?",
+        "a": "Simular a falha, ativar o botão pelo nome acessível e observar o novo resultado ou a nova mensagem.",
+        "hypothesis": "Qual teste detecta melhor uma regressão no botão de tentar novamente?",
+        "hint": "Cobertura de linhas ajuda a encontrar trechos sem execução, mas não prova que a regra foi verificada. Snapshots amplos têm pouco valor quando mudanças de marcação escondem regressões. Prefira fixtures pequenas e controle de rede previsível.",
+        "transfer": "Faça um teste falhar ao reintroduzir a corrida. Registre a causa e mostre por que a asserção detecta o impacto na tela.",
+        "requires": [
+          "V18API01"
+        ],
+        "terms": [
+          "Testing Library",
+          "E2E",
+          "teste unitário",
+          "teste de integração",
+          "teste de contrato",
+          "fixture",
+          "snapshot",
+          "nome acessível"
+        ],
+        "quiz": [
+          "Qual teste detecta melhor uma regressão no botão de tentar novamente?",
+          [
+            "Comparar o snapshot do componente isolado antes do clique.",
+            "Medir apenas quantas linhas o teste executou.",
+            "Simular a falha, ativar o botão pelo nome acessível e observar o novo resultado ou a nova mensagem."
+          ],
+          2,
+          "Simular a falha, ativar o botão pelo nome acessível e observar o novo resultado ou a nova mensagem."
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Prática profissional · Responsividade e acessibilidade no fluxo de ordens",
+    "school": "Frontend",
+    "desc": "Percurso prioritário de interface web.",
+    "area": 0,
+    "lessons": [
+      {
+        "id": "V18WEB01",
+        "title": "Responsividade e acessibilidade no fluxo de ordens",
+        "level": "advanced",
+        "lang": "text",
+        "version": "React 19 e TypeScript 5.9 quando aplicável; APIs web nativas",
+        "ref": "https://www.w3.org/TR/WCAG22/",
+        "intro": "Uma tela responsiva acomoda espaço e conteúdo. Uma tela acessível preserva rótulos, teclado e foco. Use formulário semântico com label no filtro, botão de verdade para ações e links para navegação. Em um diálogo, reoriente o foco ao abrir e devolva ao fechar. Anuncie a atualização quando a pessoa não puder percebê-la pelo foco.",
+        "code": "<label for=\"status\">Status</label>\n<select id=\"status\"><option value=\"\">Todos</option></select>\n<p role=\"status\">3 ordens em andamento</p>",
+        "pitfalls": "ARIA complementa semântica quando necessária, e não define comportamento por si só. Não substitua seleção nativa por div sem uma necessidade comprovada e um plano para interação. Compare soluções com teclado e zoom.",
+        "exercise": "Use teclado do filtro até detalhes e retorne ao controle original. Execute em largura de 360 px e com zoom de 200%. Teste vazio, erro e foco visível.",
+        "evidence": "Apresente os passos para reproduzir o fluxo, capturas em duas larguras e o problema que uma ferramenta automática não detectou.",
+        "q": "Por que usar label com select?",
+        "a": "Garante uma associação semântica entre o texto do campo e o controle que tecnologia assistiva pode anunciar.",
+        "hypothesis": "Por que usar label com select?",
+        "hint": "ARIA complementa semântica quando necessária, e não define comportamento por si só. Não substitua seleção nativa por div sem uma necessidade comprovada e um plano para interação. Compare soluções com teclado e zoom.",
+        "transfer": "Apresente os passos para reproduzir o fluxo, capturas em duas larguras e o problema que uma ferramenta automática não detectou.",
+        "requires": [
+          "V18TEST01"
+        ],
+        "terms": [
+          "responsividade",
+          "acessibilidade",
+          "ARIA",
+          "WCAG",
+          "foco",
+          "diálogo",
+          "HTML",
+          "nome acessível"
+        ],
+        "quiz": [
+          "Por que usar label com select?",
+          [
+            "Porque label torna opcional a interação por teclado.",
+            "Porque toda formatação da tela depende de label.",
+            "Garante uma associação semântica entre o texto do campo e o controle que tecnologia assistiva pode anunciar."
+          ],
+          2,
+          "Garante uma associação semântica entre o texto do campo e o controle que tecnologia assistiva pode anunciar."
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Prática profissional · Desempenho",
+    "school": "Frontend",
+    "desc": "Percurso prioritário de interface web.",
+    "area": 4,
+    "lessons": [
+      {
+        "id": "V18PERF01",
+        "title": "Desempenho: meça antes de otimizar o painel",
+        "level": "advanced",
+        "lang": "text",
+        "version": "React 19 e TypeScript 5.9 quando aplicável; APIs web nativas",
+        "ref": "https://web.dev/articles/vitals",
+        "intro": "Uma tela lenta pode esperar rede, processar dados ou renderizar elementos demais. Grave o fluxo de filtragem em condições estáveis. Compare INP em campo quando houver amostras, traces de laboratório e React Profiler. Distingua LCP do carregamento inicial, CLS da estabilidade visual e a latência da interação que você quer corrigir.",
+        "code": "Baseline: 1.000 ordens, mesmo dispositivo, mesmo perfil de rede\nTeste A: filtrar e renderizar toda a lista\nTeste B: paginação ou virtualização quando fizer sentido\nCompare: trabalho de render, tempo e foco",
+        "pitfalls": "Virtualização reduz nós renderizados, sem limitar dados transferidos. Paginação pode limitar transferência e trabalho ao mesmo tempo. Memoização sem custo observado pode deixar o código mais difícil de evoluir sem ganho perceptível.",
+        "exercise": "Grave cinco ensaios equivalentes. Compare lista completa com uma única mudança e repita. Descreva carga, dispositivo, cache e limites da medição.",
+        "evidence": "Apresente valores medidos e alternativa. Faça a decisão responder ao gargalo e confirme que teclado e estados da lista continuam corretos.",
+        "q": "Quando virtualizar uma lista faz sentido?",
+        "a": "Quando o perfil mostra custo relevante de manter muitas linhas renderizadas e o fluxo tolera renderizar apenas a janela visível.",
+        "hypothesis": "Quando virtualizar uma lista faz sentido?",
+        "hint": "Virtualização reduz nós renderizados, sem limitar dados transferidos. Paginação pode limitar transferência e trabalho ao mesmo tempo. Memoização sem custo observado pode deixar o código mais difícil de evoluir sem ganho perceptível.",
+        "transfer": "Apresente valores medidos e alternativa. Faça a decisão responder ao gargalo e confirme que teclado e estados da lista continuam corretos.",
+        "requires": [
+          "V18WEB01"
+        ],
+        "terms": [
+          "desempenho",
+          "Core Web Vitals",
+          "INP",
+          "LCP",
+          "CLS",
+          "React Profiler",
+          "virtualização",
+          "paginação",
+          "memoização",
+          "trace"
+        ],
+        "quiz": [
+          "Quando virtualizar uma lista faz sentido?",
+          [
+            "Sempre que o endpoint demora para responder, sem medir a interface.",
+            "Quando mudar a regra exige remover os testes de teclado.",
+            "Quando o perfil mostra custo relevante de manter muitas linhas renderizadas e o fluxo tolera renderizar apenas a janela visível."
+          ],
+          2,
+          "Quando o perfil mostra custo relevante de manter muitas linhas renderizadas e o fluxo tolera renderizar apenas a janela visível."
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Prática profissional · Entrega integrada",
+    "school": "Análise de Software / Arquitetura",
+    "desc": "Percurso prioritário de interface web.",
+    "area": 10,
+    "lessons": [
+      {
+        "id": "V18DONE",
+        "title": "Entrega integrada: revise e justifique suas decisões",
+        "level": "advanced",
+        "lang": "text",
+        "version": "React 19 e TypeScript 5.9 quando aplicável; APIs web nativas",
+        "ref": "https://google.github.io/eng-practices/review/",
+        "intro": "Uma entrega profissional conecta interface, contratos, tratamento de falhas, acessibilidade, medição e comunicação com a equipe. Monte uma nota de revisão com a decisão, o risco e a evidência. Proponha ao design a janela de feedback e ao backend os estados e o formato do contrato.",
+        "code": "Objetivo → fluxo e estados → contrato da API → testes → evidências → riscos e próximos passos",
+        "pitfalls": "Considere complexidade de manutenção. Uma store global sofisticada ou biblioteca adicional precisa resolver um problema comprovado. Uma revisão focada em gosto pessoal perde falhas de contrato e acessibilidade.",
+        "exercise": "Implemente o painel, escreva uma revisão de código sobre três alterações, registre o motivo de duas decisões e planeje como detectar regressão em produção.",
+        "evidence": "Apresente código executável, cenário de erro, análise de desempenho, critérios de acessibilidade e um resumo claro para design e backend.",
+        "q": "Que evidência sustenta uma escolha de arquitetura de estado?",
+        "a": "A complexidade do fluxo, quem precisa dos dados, o custo de sincronização e testes com casos de falha observáveis.",
+        "hypothesis": "Que evidência sustenta uma escolha de arquitetura de estado?",
+        "hint": "Considere complexidade de manutenção. Uma store global sofisticada ou biblioteca adicional precisa resolver um problema comprovado. Uma revisão focada em gosto pessoal perde falhas de contrato e acessibilidade.",
+        "transfer": "Apresente código executável, cenário de erro, análise de desempenho, critérios de acessibilidade e um resumo claro para design e backend.",
+        "requires": [
+          "V18PERF01"
+        ],
+        "terms": [
+          "revisão de código",
+          "Pull Request",
+          "ADR",
+          "contrato",
+          "observabilidade",
+          "Git"
+        ],
+        "quiz": [
+          "Que evidência sustenta uma escolha de arquitetura de estado?",
+          [
+            "A quantidade de bibliotecas adicionadas ao build.",
+            "A aprovação de somente um caso feliz no navegador.",
+            "A complexidade do fluxo, quem precisa dos dados, o custo de sincronização e testes com casos de falha observáveis."
+          ],
+          2,
+          "A complexidade do fluxo, quem precisa dos dados, o custo de sincronização e testes com casos de falha observáveis."
+        ]
+      }
+    ]
+  }
+]
