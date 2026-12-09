@@ -41,10 +41,11 @@ function renderStudyHome() {
     <section class="study-hero">
       <div class="eyebrow">Software Engineering Academy</div>
       <h1>Engenharia de software<br>do código à produção</h1>
-      <p>Desenvolvimento profissional em React e TypeScript, com prática de interface, APIs, testes e revisão técnica.</p>
+      <p>Comece com JavaScript, TypeScript, React e Angular. Avance em frontend, backend, dados, infraestrutura e nas demais áreas até a entrega em produção.</p>
       <div class="row">
         ${resumePractice ? `<a class="academy-action" href="#/${workspace.page}/${esc(next.id)}">Continuar laboratório</a>` :
           `<button class="primary" data-lesson="${esc(next.id)}" data-resume>${hasPriorityProgress ? 'Continuar percurso prioritário' : 'Começar a estudar'}</button>`}
+        <button data-page="shortstudy">Sessão curta</button>
         <button data-page="transferreview">Revisões disponíveis (${ready})</button>
         <button data-page="prioritypath">Ver percurso prioritário</button>
       </div>
@@ -54,7 +55,7 @@ function renderStudyHome() {
     </section>
     <section class="study-section" aria-labelledby="whole-formation">
       <h2 id="whole-formation">Formação completa</h2>
-      <div class="row"><button data-page="studyplan">Mapa de estudos</button>
+      <div class="row"><button data-page="studyplan">Mapa de estudos</button><button data-page="masterymap">Domínio por área</button><button data-page="curriculumcheck">Fontes e versões</button>
       <button data-page="studio">Laboratórios interativos</button><button data-page="applied">Casos reais de engenharia</button><button data-page="expertise">Evidências de especialidade</button></div>
     </section>
     <section class="study-section" aria-labelledby="schools-heading">
@@ -172,6 +173,7 @@ function completeLessonLayout(lesson) {
   toolbar.className = 'lesson-tools row';
   toolbar.innerHTML = '<button id="readingMode" aria-pressed="false">Modo leitura</button>';
   toolbar.append(lessonPermalink(lesson.id));
+  toolbar.insertAdjacentHTML('beforeend',shortLessonSection(lesson));
   article.prepend(toolbar);
   const contents = document.createElement('details');
   contents.className = 'lesson-index';

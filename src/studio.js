@@ -11,7 +11,7 @@ function studyMap() {
     <h1>Mapa de estudos</h1>
     <p>Comece pelo percurso de Frontend. Quando estiver trabalhando em uma aplicação, siga a sequência de backend, dados, cloud, segurança e operação para levá-la à produção. Use os percursos de IA, mobile e liderança conforme o problema que estiver resolvendo.</p>
     <div class="row"><button data-page="prioritypath" class="primary">Percurso React e TypeScript</button>
-    <button data-page="studio">Laboratórios interativos</button><button data-page="transferreview">Revisões com casos novos</button><button data-page="applied">Casos reais de engenharia</button></div>
+    <button data-page="masterymap">Domínio por área</button><button data-page="studio">Laboratórios interativos</button><button data-page="transferreview">Revisões com casos novos</button><button data-page="applied">Casos reais de engenharia</button></div>
   </section><div class="school-grid studio-grid">${ACADEMY_STUDIO.paths.map((path) => {
     const ids = new Set(path.steps.flatMap(([, lessons]) => lessons));
     const done = [...ids].filter((id) => state.done[id]).length;

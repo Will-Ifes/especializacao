@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 
 const root = path.join(__dirname, '..');
 const original = pathToFileURL(path.join(root, 'baseline/Software_Engineering_Academy_V15.html')).href;
-const release = pathToFileURL(path.join(root, 'dist/Software_Engineering_Academy_V23_1.html')).href;
+const release = pathToFileURL(path.join(root, 'dist/Software_Engineering_Academy_V24.html')).href;
 const screenshots = path.join(root, 'dist', 'screenshots');
 
 async function noOverflow(page) {
@@ -64,6 +64,51 @@ async function run() {
       })));
     }
     await audit('inicio-dark');
+    const shortContext = await browser.newContext({
+      offline:true,hasTouch:true,isMobile:true,viewport:{width:360,height:780},acceptDownloads:true,
+    });
+    try {
+      const small = await shortContext.newPage();
+      await small.goto(release);
+      await small.getByRole('button',{name:'Sessão curta',exact:true}).tap();
+      await small.getByRole('heading',{name:'Sessão curta',exact:true}).waitFor();
+      assert.equal(await small.evaluate(() => location.hash),'#/shortstudy');
+      await small.getByRole('button',{name:'Fazer previsão'}).tap();
+      await small.locator('label.short-choice').first().tap();
+      await small.getByRole('button',{name:'Conferir resposta'}).tap();
+      await small.reload();
+      await small.getByRole('button',{name:'Planejar revisão'}).waitFor();
+      await small.goto(release + '#/shortstudy/V17JS05');
+      await small.getByRole('button',{name:'Fazer previsão'}).tap();
+      await small.getByRole('button',{name:'Conferir resposta'}).tap();
+      await small.locator('#shortStatus').getByText(/Registre sua previsão/).waitFor();
+      await small.locator('label.short-choice').first().tap();
+      await small.getByRole('button',{name:'Conferir resposta'}).tap();
+      await small.getByText('Previsão correta',{exact:true}).waitFor();
+      await small.reload();
+      await small.getByText('Previsão correta',{exact:true}).waitFor();
+      await small.getByRole('button',{name:'Executar exemplo'}).tap();
+      await small.locator('#shortStatus').getByText(/Ordem observada.*início.*fim.*microtarefa.*timer/).waitFor();
+      await small.getByRole('button',{name:'Planejar revisão'}).tap();
+      await small.getByRole('button',{name:'Concluir e agendar revisão'}).tap();
+      await small.getByText(/Revisão agendada para/).waitFor();
+      await small.reload();
+      await small.getByText(/Revisão agendada para/).waitFor();
+      assert.equal(await small.evaluate(() => JSON.parse(localStorage.getItem('frontend-pro-v1')).done.V17JS05),undefined);
+      await noOverflow(small);
+      await audit('sessao-curta-mobile',small);
+      await small.goto(release+'#/masterymap');
+      assert.equal(await small.locator('.path-units>li').count(),12);
+      await small.getByRole('heading',{name:'Banco de dados e BI',exact:true}).waitFor();
+      await small.goto(release+'#/curriculumcheck');
+      await small.locator('#checkStatus').selectOption('verified');
+      assert.equal(await small.locator('#checkRows li').count(),4);
+      await small.locator('#checkRows [data-lesson=V17JS05]').tap();
+      await small.getByRole('heading',{name:'Fontes e verificação',exact:true}).waitFor();
+      await small.getByText('09/12/2026',{exact:true}).waitFor();
+      await noOverflow(small);
+    } finally { await shortContext.close(); }
+
     const learnerContext = await browser.newContext({ offline:true,acceptDownloads:true });
     const reviewerContext = await browser.newContext({ offline:true,acceptDownloads:true });
     try {
@@ -533,9 +578,9 @@ async function run() {
       return { samples: results.length, p50Ms: results[Math.ceil(results.length * 0.5) - 1],
         p95Ms: results[Math.ceil(results.length * 0.95) - 1] };
     });
-    await writeFile(path.join(root, 'dist', 'Busca_V23_1.json'), JSON.stringify(searchMetrics, null, 2) + '\n');
+    await writeFile(path.join(root, 'dist', 'Busca_V24.json'), JSON.stringify(searchMetrics, null, 2) + '\n');
     assert.deepEqual(uncaught, []);
-    await writeFile(path.join(root, 'dist', 'Axe_V23_1.json'), JSON.stringify(audits, null, 2) + '\n');
+    await writeFile(path.join(root, 'dist', 'Axe_V24.json'), JSON.stringify(audits, null, 2) + '\n');
     assert.deepEqual(Object.values(audits).flat(), [], JSON.stringify(audits));
     console.log('Chromium offline: 5 larguras, busca, filtros, backup exportado pela V15, estudo, teclado e laboratório.');
   } finally {

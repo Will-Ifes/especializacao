@@ -67,6 +67,7 @@ study = json.loads((root / "content/v20-study.json").read_text(encoding="utf-8")
 studio = json.loads((root / "content/v21-studio.json").read_text(encoding="utf-8"))
 applied_cases = json.loads((root / "content/v22-cases.json").read_text(encoding="utf-8"))
 competencies_v23 = json.loads((root / "content/v23-competencies.json").read_text(encoding="utf-8"))
+curriculum_v24 = json.loads((root / "content/v24-curriculum.json").read_text(encoding="utf-8"))
 for track in (track for group in tracks_by_version for track in group):
     index = len(data["tracks"])
     ids = []
@@ -186,6 +187,15 @@ for item in competencies_v23:
     for stage in item["stages"]:
         assert stage["contract"] and stage["context"] and len(stage["cases"]) >= 3
         assert all(case["title"] and len(case["call"]) == 1 and "expected" in case for case in stage["cases"])
+assert set(curriculum_v24["focus"]).issubset(by_id)
+assert {item[0] for item in curriculum_v24["mastery"]} == {area["title"] for area in areas}
+assert all(item[1] in by_id and item[2] and item[3] for item in curriculum_v24["mastery"])
+assert all(lesson["q"] and lesson["a"] for lesson in by_id.values())
+for identifier, record in curriculum_v24["reviews"].items():
+    assert identifier in by_id and re.fullmatch(r"\d{4}-\d{2}-\d{2}", record["date"])
+    assert record["version"] and record["practice"] and record["limit"]
+    assert record["sources"] and all(source.startswith("https://") for source in record["sources"])
+    assert 0 <= record["answer"] < len(record["choices"])
 for item in lab:
     assert all(glossary_key(term) in term_names for term in item["terms"]), item["id"]
     if item.get("cases"):
@@ -232,8 +242,8 @@ replace_once(shuffle, "")
 replace_once("<script>", "<script>\n" + shuffle + "\n")
 replace_once("</style>", (root / "src/academy.css").read_text(encoding="utf-8") + "\n</style>")
 runtime = "\n".join((root / "src" / source).read_text(encoding="utf-8")
-                    for source in ["academy.js", "paths.js", "cloud.js", "glossary.js", "sandbox.js", "workbench.js", "drafts.js", "study.js", "typecheck.js", "studio.js", "applied.js", "assessment.js", "session.js", "navigation.js"])
-replace_once("<script>", "<script>\nconst ACADEMY_PRACTICE=" + json_for_script(practice) + ";\nconst ACADEMY_GLOSSARY=" + json_for_script(glossary) + ";\nconst ACADEMY_LAB=" + json_for_script(lab) + ";\nconst ACADEMY_STUDY=" + json_for_script(study) + ";\n" + "const ACADEMY_STUDIO=" + json_for_script(studio) + ";\n" + "const ACADEMY_CASES=" + json_for_script(applied_cases) + ";\n" + "const ACADEMY_COMPETENCIES=" + json_for_script(competencies_v23) + ";\n" + runtime)
+                    for source in ["academy.js", "paths.js", "cloud.js", "glossary.js", "sandbox.js", "workbench.js", "drafts.js", "study.js", "typecheck.js", "studio.js", "applied.js", "assessment.js", "session.js", "short-study.js", "curriculum-check.js", "navigation.js"])
+replace_once("<script>", "<script>\nconst ACADEMY_PRACTICE=" + json_for_script(practice) + ";\nconst ACADEMY_GLOSSARY=" + json_for_script(glossary) + ";\nconst ACADEMY_LAB=" + json_for_script(lab) + ";\nconst ACADEMY_STUDY=" + json_for_script(study) + ";\n" + "const ACADEMY_STUDIO=" + json_for_script(studio) + ";\n" + "const ACADEMY_CASES=" + json_for_script(applied_cases) + ";\n" + "const ACADEMY_COMPETENCIES=" + json_for_script(competencies_v23) + ";\n" + "const ACADEMY_V24=" + json_for_script(curriculum_v24) + ";\n" + runtime)
 nav = '''<nav class="topnav" aria-label="Menu principal">
 <button class="menu" id="menuBtn" aria-expanded="false" aria-controls="sidebar">Trilhas</button>
 <button data-page="home">Início</button><button data-page="catalog">Explorar</button>
@@ -250,7 +260,7 @@ replace_once("const q=$('#search').value.trim().toLowerCase();$('#tracks')",
              "const q=$('#search').value.trim();const ids=matchingLessons();updateCatalog(ids);$('#tracks')")
 replace_once("if($('#schoolFilter').value!=='all'&&$('#schoolFilter').value!==t.school)return '';let list=t.ids.map(id=>byId[id]).filter(l=>!q||[l.title,l.id,l.intro,l.q,l.pitfalls,l.exercise,l.a,l.code,l.deep||''].join(' ').toLowerCase().includes(q));",
              "let list=t.ids.filter(id=>ids.has(id)).map(id=>byId[id]);")
-replace_once("else if(page==='home')home();", "else if(page==='home')renderStudyHome();else if(page==='studyplan')renderStudyPlan(id);else if(page==='studio')renderStudio(id);else if(page==='applied')renderAppliedCases(id);else if(page==='expertise')renderExpertise(id);else if(page==='expertreview')renderExpertReviewer();else if(page==='prioritypath')renderPath('priority');else if(page==='priorityreview')renderPathReview('priority');else if(page==='glossary')renderGlossary();else if(page==='workbench')renderWorkbench(id);else if(page==='transferreview')renderTransferReview(id);else if(page==='catalog')renderCatalog();else if(page==='diagnostic')renderDiagnostic();else if(page==='frontendpath')renderPath('frontend');else if(page==='cloudpath')renderPath('cloud');else if(page==='cloudlabs')renderCloudLabs();")
+replace_once("else if(page==='home')home();", "else if(page==='home')renderStudyHome();else if(page==='shortstudy')renderShortStudy(id);else if(page==='masterymap')renderMasteryMap();else if(page==='curriculumcheck')renderCurriculumCheck();else if(page==='studyplan')renderStudyPlan(id);else if(page==='studio')renderStudio(id);else if(page==='applied')renderAppliedCases(id);else if(page==='expertise')renderExpertise(id);else if(page==='expertreview')renderExpertReviewer();else if(page==='prioritypath')renderPath('priority');else if(page==='priorityreview')renderPathReview('priority');else if(page==='glossary')renderGlossary();else if(page==='workbench')renderWorkbench(id);else if(page==='transferreview')renderTransferReview(id);else if(page==='catalog')renderCatalog();else if(page==='diagnostic')renderDiagnostic();else if(page==='frontendpath')renderPath('frontend');else if(page==='cloudpath')renderPath('cloud');else if(page==='cloudlabs')renderCloudLabs();")
 replace_once("function openLab(id){navigate('labs');", "function renderLegacyLab(id){")
 replace_once("function reviewPage(){const studied=lessons.filter(",
              "function reviewPage(scope=lessons){const studied=scope.filter(")
@@ -261,7 +271,7 @@ replace_once("function navigate(page,id=null,focus=true){stopLab();",
              "function renderPage(page,id=null,focus=true){document.body.classList.remove('reading-focus');stopLab();")
 replace_once("${v15LessonProtocol(l)}${section('01", "${l.requires?activePractice(l):v15LessonProtocol(l)}${section('01")
 replace_once("${v15Rubric(l)}${evidenceSection(l)}",
-             "${practiceSection(l)}${studioLessonSection(l)}${lessonStudyGuide(l)}${appliedCaseSection(l)}${assessmentLessonSection(l)}${l.transfer&&!studyFor(l.id)?section('Resolva uma variação',`<p>${esc(l.transfer)}</p>`):''}${pathLessonDetails(l)}${v15Rubric(l)}${evidenceSection(l)}")
+             "${practiceSection(l)}${studioLessonSection(l)}${lessonStudyGuide(l)}${appliedCaseSection(l)}${assessmentLessonSection(l)}${sourceCheckSection(l)}${l.transfer&&!studyFor(l.id)?section('Resolva uma variação',`<p>${esc(l.transfer)}</p>`):''}${pathLessonDetails(l)}${v15Rubric(l)}${evidenceSection(l)}")
 replace_once("Trecho didático. Imports, dependências e funções auxiliares podem precisar ser implementados no seu projeto.",
              "${studyFor(l.id)?'Para executar, use os passos em Prática desta etapa e no roteiro abaixo.':'Confira a linguagem e as dependências citadas neste exemplo antes de executar.'}")
 replace_once("if(page==='lesson')renderLesson(id);", "if(page==='lesson'&&Object.hasOwn(byId,id)){renderLesson(id);completeLessonLayout(byId[id]);}")
@@ -275,19 +285,19 @@ replace_once("${idx===0?'disabled':''} data-lesson=\"${lessons[idx-1]?.id||id}\"
              "${position===0?'disabled':''} data-lesson=\"${sequence[position-1]?.id||id}\">← Aula anterior")
 replace_once("${idx===lessons.length-1?'disabled':''} data-lesson=\"${lessons[idx+1]?.id||id}\">Próxima aula",
              "${position===sequence.length-1?'disabled':''} data-lesson=\"${sequence[position+1]?.id||id}\">Próxima aula")
-replace_once("defense15:{},last:null", "defense15:{},pathLast:{},practiceResults:{},benchDrafts:{},transferReview:{},studioResults:{},assessment:{},lessonPositions:{},activePractice:null,last:null")
+replace_once("defense15:{},last:null", "defense15:{},pathLast:{},practiceResults:{},benchDrafts:{},transferReview:{},studioResults:{},assessment:{},lessonPositions:{},activePractice:null,shortStudy:{},shortStudyActive:null,last:null")
 replace_once("if(raw)state={...empty(),...JSON.parse(raw)}",
-             "if(raw){const parsed=JSON.parse(raw);state={...empty(),...parsed,pathLast:{},practiceResults:{},benchDrafts:{},transferReview:{},studioResults:{},assessment:{},lessonPositions:{},activePractice:null};restorePracticeState(parsed,state);restoreAssessment(parsed,state);restoreStudyWorkspace(parsed,state)}")
+             "if(raw){const parsed=JSON.parse(raw);state={...empty(),...parsed,pathLast:{},practiceResults:{},benchDrafts:{},transferReview:{},studioResults:{},assessment:{},lessonPositions:{},activePractice:null,shortStudy:{},shortStudyActive:null};restorePracticeState(parsed,state);restoreAssessment(parsed,state);restoreStudyWorkspace(parsed,state);restoreShortStudy(parsed,state)}")
 replace_once("state.last=id;persist();", "state.last=id;rememberPathLesson(l);persist();")
 replace_once("next.last=byId[raw.last]?raw.last:null;",
-             "next.last=Object.hasOwn(byId,raw.last)?raw.last:null;restorePracticeState(raw,next);restoreAssessment(raw,next);restoreStudyWorkspace(raw,next);")
-html = re.sub(r"<title>[^<]+</title>", "<title>Software Engineering Academy · V23.1</title>", html, count=1)
+             "next.last=Object.hasOwn(byId,raw.last)?raw.last:null;restorePracticeState(raw,next);restoreAssessment(raw,next);restoreStudyWorkspace(raw,next);restoreShortStudy(raw,next);")
+html = re.sub(r"<title>[^<]+</title>", "<title>Software Engineering Academy · V24</title>", html, count=1)
 
 replace_once("navigate('home',null,false);", "startAcademyNavigation();enableContextualGlossary();")
 html = professional_wording(html)
 assert not re.search(r"\bentrevist\w*|processo seletivo|recrutador|SoftExpert|Otus7|Atman", html.replace(r"\n", "\n"), re.I)
 assert "Afirmação do CV" not in html
-assert len(html.encode("utf-8")) <= 3_300_000, "Offline HTML exceeds the 3.3 MB budget"
+assert len(html.encode("utf-8")) <= 3_350_000, "Offline HTML exceeds the 3.35 MB budget"
 ts_root = root / "node_modules/typescript"
 ts_version = json.loads((ts_root / "package.json").read_text(encoding="utf-8"))["version"]
 assert ts_version == json.loads((root / "package.json").read_text(encoding="utf-8"))["devDependencies"]["typescript"]
@@ -323,27 +333,32 @@ replace_once("</head>", ts_notice + ts_asset + react_notice + react_asset + "\n<
 assert len(html.encode("utf-8")) <= 6_000_000, "Offline HTML with compiler exceeds the 6 MB budget"
 out = root / "dist"
 out.mkdir(exist_ok=True)
-(out / "Software_Engineering_Academy_V23_1.html").write_text(html, encoding="utf-8")
-with (out / "Inventario_Curricular_V23_1.csv").open("w", encoding="utf-8-sig", newline="") as manifest:
+(out / "Software_Engineering_Academy_V24.html").write_text(html, encoding="utf-8")
+with (out / "Inventario_Curricular_V24.csv").open("w", encoding="utf-8-sig", newline="") as manifest:
     rows = csv.writer(manifest)
     rows.writerow(["ID", "Título", "Escola", "Trilha", "Área primária", "Nível", "Evidência editorial",
-                   "Pré-requisitos explícitos", "Referência", "Laboratório no navegador", "Pergunta aberta", "Questões objetivas"])
+                   "Pré-requisitos explícitos", "Referência", "Laboratório no navegador", "Pergunta aberta", "Questões objetivas", "Verificação", "Consultada em", "Versão conferida", "Prática verificada"])
     primary = {identifier: area["title"] for area in areas for identifier in area["ids"]}
     question_count = Counter(quiz[0] for quiz in quizzes)
     for lesson in data["lessons"]:
         track = data["tracks"][lesson["track"]]
         editorial = ("Nova V18" if lesson["id"] in v18_ids else "Nova V17" if lesson["id"] in v17_ids else "Nova V16" if lesson["id"] not in baseline_ids else
                      "Texto aprofundado herdado" if lesson.get("deep") else "Base herdada")
+        verification = curriculum_v24["reviews"].get(lesson["id"], {})
         rows.writerow([lesson["id"], professional_wording(lesson["title"]), track["school"], professional_wording(track["title"]), primary.get(lesson["id"], ""),
                        lesson["level"], editorial, " ".join(lesson.get("requires", [])), lesson.get("ref", ""),
-                       lesson["lab"], "sim" if lesson.get("q") else "", question_count[lesson["id"]]])
+                       lesson["lab"], "sim" if lesson.get("q") else "", question_count[lesson["id"]], "Recorte verificado" if verification else "Conferência pendente",
+                       verification.get("date", ""), verification.get("version", ""), verification.get("practice", "")])
 stats = {"v15": baseline_state,
-         "v23": dict(baseline_state, lessons=len(by_id), tracks=len(data["tracks"]), objective_questions=len(quizzes),
+         "v24": dict(baseline_state, lessons=len(by_id), tracks=len(data["tracks"]), objective_questions=len(quizzes),
                      open_questions=sum(bool(lesson.get("q")) for lesson in data["lessons"])),
          "v17_frontend_lessons": sum(len(track["lessons"]) for track in tracks_by_version[1]),
          "v17_cloud_lessons": sum(len(track["lessons"]) for track in tracks_by_version[2]),
          "v18_priority_lessons": len(v18_ids),
          "glossary_entries": len(glossary),
+         "short_study_sessions": len(by_id),
+         "reviewed_lesson_slices": len(curriculum_v24["reviews"]),
+         "mastery_areas": len(curriculum_v24["mastery"]),
          "verified_practice_steps": len(lab),
          "transfer_review_cards": len(review_ids),
          "assessed_competencies": len(competencies_v23),
@@ -367,5 +382,5 @@ stats = {"v15": baseline_state,
          "area_overlaps": sum(len(area["ids"]) for area in areas) - len(primary),
          "typescript_compiler": ts_version,
          "release_bytes": len(html.encode("utf-8"))}
-(out / "Auditoria_V23_1.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+(out / "Auditoria_V24.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 print(json.dumps(stats, indent=2, ensure_ascii=False))

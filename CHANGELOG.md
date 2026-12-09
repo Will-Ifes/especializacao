@@ -1,5 +1,12 @@
 # Changelog
 
+## V24
+
+- Sessões curtas para o catálogo inteiro com previsão, feedback, retomada e revisão.
+- Mapa de domínio com entregas observáveis e novo cenário para cada uma das 12 áreas.
+- Verificação por aula com fonte, data, versão e escopo testado nos primeiros quatro recortes.
+- Teste real de descarte e ordenação no RxJS e execução Web de microtarefas.
+
 ## V23.1
 
 - O cabeçalho das aulas mostra a posição no percurso de estudo. As aulas avulsas exibem o nome da trilha.

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { auditTime, map, scan, tap } from 'rxjs';
+import { auditTime, concatMap, map, scan, switchMap, tap } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { initialCards } from '../labs/deltas.mjs';
 
@@ -30,4 +30,15 @@ test('auditTime real reduz a cadência de apresentação depois de scan', () => 
     });
   });
   assert.deepEqual([store.size, received, applied, published], [10000, 5, 5, 2]);
+});
+
+
+test('switchMap descarta busca obsoleta e concatMap preserva duas gravações', () => {
+  const scheduler = new TestScheduler((actual, expected) => assert.deepEqual(actual, expected));
+  scheduler.run(({cold,expectObservable}) => {
+    const actions = cold('a-b----|');
+    const request = (key) => key === 'a' ? cold('----x|') : cold('--y|');
+    expectObservable(actions.pipe(switchMap(request))).toBe('----y--|');
+    expectObservable(actions.pipe(concatMap(request))).toBe('----x--y|');
+  });
 });

@@ -1,5 +1,5 @@
 const routePages = new Set([
-  'home','applied','expertise','expertreview','studyplan','studio','catalog','diagnostic','prioritypath','frontendpath','cloudpath','cloudlabs',
+  'home','shortstudy','curriculumcheck','masterymap','applied','expertise','expertreview','studyplan','studio','catalog','diagnostic','prioritypath','frontendpath','cloudpath','cloudlabs',
   'priorityreview','frontendreview','cloudreview','review','transferreview','workbench','glossary',
   'resources','lesson','coverage','labs','interview','exam15','mastery15','defense15','curriculum15',
   'reactmastery','angularmastery','nextmastery','performancemastery','devtoolsmastery',
@@ -18,7 +18,8 @@ function checkedRoute(page, id = null) {
   if (page === 'studio' && id !== null && !studioFor(id)) return {page,id:null};
   if (page === 'applied' && id !== null && !appliedCaseFor(id)) return {page,id:null};
   if (page === 'expertise' && id !== null && !competencyFor(id)) return {page,id:null};
-  if (!['expertise','applied','studyplan','studio','lesson','workbench','labs','cloudlabs','transferreview'].includes(page)) id = null;
+  if (page === 'shortstudy' && id !== null && !Object.hasOwn(byId,id)) return {page,id:null};
+  if (!['shortstudy','expertise','applied','studyplan','studio','lesson','workbench','labs','cloudlabs','transferreview'].includes(page)) id = null;
   return { page,id };
 }
 

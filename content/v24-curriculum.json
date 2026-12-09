@@ -1,0 +1,73 @@
+{
+  "focus": ["V18START","V17JS05","V18TS01","V18RE01","V18API01","V17NG03"],
+  "reviews": {
+    "V17JS05": {
+      "objective": "Prever a ordem de código síncrono, microtarefas e timer.",
+      "concept": "O código síncrono termina antes das microtarefas já enfileiradas. Um timer pendente roda em uma tarefa posterior. A previsão de ordem aqui vale para o cenário apresentado.",
+      "question": "Se o exemplo agenda a reação da Promise antes do timer, qual sequência é registrada?",
+      "choices": ["início, fim, microtarefa, timer","início, microtarefa, fim, timer","início, fim, timer, microtarefa"],
+      "answer": 0,
+      "feedback": "A reação da Promise aguarda o fim da execução síncrona. O timer executa depois de processadas as microtarefas pendentes.",
+      "date": "2026-12-09",
+      "version": "Event loop da plataforma Web",
+      "practice": "Exemplo executado no Chromium pela própria sessão",
+      "limit": "A verificação mede a ordem dos callbacks. A oportunidade de pintura do navegador é um tópico separado.",
+      "sources": ["https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide"],
+      "code": "async function exemplo() {\n  const eventos = ['início'];\n  Promise.resolve().then(() => eventos.push('microtarefa'));\n  const timer = new Promise(resolve => setTimeout(resolve,0));\n  eventos.push('fim');\n  await timer;\n  eventos.push('timer');\n  trace('Ordem observada',eventos);\n  return eventos;\n}",
+      "expected": ["início","fim","microtarefa","timer"]
+    },
+    "V18TS01": {
+      "objective": "Proteger a interface contra JSON inválido.",
+      "concept": "Um tipo protege o código durante a compilação. Antes de usar JSON externo, trate o valor como desconhecido e valide sua estrutura em execução.",
+      "question": "A API envia \"0\" como texto. O contrato exige um inteiro em centavos. Qual tratamento preserva o contrato?",
+      "choices": ["Aplicar uma asserção de tipo e aceitar o texto","Validar em execução e rejeitar a entrada com tipo incorreto","Converter para número antes de verificar o tipo"],
+      "answer": 1,
+      "feedback": "Uma asserção não altera o payload em execução. A validação aceita o zero numérico e rejeita o texto quando o contrato requer um inteiro.",
+      "date": "2026-12-09",
+      "version": "TypeScript 5.9.3 em modo estrito",
+      "practice": "Compilação e casos de entrada na bancada TypeScript",
+      "limit": "A bancada permanece na versão fixada. A revisão deste recorte não testa compatibilidade com TypeScript 6.",
+      "sources": ["https://www.typescriptlang.org/docs/handbook/2/narrowing.html","https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/"]
+    },
+    "V18API01": {
+      "objective": "Preservar a busca atual quando uma resposta antiga chega atrasada.",
+      "concept": "Quando duas buscas ficam pendentes ao mesmo tempo, a ordem de chegada pode ser diferente da ordem em que o usuário digitou. A tela precisa identificar qual resposta pertence à busca atual.",
+      "question": "A busca de freios já exibiu seu resultado. A busca anterior por filtros chega depois. O que a tela deve aplicar?",
+      "choices": ["A busca que terminou por último","O primeiro resultado que a API enviar em qualquer busca","Somente uma resposta que corresponda à busca atual"],
+      "answer": 2,
+      "feedback": "Associe o resultado à requisição que o originou. O retorno antigo não altera itens, estado de erro nem carregamento da busca atual.",
+      "date": "2026-12-09",
+      "version": "React 19.3.1 na prévia e no painel trabalhado",
+      "practice": "Simulação da corrida, prévia React e teste de interação no painel local",
+      "limit": "O teste local controla a ordem das respostas. Ele não mede o desempenho da rede de produção.",
+      "sources": ["https://react.dev/learn/you-might-not-need-an-effect#fetching-data"]
+    },
+    "V17NG03": {
+      "objective": "Escolher um operador para buscas ou gravações concorrentes.",
+      "concept": "Quando chega um novo termo, switchMap descarta a inscrição interna anterior. Isso é útil para buscas. Para gravações que precisam terminar em ordem, escolha uma política que mantenha cada uma.",
+      "question": "Um formulário precisa preservar todas as gravações na ordem em que foram disparadas. Qual operação é apropriada?",
+      "choices": ["Enfileirar as gravações com concatMap","Substituir a gravação pendente com switchMap","Rodar tudo em paralelo sem conservar ordem"],
+      "answer": 0,
+      "feedback": "concatMap mantém uma fila e espera a conclusão da gravação anterior. switchMap troca a inscrição pendente quando chega uma nova entrada.",
+      "date": "2026-12-09",
+      "version": "RxJS 7.8.2 no teste de tempo virtual. Angular HttpClient como recorte de integração.",
+      "practice": "Teste dos operadores reais com RxJS e simulação da busca",
+      "limit": "A suíte executa RxJS. A integração Angular com servidor HTTP precisa de validação no aplicativo alvo.",
+      "sources": ["https://rxjs.dev/api/operators/switchMap","https://angular.dev/guide/http/making-requests"]
+    }
+  },
+  "mastery": [
+    ["Frontend e plataforma web","V17JS05","Implemente um fluxo de navegação e prove a ordem de tarefas, microtarefas e atualizações. Demonstre fallback quando o recurso do navegador falhar.","Reproduza o fluxo com rede lenta e navegação por teclado."],
+    ["React","V18API01","Entregue uma busca com estados explícitos, foco previsível e teste de resposta obsoleta.","Repita o teste com erro tardio e duas buscas em sequência."],
+    ["Angular e RxJS","V17NG03","Justifique um operador com uma linha do tempo e teste descarte, ordenação e limpeza.","Separe uma busca descartável de uma gravação que precisa terminar."],
+    ["Next.js","V17NX02","Defina o modo de renderização e cache por rota. Comprove atualização e isolamento entre contas.","Publique uma alteração da parte pública e teste duas sessões privadas."],
+    ["Performance, DevTools e testes","V17FQ01","Registre uma medição de base, altere um gargalo e repita a medição em condições iguais.","Mostre uma regressão que a suíte ou a medição detecta."],
+    ["Backend","BE03","Comprove processamento idempotente, tratamento de falhas e reentrega após gravação.","Use dois IDs distintos com o mesmo valor para provar que não houve deduplicação indevida."],
+    ["Banco de dados e BI","B13DB05","Demonstre correção da paginação, explique o índice e reconcilie uma leitura com os dados originais.","Repita com empates, inserções concorrentes e uma amostra de maior volume."],
+    ["Infraestrutura e DevOps","V17REL08","Entregue domínio, HTTPS, contrato da API, publicação, telemetria e recuperação com evidências.","Valide o serviço restaurado e registre o tempo e a perda de dados medidos."],
+    ["Inteligência artificial","V16AI01","Crie uma bateria por grupos de risco, compare versões e bloqueie uma regressão crítica.","Teste um lote separado e registre tempo, custo e qualidade por grupo."],
+    ["Mobile","MOB09","Valide edição offline, reconexão e tratamento de conflito com dados fictícios.","Repita com dois dispositivos e garanta que a operação não seja duplicada."],
+    ["Análise e arquitetura de software","F14P301","Compare alternativas, publique uma migração incremental e defina a condição de reversão.","Demonstre o comportamento quando a dependência nova falha."],
+    ["Liderança técnica e Tech Lead","V16AG01","Associe uma decisão sobre fluxo a uma medida verificável e revise seu efeito em outra entrega.","Separe variação de complexidade do trabalho e variação no tempo de bloqueio."]
+  ]
+}

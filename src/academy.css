@@ -155,3 +155,11 @@ body.light { --study-accent: #794100; --study-panel: #fff8ef; --study-ink: #222c
   .workshop-console .row { gap: .35rem; }
   #studioOutputs { grid-template-columns: minmax(0,1fr); }
 }
+
+.short-step { max-width: 48rem; margin-inline: auto; }
+.short-step textarea { margin-bottom: .75rem; }
+.short-choice { display: flex; align-items: center; gap: .65rem; min-height: 44px; padding: .45rem .6rem; margin: .4rem 0; border: 1px solid var(--study-line); border-radius: .45rem; }
+.short-choice input { width: auto; flex: 0 0 auto; }
+.short-choice:focus-within { outline: 2px solid var(--study-accent); }
+#checkRows li { margin-bottom: .45rem; }
+.lessonbody a { overflow-wrap: anywhere; }
